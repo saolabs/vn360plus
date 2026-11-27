@@ -24,7 +24,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
                 $module->get('/dang-ky', 'showRegister')->name('register')->viewModule('register');
                 $module->post('/dang-ky', 'register')->name('register.store');
                 $module->get('/dang-nhap', 'showLogin')->name('login')->viewModule('login');
-                $module->post('/dang-nhap', 'login')->middleware('throttle:5,1')->name('login.store');
+                $module->post('/dang-nhap', 'login')->middleware('throttle:20,1')->name('login.store');
                 $module->post('/dang-xuat', 'logout')->middleware('session.auth')->name('logout');
             });
     }

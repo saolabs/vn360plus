@@ -14,7 +14,7 @@ class UpdateSettingsRequest extends FormRequest
 
     public function rules(): array
     {
-        $user = $this->user();
+        $user = $this->user()?->fresh();
         $allowedThemes = [];
         foreach (config('yahoo360.themes', []) as $key => $meta) {
             if (! ($meta['plus'] ?? false) || ($user && $user->is_plus)) {

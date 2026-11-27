@@ -6,6 +6,7 @@ use App\Http\Controllers\WebController;
 use App\Modules\Blog\Http\Requests\StorePostRequest;
 use App\Modules\Blog\Http\Requests\UpdatePostRequest;
 use App\Modules\Blog\Models\Post;
+use App\Modules\Blog\Services\HtmlSanitizer;
 use App\Modules\Blog\Services\PostServiceInterface;
 use App\Modules\Comments\Models\Comment;
 use App\Modules\User\Models\User;
@@ -17,8 +18,10 @@ class BlogController extends WebController
 {
     protected $module = 'blog';
 
-    public function __construct(private PostServiceInterface $postService)
-    {
+    public function __construct(
+        private PostServiceInterface $postService,
+        private HtmlSanitizer $sanitizer,
+    ) {
         parent::__construct();
     }
 
@@ -130,7 +133,7 @@ class BlogController extends WebController
             'postData' => [
                 'id' => 0,
                 'title' => (string) old('title', ''),
-                'content_html' => (string) old('content_html', ''),
+                'content_html' => $this->sanitizer->clean((string) old('content_html', '')),
                 'visibility' => (string) old('visibility', Post::VISIBILITY_PUBLIC),
                 'mood' => (string) old('mood', ''),
                 'tags' => (string) old('tags', ''),
@@ -166,7 +169,7 @@ class BlogController extends WebController
             'postData' => [
                 'id' => (int) $post->getKey(),
                 'title' => (string) old('title', $post->title),
-                'content_html' => (string) old('content_html', $post->content_html),
+                'content_html' => $this->sanitizer->clean((string) old('content_html', $post->content_html)),
                 'visibility' => (string) old('visibility', $post->visibility),
                 'mood' => (string) old('mood', (string) ($post->mood ?? '')),
                 'tags' => (string) old('tags', $post->tags->pluck('name')->implode(', ')),

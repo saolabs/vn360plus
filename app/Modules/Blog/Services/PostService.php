@@ -36,6 +36,7 @@ class PostService extends ModuleService implements PostServiceInterface
             'visibility' => (string) ($data['visibility'] ?? Post::VISIBILITY_PUBLIC),
             'mood' => ! empty($data['mood']) ? (string) $data['mood'] : null,
             'allow_comments' => (bool) ($data['allow_comments'] ?? true),
+            'view_count' => 0,
             'published_at' => now(),
         ]);
 

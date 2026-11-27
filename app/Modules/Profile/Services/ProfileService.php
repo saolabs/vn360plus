@@ -98,6 +98,7 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
 
     public function updateSettings(User $user, array $data, ?UploadedFile $avatar = null, ?UploadedFile $headerImage = null): User
     {
+        $user = $user->fresh() ?? $user;
         $themes = config('yahoo360.themes', []);
         $requestedTheme = (string) ($data['theme'] ?? 'classic');
         if (! isset($themes[$requestedTheme]) || (($themes[$requestedTheme]['plus'] ?? false) && ! $user->is_plus)) {

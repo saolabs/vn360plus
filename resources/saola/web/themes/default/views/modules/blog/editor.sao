@@ -1,3 +1,4 @@
+@await
 <script setup lang="ts">
 @vars(
     pageTheme: string = 'classic',
@@ -73,7 +74,7 @@ function resumed() { initEditor(); }
 </script>
 
 <template>
-    @extends(__layout__ + "y360")
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', isEdit ? trans('y360.blog.edit_title') : trans('y360.blog.write_title'))
     @block('content')

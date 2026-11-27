@@ -10,8 +10,9 @@
     canManage: boolean = false,
     canComment: boolean = false
 )
+@await
 <template>
-    @extends(__layout__ + "y360")
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', post['title'] + ' — ' + author['display_name'])
     @block('content')

@@ -11,8 +11,9 @@
     prevUrl: string = '',
     nextUrl: string = ''
 )
+@await
 <template>
-    @extends(__layout__ + "y360")
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', 'Blog của ' + author['display_name'] + ' — Yahoo 360')
     @block('content')

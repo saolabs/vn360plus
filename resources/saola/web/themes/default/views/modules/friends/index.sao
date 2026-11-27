@@ -7,8 +7,9 @@
     incoming: Record<string, any>[] = [],
     outgoing: Record<string, any>[] = []
 )
+@await
 <template>
-    @extends(__layout__ + "y360")
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.friends.title'))
     @block('content')

@@ -12,8 +12,9 @@
     relationship: Record<string, any> = {},
     isOwner: boolean = false
 )
+@await
 <template>
-    @extends(__layout__ + "y360")
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', owner['display_name'] + ' — Yahoo 360')
     @block('content')

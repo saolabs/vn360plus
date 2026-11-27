@@ -6,8 +6,9 @@
     formErrors: string[] = [],
     oldLogin: string = ''
 )
+@await
 <template>
-    @extends(__layout__ + "y360")
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.auth.login_title'))
     @block('content')

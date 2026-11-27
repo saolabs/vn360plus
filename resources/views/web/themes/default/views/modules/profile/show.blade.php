@@ -1,7 +1,8 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $owner =  [], $latestBlast =  [], $posts =  [], $friends =  [], $visitors =  [], $lists =  [], $relationship =  [], $isOwner =  false)
-@extends($__layout__ . "y360")
+@await
+@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
     @section('html:lang', 'vi')
     @section('meta:title', $owner['display_name'] . ' — Yahoo 360')
     @block('content')

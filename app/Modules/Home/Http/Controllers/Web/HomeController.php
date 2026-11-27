@@ -84,18 +84,25 @@ class HomeController extends WebController
 
             return $this->responseModule([
                 ...$base,
+                'publicPosts' => [],
                 'latestBlast' => $this->blastService->latestForUser($viewer) ?? [],
                 'emoticons' => $this->blastService->emoticonOptions(),
                 'feedItems' => $paginator->items(),
                 'prevUrl' => $paginator->previousPageUrl() ?? '',
                 'nextUrl' => $paginator->nextPageUrl() ?? '',
                 'pendingRequests' => $this->friendService->pendingIncoming($viewer),
-            ], 'dashboard');
+            ], 'landing');
         }
 
         return $this->responseModule([
             ...$base,
             'publicPosts' => $this->postService->latestPublicPosts(12),
+            'latestBlast' => [],
+            'emoticons' => [],
+            'feedItems' => [],
+            'prevUrl' => '',
+            'nextUrl' => '',
+            'pendingRequests' => [],
         ], 'landing');
     }
 }

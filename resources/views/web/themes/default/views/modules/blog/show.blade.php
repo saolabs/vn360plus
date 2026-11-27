@@ -1,7 +1,8 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $author =  [], $post =  [], $comments =  [], $canManage =  false, $canComment =  false)
-@extends($__layout__ . "y360")
+@await
+@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
     @section('html:lang', 'vi')
     @section('meta:title', $post['title'] . ' — ' . $author['display_name'])
     @block('content')

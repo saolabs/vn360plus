@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Modules\Profile;
+
+use App\Modules\Profile\Http\Controllers\Web\ProfileController;
+use App\Modules\Profile\Services\ProfileService;
+use App\Modules\Profile\Services\ProfileServiceInterface;
+use Saola\Core\Providers\ModuleServiceProvider as CoreModuleServiceProvider;
+use Saola\Core\System;
+
+class ModuleServiceProvider extends CoreModuleServiceProvider
+{
+    public function register(): void
+    {
+        $this->app->bind(ProfileServiceInterface::class, ProfileService::class);
+    }
+
+    public function routes(): void
+    {
+        System::context('web')->module(['slug' => 'profile', 'prefix' => '/', 'priority' => 3])
+            ->controller(ProfileController::class)
+            ->as('profile')
+            ->group(function ($module) {
+                $module->get('/u/{username}', 'show')->name('show')->viewModule('show');
+                $module->get('/cai-dat', 'settings')->middleware('session.auth')->name('settings')->viewModule('settings');
+                $module->put('/cai-dat', 'updateSettings')->middleware('session.auth')->name('settings.update');
+            });
+    }
+}

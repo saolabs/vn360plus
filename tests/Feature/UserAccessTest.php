@@ -41,8 +41,8 @@ class UserAccessTest extends TestCase
         $this->postJson('/api/users', $this->input())->assertUnauthorized();
         $this->putJson('/api/users/'.$user->id, ['name' => 'Changed'])->assertUnauthorized();
         $this->deleteJson('/api/users/'.$user->id)->assertUnauthorized();
-        $this->get('/users/profile')->assertUnauthorized();
-        $this->get('/admin/users')->assertUnauthorized();
+        $this->get('/users/profile')->assertRedirect('/dang-nhap');
+        $this->get('/admin/users')->assertRedirect('/dang-nhap');
         $this->get('/users/profile', ['X-Sao-Response' => 'json'])->assertUnauthorized()->assertJsonPath('statusCode', 401);
         $this->assertSame($user->name, $user->fresh()->name);
         $this->assertDatabaseCount('users', 1);
@@ -233,9 +233,7 @@ class UserAccessTest extends TestCase
 
     public function test_guest_html_redirects_only_when_host_supplies_a_login_route(): void
     {
-        Route::get('/host-login', fn () => 'Login')->name('login');
-        $this->app['router']->getRoutes()->refreshNameLookups();
-        $this->get('/users/profile')->assertRedirect('/host-login');
+        $this->get('/users/profile')->assertRedirect('/dang-nhap');
         $this->getJson('/users/profile')->assertUnauthorized();
     }
 

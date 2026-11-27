@@ -4,6 +4,7 @@
     csrfToken: string = '',
     flashNotice: string = '',
     owner: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
     latestBlast: Record<string, any> = {},
     posts: Record<string, any>[] = [],
     friends: Record<string, any>[] = [],
@@ -16,143 +17,173 @@
 <template>
     @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
-    @section('meta:title', owner['display_name'] + ' — Yahoo 360')
+    @section('meta:title', blogSettings['blog_title'] + ' — Yahoo 360')
     @block('content')
-        <div #if="owner['header_image_url'] !== ''" class="y360-profile-cover" style="background-image:url('{{ owner['header_image_url'] }}')"></div>
-
-        <div class="y360-grid">
-            <aside>
-                <section class="y360-box">
-                    <div class="y360-box-head">
-                        <span>{{ owner['display_name'] }}</span>
-                        <span #if="owner['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
-                    </div>
-                    <div class="y360-box-body">
-                        <div style="display:flex;gap:12px;align-items:center;">
-                            <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}">
-                            <div>
-                                <h2 style="margin:0 0 4px;font-size:16px;">{{ owner['display_name'] }}</h2>
-                                <div style="color:var(--y360-muted);">@{{ owner['username'] }}</div>
-                                <p #if="owner['tagline'] !== ''" style="margin:6px 0 0;font-style:italic;">{{ owner['tagline'] }}</p>
-                            </div>
-                        </div>
-
-                        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-                            <a #if="isOwner" class="y360-btn" href="/viet-bai">{{ trans('y360.nav.write') }}</a>
-                            <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat">{{ trans('y360.nav.settings') }}</a>
-
-                            <form #if="relationship['status'] === 'none'" method="post" action="/ban-be/{{ owner['username'] }}">
-                                <input type="hidden" name="_token" value="{{ csrfToken }}">
-                                <button type="submit" class="y360-btn">{{ trans('y360.profile.add_friend') }}</button>
-                            </form>
-
-                            <form #if="relationship['status'] === 'pending_sent'" method="post" action="/ban-be/{{ relationship['friendship_id'] }}">
-                                <input type="hidden" name="_token" value="{{ csrfToken }}">
-                                <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.profile.cancel_request') }}</button>
-                            </form>
-
-                            <form #if="relationship['status'] === 'pending_received'" method="post" action="/ban-be/{{ relationship['friendship_id'] }}/chap-nhan">
-                                <input type="hidden" name="_token" value="{{ csrfToken }}">
-                                <button type="submit" class="y360-btn">{{ trans('y360.profile.accept_friend') }}</button>
-                            </form>
-
-                            <form #if="relationship['status'] === 'accepted'" method="post" action="/ban-be/{{ relationship['friendship_id'] }}">
-                                <input type="hidden" name="_token" value="{{ csrfToken }}">
-                                <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.profile.unfriend') }}</button>
-                            </form>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="y360-box">
-                    <div class="y360-box-head"><span>{{ trans('y360.profile.about_me') }}</span></div>
-                    <div class="y360-box-body">
-                        <p #if="owner['about'] !== ''" style="margin-top:0;white-space:pre-line;">{{ owner['about'] }}</p>
-                        <div #if="owner['location'] !== ''"><strong>{{ trans('y360.profile.location') }}:</strong> {{ owner['location'] }}</div>
-                        <div #if="owner['birthday'] !== ''"><strong>{{ trans('y360.profile.birthday') }}:</strong> {{ owner['birthday'] }}</div>
-                        <div #if="owner['gender'] !== ''"><strong>{{ trans('y360.profile.gender') }}:</strong> {{ owner['gender'] }}</div>
-                    </div>
-                </section>
-
-                <section class="y360-box">
-                    <div class="y360-box-head">
-                        <span>{{ trans('y360.profile.friends') }} ({{ count(friends) }})</span>
-                    </div>
-                    <div class="y360-box-body">
-                        <p #if="count(friends) === 0">{{ trans('y360.profile.no_friends') }}</p>
-                        <div #if="count(friends) > 0" class="y360-friends-grid">
-                            <a #foreach="friends as friend" #key="friend['id']" class="y360-friend-tile" href="{{ friend['profile_url'] }}">
-                                <img class="y360-avatar-sm" src="{{ friend['avatar_url'] }}" alt="">
-                                <span>{{ friend['display_name'] }}</span>
-                            </a>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="y360-box">
-                    <div class="y360-box-head"><span>{{ trans('y360.profile.visitors') }}</span></div>
-                    <div class="y360-box-body">
-                        <p #if="count(visitors) === 0">{{ trans('y360.profile.no_visitors') }}</p>
-                        <div #foreach="visitors as visitor" #key="visitor['id']" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                            <img class="y360-avatar-sm" src="{{ visitor['avatar_url'] }}" alt="">
-                            <div>
-                                <div><a href="{{ visitor['profile_url'] }}">{{ visitor['display_name'] }}</a></div>
-                                <small style="color:var(--y360-muted);">{{ visitor['visited_label'] }}</small>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="y360-box">
-                    <div class="y360-box-head"><span>{{ trans('y360.profile.lists') }}</span></div>
-                    <div class="y360-box-body">
-                        <p #if="count(lists) === 0">{{ trans('y360.profile.no_lists') }}</p>
-                        <div #foreach="lists as list" #key="list['type']" style="margin-bottom:10px;">
-                            <strong>{{ list['title'] }}</strong>
-                            <ul style="margin:4px 0 0 18px;padding:0;">
-                                <li #foreach="list['items'] as item">{{ item }}</li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-            </aside>
-
-            <div>
-                <div #if="count(latestBlast) > 0" class="y360-blast-banner">
-                    <span class="y360-blast-icon">{{ latestBlast['symbol'] }}</span>
+        <div class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}">
+            <div class="y360-blog-banner">
+                <div #if="owner['header_image_url'] !== ''" class="y360-profile-cover" style="background-image:url('{{ owner['header_image_url'] }}')"></div>
+                <div class="y360-blog-banner-bar">
                     <div>
-                        <div><strong>Blast:</strong> {{ latestBlast['content'] }}</div>
-                        <div style="font-size:11px;color:var(--y360-muted);">
-                            {{ latestBlast['created_label'] }}
-                            <span #if="latestBlast['link'] !== ''"> · <a href="{{ latestBlast['link'] }}" target="_blank" rel="noopener noreferrer">{{ latestBlast['link'] }}</a></span>
-                        </div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                    <div #if="isOwner" style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <a class="y360-btn" href="/viet-bai">✍️ {{ trans('y360.nav.write') }}</a>
+                        <a class="y360-btn y360-btn-secondary" href="/cai-dat-blog">⚙️ {{ trans('y360.nav.blog_settings') }}</a>
                     </div>
                 </div>
+            </div>
 
-                <section class="y360-box">
-                    <div class="y360-box-head">
-                        <span>{{ trans('y360.profile.recent_posts') }}</span>
-                        <div style="display:flex;gap:10px;">
-                            <a style="color:#fff;" href="{{ owner['blog_url'] }}">{{ trans('y360.profile.view_all_posts') }}</a>
-                            <a style="color:#fde047;" href="{{ owner['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
+            <div class="y360-layout y360-layout-{{ blogSettings['blog_layout'] }}">
+                <aside class="y360-col-primary">
+                    <section class="y360-box">
+                        <div class="y360-box-head">
+                            <span>{{ owner['display_name'] }}</span>
+                            <span #if="owner['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
+                        </div>
+                        <div class="y360-box-body">
+                            <div style="display:flex;gap:12px;align-items:center;">
+                                <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}">
+                                <div>
+                                    <h2 style="margin:0 0 4px;font-size:16px;">{{ owner['display_name'] }}</h2>
+                                    <div style="color:var(--y360-muted);">@{{ owner['username'] }}</div>
+                                    <p #if="owner['tagline'] !== ''" style="margin:6px 0 0;font-style:italic;">{{ owner['tagline'] }}</p>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                                <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat">{{ trans('y360.nav.settings') }}</a>
+
+                                <form #if="relationship['status'] === 'none'" method="post" action="/ban-be/{{ owner['username'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="y360-btn">{{ trans('y360.profile.add_friend') }}</button>
+                                </form>
+
+                                <form #if="relationship['status'] === 'pending_sent'" method="post" action="/ban-be/{{ relationship['friendship_id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.profile.cancel_request') }}</button>
+                                </form>
+
+                                <form #if="relationship['status'] === 'pending_received'" method="post" action="/ban-be/{{ relationship['friendship_id'] }}/chap-nhan">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="y360-btn">{{ trans('y360.profile.accept_friend') }}</button>
+                                </form>
+
+                                <form #if="relationship['status'] === 'accepted'" method="post" action="/ban-be/{{ relationship['friendship_id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.profile.unfriend') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['show_about']" class="y360-box">
+                        <div class="y360-box-head"><span>{{ trans('y360.profile.about_me') }}</span></div>
+                        <div class="y360-box-body">
+                            <p #if="owner['about'] !== ''" style="margin-top:0;white-space:pre-line;">{{ owner['about'] }}</p>
+                            <div #if="owner['location'] !== ''"><strong>{{ trans('y360.profile.location') }}:</strong> {{ owner['location'] }}</div>
+                            <div #if="owner['birthday'] !== ''"><strong>{{ trans('y360.profile.birthday') }}:</strong> {{ owner['birthday'] }}</div>
+                            <div #if="owner['gender'] !== ''"><strong>{{ trans('y360.profile.gender') }}:</strong> {{ owner['gender'] }}</div>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['music_title'] !== ''" class="y360-box y360-music-box">
+                        <div class="y360-box-head"><span>🎵 Đang nghe</span></div>
+                        <div class="y360-box-body">
+                            <div><strong>{{ blogSettings['music_title'] }}</strong></div>
+                            <div #if="blogSettings['music_url'] !== ''" style="margin-top:6px;">
+                                <a href="{{ blogSettings['music_url'] }}" target="_blank" rel="noopener noreferrer">Nghe bài hát ↗</a>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
+
+                <div class="y360-col-main">
+                    <div #if="blogSettings['show_blast'] && count(latestBlast) > 0" class="y360-blast-banner">
+                        <span class="y360-blast-icon">{{ latestBlast['symbol'] }}</span>
+                        <div>
+                            <div><strong>Blast:</strong> {{ latestBlast['content'] }}</div>
+                            <div style="font-size:11px;color:var(--y360-muted);">
+                                {{ latestBlast['created_label'] }}
+                                <span #if="latestBlast['link'] !== ''"> · <a href="{{ latestBlast['link'] }}" target="_blank" rel="noopener noreferrer">{{ latestBlast['link'] }}</a></span>
+                            </div>
                         </div>
                     </div>
-                    <div class="y360-box-body">
-                        <p #if="count(posts) === 0">{{ trans('y360.profile.no_posts') }}</p>
-                        <article #foreach="posts as post" #key="post['id']" class="y360-post-card">
-                            <h3 style="margin:0 0 4px;"><a href="{{ post['url'] }}">{{ post['title'] }}</a></h3>
-                            <div class="y360-post-meta">
-                                <span>{{ post['published_label'] }}</span>
-                                <span class="y360-badge">{{ post['visibility_label'] }}</span>
-                                <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
-                                <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+
+                    <section class="y360-box">
+                        <div class="y360-box-head">
+                            <span>{{ trans('y360.profile.recent_posts') }}</span>
+                            <div style="display:flex;gap:10px;">
+                                <a style="color:#fff;" href="{{ owner['blog_url'] }}">{{ trans('y360.profile.view_all_posts') }}</a>
+                                <a style="color:#fde047;" href="{{ owner['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
                             </div>
-                            <p style="margin:0;">{{ post['excerpt'] }}</p>
-                        </article>
-                    </div>
-                </section>
+                        </div>
+                        <div class="y360-box-body">
+                            <p #if="count(posts) === 0">{{ trans('y360.profile.no_posts') }}</p>
+                            <article #foreach="posts as post" #key="post['id']" class="y360-post-card">
+                                <h3 style="margin:0 0 4px;"><a href="{{ post['url'] }}">{{ post['title'] }}</a></h3>
+                                <div class="y360-post-meta">
+                                    <span>{{ post['published_label'] }}</span>
+                                    <span class="y360-badge">{{ post['visibility_label'] }}</span>
+                                    <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
+                                    <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+                                </div>
+                                <p style="margin:0;">{{ post['excerpt'] }}</p>
+                            </article>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="y360-col-secondary">
+                    <section #if="blogSettings['show_custom_box'] && blogSettings['custom_box_content'] !== ''" class="y360-box">
+                        <div class="y360-box-head"><span>{{ blogSettings['custom_box_title'] }}</span></div>
+                        <div class="y360-box-body" style="white-space:pre-line;">{{ blogSettings['custom_box_content'] }}</div>
+                    </section>
+
+                    <section #if="blogSettings['show_friends']" class="y360-box">
+                        <div class="y360-box-head">
+                            <span>{{ trans('y360.profile.friends') }} ({{ count(friends) }})</span>
+                        </div>
+                        <div class="y360-box-body">
+                            <p #if="count(friends) === 0">{{ trans('y360.profile.no_friends') }}</p>
+                            <div #if="count(friends) > 0" class="y360-friends-grid">
+                                <a #foreach="friends as friend" #key="friend['id']" class="y360-friend-tile" href="{{ friend['profile_url'] }}">
+                                    <img class="y360-avatar-sm" src="{{ friend['avatar_url'] }}" alt="">
+                                    <span>{{ friend['display_name'] }}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['show_visitors']" class="y360-box">
+                        <div class="y360-box-head"><span>{{ trans('y360.profile.visitors') }}</span></div>
+                        <div class="y360-box-body">
+                            <p #if="count(visitors) === 0">{{ trans('y360.profile.no_visitors') }}</p>
+                            <div #foreach="visitors as visitor" #key="visitor['id']" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                                <img class="y360-avatar-sm" src="{{ visitor['avatar_url'] }}" alt="">
+                                <div>
+                                    <div><a href="{{ visitor['profile_url'] }}">{{ visitor['display_name'] }}</a></div>
+                                    <small style="color:var(--y360-muted);">{{ visitor['visited_label'] }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['show_lists']" class="y360-box">
+                        <div class="y360-box-head"><span>{{ trans('y360.profile.lists') }}</span></div>
+                        <div class="y360-box-body">
+                            <p #if="count(lists) === 0">{{ trans('y360.profile.no_lists') }}</p>
+                            <div #foreach="lists as list" #key="list['type']" style="margin-bottom:10px;">
+                                <strong>{{ list['title'] }}</strong>
+                                <ul style="margin:4px 0 0 18px;padding:0;">
+                                    <li #foreach="list['items'] as item">{{ item }}</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
             </div>
         </div>
     @endblock

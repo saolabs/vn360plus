@@ -35,6 +35,8 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             default => '',
         };
 
+        $blogSettings = $owner->blogSettingsSummary();
+
         return [
             'pageTheme' => $owner->effectiveTheme(),
             'authUser' => $viewer?->toSummaryArray() ?? [],
@@ -47,9 +49,12 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
                 'birthday' => $owner->birthday?->format('d/m/Y') ?? '',
                 'gender' => $genderLabel,
                 'header_image_url' => $owner->headerImageUrl() ?? '',
+                'blog_title' => $blogSettings['blog_title'],
+                'blog_description' => $blogSettings['blog_description'],
                 'blog_url' => '/u/'.$owner->username.'/blog',
                 'rss_url' => '/u/'.$owner->username.'/rss',
             ],
+            'blogSettings' => $blogSettings,
             'latestBlast' => $this->blastService->latestForUser($owner) ?? [],
             'posts' => $this->postService->recentVisibleForProfile($owner, $viewer, 5),
             'friends' => $this->friendService->friendGrid($owner, 12),
@@ -62,16 +67,7 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
 
     public function settingsPageData(User $user): array
     {
-        $themes = [];
-        foreach (config('yahoo360.themes', []) as $key => $meta) {
-            $locked = ($meta['plus'] ?? false) && ! $user->is_plus;
-            $themes[] = [
-                'key' => $key,
-                'label' => $meta['label'],
-                'plus' => (bool) ($meta['plus'] ?? false),
-                'locked' => $locked,
-            ];
-        }
+        $themes = $this->themeOptionsFor($user);
 
         return [
             'pageTheme' => $user->effectiveTheme(),
@@ -122,7 +118,7 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             $payload['avatar_path'] = $avatar->store('avatars', 'public');
         }
 
-        if ($headerImage !== null && $user->is_plus) {
+        if ($headerImage !== null) {
             if ($user->header_image_path) {
                 Storage::disk('public')->delete($user->header_image_path);
             }
@@ -136,5 +132,143 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
         }
 
         return $user->fresh();
+    }
+
+    public function blogSettingsPageData(User $user): array
+    {
+        $summary = $user->blogSettingsSummary();
+
+        $layouts = [];
+        foreach (config('yahoo360.blog_layouts', []) as $key => $label) {
+            $layouts[] = ['key' => $key, 'label' => $label];
+        }
+
+        $fonts = [];
+        foreach (config('yahoo360.blog_fonts', []) as $key => $label) {
+            $fonts[] = ['key' => $key, 'label' => $label];
+        }
+
+        $patterns = [];
+        foreach (config('yahoo360.blog_bg_patterns', []) as $key => $label) {
+            $patterns[] = ['key' => $key, 'label' => $label];
+        }
+
+        $allThemes = [];
+        foreach (config('yahoo360.themes', []) as $key => $meta) {
+            $allThemes[] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'plus' => (bool) ($meta['plus'] ?? false),
+            ];
+        }
+
+        return [
+            'pageTheme' => $user->effectiveTheme(),
+            'authUser' => $user->toSummaryArray(),
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+            'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+            'blogSettings' => [
+                'blog_title' => (string) old('blog_title', $summary['blog_title_raw']),
+                'blog_description' => (string) old('blog_description', $summary['blog_description_raw']),
+                'blog_signature' => (string) old('blog_signature', $summary['blog_signature']),
+                'theme' => (string) old('theme', $user->effectiveTheme()),
+                'blog_layout' => (string) old('blog_layout', $summary['blog_layout']),
+                'blog_font' => (string) old('blog_font', $summary['blog_font']),
+                'blog_bg_pattern' => (string) old('blog_bg_pattern', $summary['blog_bg_pattern']),
+                'posts_per_page' => (int) old('posts_per_page', $summary['posts_per_page']),
+                'default_visibility' => (string) old('default_visibility', $summary['default_visibility']),
+                'default_allow_comments' => (bool) old('default_allow_comments', $summary['default_allow_comments']),
+                'is_plus' => (bool) old('is_plus', $user->is_plus),
+                'header_image_url' => $summary['header_image_url'],
+                'show_blast' => (bool) old('show_blast', $summary['show_blast']),
+                'show_about' => (bool) old('show_about', $summary['show_about']),
+                'show_friends' => (bool) old('show_friends', $summary['show_friends']),
+                'show_visitors' => (bool) old('show_visitors', $summary['show_visitors']),
+                'show_lists' => (bool) old('show_lists', $summary['show_lists']),
+                'show_tags' => (bool) old('show_tags', $summary['show_tags']),
+                'show_custom_box' => (bool) old('show_custom_box', $summary['show_custom_box']),
+                'custom_box_title' => (string) old('custom_box_title', $summary['custom_box_title']),
+                'custom_box_content' => (string) old('custom_box_content', $summary['custom_box_content']),
+                'music_title' => (string) old('music_title', $summary['music_title']),
+                'music_url' => (string) old('music_url', $summary['music_url']),
+            ],
+            'themes' => $allThemes,
+            'layouts' => $layouts,
+            'fonts' => $fonts,
+            'patterns' => $patterns,
+            'perPageOptions' => config('yahoo360.posts_per_page_options', [5, 10, 15, 20]),
+        ];
+    }
+
+    public function updateBlogSettings(User $user, array $data, ?UploadedFile $headerImage = null): User
+    {
+        $user = $user->fresh() ?? $user;
+        $isPlus = (bool) ($data['is_plus'] ?? false);
+
+        $themes = config('yahoo360.themes', []);
+        $requestedTheme = (string) ($data['theme'] ?? 'classic');
+        if (! isset($themes[$requestedTheme]) || (($themes[$requestedTheme]['plus'] ?? false) && ! $isPlus)) {
+            $requestedTheme = 'classic';
+        }
+
+        $payload = [
+            'blog_title' => isset($data['blog_title']) && trim((string) $data['blog_title']) !== '' ? trim((string) $data['blog_title']) : null,
+            'blog_description' => isset($data['blog_description']) && trim((string) $data['blog_description']) !== '' ? trim((string) $data['blog_description']) : null,
+            'blog_signature' => isset($data['blog_signature']) && trim((string) $data['blog_signature']) !== '' ? trim((string) $data['blog_signature']) : null,
+            'theme' => $requestedTheme,
+            'blog_layout' => (string) $data['blog_layout'],
+            'blog_font' => (string) $data['blog_font'],
+            'blog_bg_pattern' => (string) $data['blog_bg_pattern'],
+            'posts_per_page' => (int) $data['posts_per_page'],
+            'default_visibility' => (string) $data['default_visibility'],
+            'default_allow_comments' => (bool) ($data['default_allow_comments'] ?? false),
+            'blog_modules' => [
+                'show_blast' => (bool) ($data['show_blast'] ?? false),
+                'show_about' => (bool) ($data['show_about'] ?? false),
+                'show_friends' => (bool) ($data['show_friends'] ?? false),
+                'show_visitors' => (bool) ($data['show_visitors'] ?? false),
+                'show_lists' => (bool) ($data['show_lists'] ?? false),
+                'show_tags' => (bool) ($data['show_tags'] ?? false),
+                'show_custom_box' => (bool) ($data['show_custom_box'] ?? false),
+                'custom_box_title' => trim((string) ($data['custom_box_title'] ?? 'Góc chủ nhà')) ?: 'Góc chủ nhà',
+                'custom_box_content' => trim((string) ($data['custom_box_content'] ?? '')),
+                'music_title' => trim((string) ($data['music_title'] ?? '')),
+                'music_url' => trim((string) ($data['music_url'] ?? '')),
+            ],
+        ];
+
+        if (! empty($data['remove_header_image']) && $user->header_image_path) {
+            Storage::disk('public')->delete($user->header_image_path);
+            $payload['header_image_path'] = null;
+        }
+
+        if ($headerImage !== null) {
+            if ($user->header_image_path) {
+                Storage::disk('public')->delete($user->header_image_path);
+            }
+            $payload['header_image_path'] = $headerImage->store('headers', 'public');
+        }
+
+        $user->forceFill(['is_plus' => $isPlus]);
+        $user->update($payload);
+
+        return $user->fresh();
+    }
+
+    private function themeOptionsFor(User $user): array
+    {
+        $themes = [];
+        foreach (config('yahoo360.themes', []) as $key => $meta) {
+            $locked = ($meta['plus'] ?? false) && ! $user->is_plus;
+            $themes[] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'plus' => (bool) ($meta['plus'] ?? false),
+                'locked' => $locked,
+            ];
+        }
+
+        return $themes;
     }
 }

@@ -3,7 +3,7 @@
 return [
     'reserved_usernames' => [
         'admin', 'api', 'app', 'auth', 'ban-be', 'binh-luan', 'blast', 'blog',
-        'cai-dat', 'dang-ky', 'dang-nhap', 'dang-xuat', 'docs', 'feed', 'friends',
+        'cai-dat', 'cai-dat-blog', 'dang-ky', 'dang-nhap', 'dang-xuat', 'docs', 'feed', 'friends',
         'home', 'login', 'logout', 'profile', 'register', 'rss', 'settings',
         'static', 'storage', 'system', 'u', 'up', 'user', 'users', 'viet-bai',
     ],
@@ -16,6 +16,29 @@ return [
         'hoang-hon' => ['label' => 'Hoàng Hôn Sài Gòn (Plus)', 'plus' => true],
         'bien' => ['label' => 'Biển Xanh Nha Trang (Plus)', 'plus' => true],
     ],
+
+    'blog_layouts' => [
+        'left-sidebar' => '2 cột — Thanh bên trái (Yahoo! 360° cổ điển)',
+        'right-sidebar' => '2 cột — Thanh bên phải',
+        'three-column' => '3 cột — Phong cách Yahoo! 360° Plus',
+    ],
+
+    'blog_fonts' => [
+        'tahoma' => 'Tahoma / Verdana (Cổ điển 2006)',
+        'georgia' => 'Georgia / Serif (Nhật ký văn chương)',
+        'courier' => 'Courier New (Máy đánh chữ)',
+        'system' => 'Sans-serif hiện đại',
+    ],
+
+    'blog_bg_patterns' => [
+        'none' => 'Màu nền thuần',
+        'dots' => 'Chấm bi nhỏ (Polka Dots)',
+        'grid' => 'Ô ly vở học trò (Grid)',
+        'stars' => 'Bầu trời sao (Starry)',
+        'paper' => 'Giấy viết thư cổ điển',
+    ],
+
+    'posts_per_page_options' => [5, 10, 15, 20],
 
     'emoticons' => [
         'smile' => ['label' => 'Vui vẻ', 'symbol' => '😊'],

@@ -3,6 +3,7 @@
 namespace App\Modules\Profile\Http\Controllers\Web;
 
 use App\Http\Controllers\WebController;
+use App\Modules\Profile\Http\Requests\UpdateBlogSettingsRequest;
 use App\Modules\Profile\Http\Requests\UpdateSettingsRequest;
 use App\Modules\Profile\Services\ProfileServiceInterface;
 use App\Modules\User\Models\User;
@@ -45,5 +46,24 @@ class ProfileController extends WebController
         );
 
         return redirect('/cai-dat')->with('status', trans('y360.profile.settings_saved'));
+    }
+
+    public function blogSettings(Request $request)
+    {
+        return $this->responseModule(
+            $this->profileService->blogSettingsPageData($request->user()),
+            'blog-settings'
+        );
+    }
+
+    public function updateBlogSettings(UpdateBlogSettingsRequest $request)
+    {
+        $this->profileService->updateBlogSettings(
+            $request->user(),
+            $request->validated(),
+            $request->file('header_image')
+        );
+
+        return redirect('/cai-dat-blog')->with('status', trans('y360.blog_settings.saved'));
     }
 }

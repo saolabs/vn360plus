@@ -4,6 +4,11 @@
     csrfToken: string = '',
     flashNotice: string = '',
     author: Record<string, any> = {},
+    blogSettings: Record<string, any> = {},
+    isOwner: boolean = false,
+    latestBlast: Record<string, any> = {},
+    authorTags: Record<string, any>[] = [],
+    recentVisitors: Record<string, any>[] = [],
     posts: Record<string, any>[] = [],
     activeTag: string = '',
     currentPage: number = 1,
@@ -15,46 +20,120 @@
 <template>
     @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
     @section('html:lang', 'vi')
-    @section('meta:title', 'Blog của ' + author['display_name'] + ' — Yahoo 360')
+    @section('meta:title', blogSettings['blog_title'] + ' — Yahoo 360')
     @block('content')
-        <section class="y360-box">
-            <div class="y360-box-head">
-                <span>Blog của {{ author['display_name'] }}</span>
-                <div style="display:flex;gap:10px;">
-                    <a style="color:#fff;" href="{{ author['profile_url'] }}">← Trang 360</a>
-                    <a style="color:#fde047;" href="/u/{{ author['username'] }}/rss">{{ trans('y360.profile.rss_feed') }}</a>
+        <div class="y360-blog-canvas y360-font-{{ blogSettings['blog_font'] }} y360-pattern-{{ blogSettings['blog_bg_pattern'] }}">
+            <div class="y360-blog-banner">
+                <div #if="blogSettings['header_image_url'] !== ''" class="y360-profile-cover" style="background-image:url('{{ blogSettings['header_image_url'] }}')"></div>
+                <div class="y360-blog-banner-bar">
+                    <div>
+                        <h1 class="y360-blog-banner-title">{{ blogSettings['blog_title'] }}</h1>
+                        <p #if="blogSettings['blog_description'] !== ''" class="y360-blog-banner-desc">{{ blogSettings['blog_description'] }}</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <a class="y360-btn y360-btn-secondary" href="{{ author['profile_url'] }}">← Trang 360</a>
+                        <a #if="isOwner" class="y360-btn" href="/viet-bai">✍️ {{ trans('y360.nav.write') }}</a>
+                        <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat-blog">⚙️ {{ trans('y360.nav.blog_settings') }}</a>
+                    </div>
                 </div>
             </div>
-            <div class="y360-box-body">
-                <div #if="activeTag !== ''" class="y360-alert y360-alert-ok" style="display:flex;justify-content:space-between;align-items:center;">
-                    <span>{{ trans('y360.blog.filter_tag') }} <strong>#{{ activeTag }}</strong></span>
-                    <a href="/u/{{ author['username'] }}/blog">{{ trans('y360.blog.clear_filter') }}</a>
+
+            <div class="y360-layout y360-layout-{{ blogSettings['blog_layout'] }}">
+                <aside class="y360-col-primary">
+                    <section class="y360-box">
+                        <div class="y360-box-head">
+                            <span>{{ author['display_name'] }}</span>
+                            <a style="color:#fde047;" href="/u/{{ author['username'] }}/rss">{{ trans('y360.profile.rss_feed') }}</a>
+                        </div>
+                        <div class="y360-box-body" style="display:flex;gap:10px;align-items:center;">
+                            <img class="y360-avatar-sm" src="{{ author['avatar_url'] }}" alt="">
+                            <div>
+                                <div><a href="{{ author['profile_url'] }}"><strong>{{ author['display_name'] }}</strong></a></div>
+                                <div style="color:var(--y360-muted);">@{{ author['username'] }}</div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['music_title'] !== ''" class="y360-box y360-music-box">
+                        <div class="y360-box-head"><span>🎵 Đang nghe</span></div>
+                        <div class="y360-box-body">
+                            <div><strong>{{ blogSettings['music_title'] }}</strong></div>
+                            <div #if="blogSettings['music_url'] !== ''" style="margin-top:6px;">
+                                <a href="{{ blogSettings['music_url'] }}" target="_blank" rel="noopener noreferrer">Nghe bài hát ↗</a>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section #if="blogSettings['show_tags'] && count(authorTags) > 0" class="y360-box">
+                        <div class="y360-box-head"><span>Thẻ bài viết</span></div>
+                        <div class="y360-box-body" style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <a #foreach="authorTags as tag" #key="tag['slug']" class="y360-badge" href="/u/{{ author['username'] }}/blog?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
+                        </div>
+                    </section>
+                </aside>
+
+                <div class="y360-col-main">
+                    <div #if="blogSettings['show_blast'] && count(latestBlast) > 0" class="y360-blast-banner">
+                        <span class="y360-blast-icon">{{ latestBlast['symbol'] }}</span>
+                        <div><strong>Blast:</strong> {{ latestBlast['content'] }}</div>
+                    </div>
+
+                    <section class="y360-box">
+                        <div class="y360-box-head">
+                            <span>Danh sách bài viết</span>
+                            <span>{{ blogSettings['posts_per_page'] }} bài/trang</span>
+                        </div>
+                        <div class="y360-box-body">
+                            <div #if="activeTag !== ''" class="y360-alert y360-alert-ok" style="display:flex;justify-content:space-between;align-items:center;">
+                                <span>{{ trans('y360.blog.filter_tag') }} <strong>#{{ activeTag }}</strong></span>
+                                <a href="/u/{{ author['username'] }}/blog">{{ trans('y360.blog.clear_filter') }}</a>
+                            </div>
+
+                            <p #if="count(posts) === 0">{{ trans('y360.profile.no_posts') }}</p>
+
+                            <article #foreach="posts as post" #key="post['id']" class="y360-post-card">
+                                <h2 style="margin:0 0 4px;font-size:17px;"><a href="{{ post['url'] }}">{{ post['title'] }}</a></h2>
+                                <div class="y360-post-meta">
+                                    <span>{{ post['published_label'] }}</span>
+                                    <span class="y360-badge">{{ post['visibility_label'] }}</span>
+                                    <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
+                                    <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+                                </div>
+                                <p style="margin:0 0 8px;">{{ post['excerpt'] }}</p>
+                                <div #if="count(post['tags']) > 0" style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <a #foreach="post['tags'] as tag" #key="tag['slug']" class="y360-badge" href="/u/{{ author['username'] }}/blog?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
+                                </div>
+                            </article>
+
+                            <div #if="lastPage > 1" style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+                                <a #if="prevUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ prevUrl }}">‹ Trang trước</a>
+                                <span #if="prevUrl === ''"></span>
+                                <span>Trang {{ currentPage }} / {{ lastPage }}</span>
+                                <a #if="nextUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ nextUrl }}">Trang sau ›</a>
+                                <span #if="nextUrl === ''"></span>
+                            </div>
+                        </div>
+                    </section>
                 </div>
 
-                <p #if="count(posts) === 0">{{ trans('y360.profile.no_posts') }}</p>
+                <aside class="y360-col-secondary">
+                    <section #if="blogSettings['show_custom_box'] && blogSettings['custom_box_content'] !== ''" class="y360-box">
+                        <div class="y360-box-head"><span>{{ blogSettings['custom_box_title'] }}</span></div>
+                        <div class="y360-box-body" style="white-space:pre-line;">{{ blogSettings['custom_box_content'] }}</div>
+                    </section>
 
-                <article #foreach="posts as post" #key="post['id']" class="y360-post-card">
-                    <h2 style="margin:0 0 4px;font-size:17px;"><a href="{{ post['url'] }}">{{ post['title'] }}</a></h2>
-                    <div class="y360-post-meta">
-                        <span>{{ post['published_label'] }}</span>
-                        <span class="y360-badge">{{ post['visibility_label'] }}</span>
-                        <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
-                        <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
-                    </div>
-                    <p style="margin:0 0 8px;">{{ post['excerpt'] }}</p>
-                    <div #if="count(post['tags']) > 0" style="display:flex;gap:6px;flex-wrap:wrap;">
-                        <a #foreach="post['tags'] as tag" #key="tag['slug']" class="y360-badge" href="/u/{{ author['username'] }}/blog?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
-                    </div>
-                </article>
-
-                <div #if="lastPage > 1" style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
-                    <a #if="prevUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ prevUrl }}">‹ Trang trước</a>
-                    <span #if="prevUrl === ''"></span>
-                    <span>Trang {{ currentPage }} / {{ lastPage }}</span>
-                    <a #if="nextUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ nextUrl }}">Trang sau ›</a>
-                    <span #if="nextUrl === ''"></span>
-                </div>
+                    <section #if="blogSettings['show_visitors']" class="y360-box">
+                        <div class="y360-box-head"><span>{{ trans('y360.profile.visitors') }}</span></div>
+                        <div class="y360-box-body">
+                            <p #if="count(recentVisitors) === 0">{{ trans('y360.profile.no_visitors') }}</p>
+                            <div #foreach="recentVisitors as visitor" #key="visitor['id']" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                                <img class="y360-avatar-sm" src="{{ visitor['avatar_url'] }}" alt="">
+                                <a href="{{ visitor['profile_url'] }}">{{ visitor['display_name'] }}</a>
+                            </div>
+                        </div>
+                    </section>
+                </aside>
             </div>
-        </section>
+        </div>
     @endblock
 </template>

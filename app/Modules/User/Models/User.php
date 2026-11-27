@@ -40,6 +40,16 @@ class User extends Authenticatable
         'gender',
         'theme',
         'header_image_path',
+        'blog_title',
+        'blog_description',
+        'blog_signature',
+        'blog_layout',
+        'blog_font',
+        'blog_bg_pattern',
+        'posts_per_page',
+        'default_visibility',
+        'default_allow_comments',
+        'blog_modules',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -65,6 +75,15 @@ class User extends Authenticatable
             if ($schema->hasColumn($user->getTable(), 'theme') && empty($user->theme)) {
                 $user->theme = 'classic';
             }
+            if ($schema->hasColumn($user->getTable(), 'blog_layout') && empty($user->blog_layout)) {
+                $user->blog_layout = 'left-sidebar';
+            }
+            if ($schema->hasColumn($user->getTable(), 'blog_font') && empty($user->blog_font)) {
+                $user->blog_font = 'tahoma';
+            }
+            if ($schema->hasColumn($user->getTable(), 'blog_bg_pattern') && empty($user->blog_bg_pattern)) {
+                $user->blog_bg_pattern = 'none';
+            }
         });
     }
 
@@ -75,6 +94,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'birthday' => 'date',
             'is_plus' => 'boolean',
+            'posts_per_page' => 'integer',
+            'default_allow_comments' => 'boolean',
+            'blog_modules' => 'array',
         ];
     }
 
@@ -118,6 +140,97 @@ class User extends Authenticatable
         return (string) ($this->display_name ?: $this->name ?: $this->username);
     }
 
+    public function effectiveBlogTitle(): string
+    {
+        return (string) ($this->blog_title ?: ('Blog của '.$this->effectiveDisplayName()));
+    }
+
+    public function effectiveBlogDescription(): string
+    {
+        return (string) ($this->blog_description ?: ($this->tagline ?: ''));
+    }
+
+    public function blogModulesConfig(): array
+    {
+        $defaults = [
+            'show_blast' => true,
+            'show_about' => true,
+            'show_friends' => true,
+            'show_visitors' => true,
+            'show_lists' => true,
+            'show_tags' => true,
+            'show_custom_box' => false,
+            'custom_box_title' => 'Góc chủ nhà',
+            'custom_box_content' => '',
+            'music_title' => '',
+            'music_url' => '',
+        ];
+
+        $stored = is_array($this->blog_modules) ? $this->blog_modules : [];
+
+        return [
+            'show_blast' => (bool) ($stored['show_blast'] ?? $defaults['show_blast']),
+            'show_about' => (bool) ($stored['show_about'] ?? $defaults['show_about']),
+            'show_friends' => (bool) ($stored['show_friends'] ?? $defaults['show_friends']),
+            'show_visitors' => (bool) ($stored['show_visitors'] ?? $defaults['show_visitors']),
+            'show_lists' => (bool) ($stored['show_lists'] ?? $defaults['show_lists']),
+            'show_tags' => (bool) ($stored['show_tags'] ?? $defaults['show_tags']),
+            'show_custom_box' => (bool) ($stored['show_custom_box'] ?? $defaults['show_custom_box']),
+            'custom_box_title' => (string) ($stored['custom_box_title'] ?? $defaults['custom_box_title']),
+            'custom_box_content' => (string) ($stored['custom_box_content'] ?? $defaults['custom_box_content']),
+            'music_title' => (string) ($stored['music_title'] ?? $defaults['music_title']),
+            'music_url' => (string) ($stored['music_url'] ?? $defaults['music_url']),
+        ];
+    }
+
+    public function blogSettingsSummary(): array
+    {
+        $layouts = config('yahoo360.blog_layouts', []);
+        $fonts = config('yahoo360.blog_fonts', []);
+        $patterns = config('yahoo360.blog_bg_patterns', []);
+
+        $layout = (string) ($this->blog_layout ?: 'left-sidebar');
+        if (! isset($layouts[$layout])) {
+            $layout = 'left-sidebar';
+        }
+
+        $font = (string) ($this->blog_font ?: 'tahoma');
+        if (! isset($fonts[$font])) {
+            $font = 'tahoma';
+        }
+
+        $pattern = (string) ($this->blog_bg_pattern ?: 'none');
+        if (! isset($patterns[$pattern])) {
+            $pattern = 'none';
+        }
+
+        $perPage = (int) ($this->posts_per_page ?: 10);
+        if (! in_array($perPage, config('yahoo360.posts_per_page_options', [5, 10, 15, 20]), true)) {
+            $perPage = 10;
+        }
+
+        $visibility = (string) ($this->default_visibility ?: 'public');
+        if (! in_array($visibility, ['public', 'friends', 'private'], true)) {
+            $visibility = 'public';
+        }
+
+        return [
+            'blog_title' => $this->effectiveBlogTitle(),
+            'blog_title_raw' => (string) ($this->blog_title ?? ''),
+            'blog_description' => $this->effectiveBlogDescription(),
+            'blog_description_raw' => (string) ($this->blog_description ?? ''),
+            'blog_signature' => (string) ($this->blog_signature ?? ''),
+            'blog_layout' => $layout,
+            'blog_font' => $font,
+            'blog_bg_pattern' => $pattern,
+            'posts_per_page' => $perPage,
+            'default_visibility' => $visibility,
+            'default_allow_comments' => (bool) ($this->default_allow_comments ?? true),
+            'header_image_url' => $this->headerImageUrl() ?? '',
+            ...$this->blogModulesConfig(),
+        ];
+    }
+
     public function avatarUrl(): string
     {
         if ($this->avatar_path) {
@@ -129,7 +242,7 @@ class User extends Authenticatable
 
     public function headerImageUrl(): ?string
     {
-        if (! $this->is_plus || ! $this->header_image_path) {
+        if (! $this->header_image_path) {
             return null;
         }
 

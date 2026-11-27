@@ -34,27 +34,32 @@
 @endMarker('reactive', 'sshell-1112r4')
                         @startMarker('reactive', 'sshell-1112r5', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r5k11']) @attr(['href' => '/cai-dat'])>{{ trans('y360.nav.settings') }}</a>
+<a @class([$__VIEW_ID__ . '-sshell-1112r5k11']) @attr(['href' => '/cai-dat-blog'])>{{ trans('y360.nav.blog_settings') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r5')
                         @startMarker('reactive', 'sshell-1112r6', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) > 0)
-<form @class([$__VIEW_ID__ . '-sshell-1112r6k11']) @attr(['method' => 'post', 'action' => '/dang-xuat', 'style' => 'display:inline'])>
-                            <input @class([$__VIEW_ID__ . '-sshell-1112r6k111']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
-                            <button @class([$__VIEW_ID__ . '-sshell-1112r6k112', 'y360-nav-btn']) @attr(['type' => 'submit'])>{{ trans('y360.nav.logout') }}</button>
-                        </form>
+<a @class([$__VIEW_ID__ . '-sshell-1112r6k11']) @attr(['href' => '/cai-dat'])>{{ trans('y360.nav.settings') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r6')
                         @startMarker('reactive', 'sshell-1112r7', ['stateKey' => ['authUser'], 'type' => 'if'])
-                        @if(count($authUser) === 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r7k11']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a>
+                        @if(count($authUser) > 0)
+<form @class([$__VIEW_ID__ . '-sshell-1112r7k11']) @attr(['method' => 'post', 'action' => '/dang-xuat', 'style' => 'display:inline'])>
+                            <input @class([$__VIEW_ID__ . '-sshell-1112r7k111']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
+                            <button @class([$__VIEW_ID__ . '-sshell-1112r7k112', 'y360-nav-btn']) @attr(['type' => 'submit'])>{{ trans('y360.nav.logout') }}</button>
+                        </form>
 @endif
 @endMarker('reactive', 'sshell-1112r7')
                         @startMarker('reactive', 'sshell-1112r8', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) === 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r8k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
+<a @class([$__VIEW_ID__ . '-sshell-1112r8k11']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r8')
+                        @startMarker('reactive', 'sshell-1112r9', ['stateKey' => ['authUser'], 'type' => 'if'])
+                        @if(count($authUser) === 0)
+<a @class([$__VIEW_ID__ . '-sshell-1112r9k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
+@endif
+@endMarker('reactive', 'sshell-1112r9')
                     </nav>
                 </div>
             </header>

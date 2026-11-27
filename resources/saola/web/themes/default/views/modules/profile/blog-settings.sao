@@ -1,0 +1,165 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    blogSettings: Record<string, any> = {},
+    themes: Record<string, any>[] = [],
+    layouts: Record<string, any>[] = [],
+    fonts: Record<string, any>[] = [],
+    patterns: Record<string, any>[] = [],
+    perPageOptions: number[] = [5, 10, 15, 20]
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.blog_settings.title') + ' — Yahoo 360')
+    @block('content')
+        <div class="y360-settings-tabs">
+            <a class="y360-tab-link" href="/cai-dat">{{ trans('y360.blog_settings.tab_profile') }}</a>
+            <a class="y360-tab-link is-active" href="/cai-dat-blog">{{ trans('y360.blog_settings.tab_blog') }}</a>
+            <a #if="count(authUser) > 0" class="y360-tab-link" href="/u/{{ authUser['username'] }}/blog">{{ trans('y360.blog_settings.view_my_blog') }}</a>
+            <a #if="count(authUser) > 0" class="y360-tab-link" href="/u/{{ authUser['username'] }}">{{ trans('y360.blog_settings.view_my_360') }}</a>
+        </div>
+
+        <section class="y360-box">
+            <div class="y360-box-head">
+                <span>{{ trans('y360.blog_settings.title') }}</span>
+                <span #if="blogSettings['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
+            </div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+
+                <form method="post" action="/cai-dat-blog" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input type="hidden" name="_method" value="PUT">
+
+                    <div class="y360-settings-section">
+                        <h3>{{ trans('y360.blog_settings.identity_section') }}</h3>
+                        <div class="y360-field">
+                            <label for="bs-title">{{ trans('y360.blog_settings.blog_title_label') }}</label>
+                            <input id="bs-title" class="y360-input" type="text" name="blog_title" value="{{ blogSettings['blog_title'] }}" maxlength="120" placeholder="{{ trans('y360.blog_settings.blog_title_placeholder') }}">
+                        </div>
+                        <div class="y360-field">
+                            <label for="bs-desc">{{ trans('y360.blog_settings.blog_desc_label') }}</label>
+                            <input id="bs-desc" class="y360-input" type="text" name="blog_description" value="{{ blogSettings['blog_description'] }}" maxlength="300">
+                        </div>
+                        <div class="y360-field">
+                            <label for="bs-sig">{{ trans('y360.blog_settings.blog_signature_label') }}</label>
+                            <textarea id="bs-sig" class="y360-textarea" name="blog_signature" rows="2" maxlength="300">{{ blogSettings['blog_signature'] }}</textarea>
+                        </div>
+                        <div class="y360-field">
+                            <label for="bs-header">{{ trans('y360.profile.header_image_label') }}</label>
+                            <div #if="blogSettings['header_image_url'] !== ''" style="margin-bottom:8px;">
+                                <div class="y360-profile-cover" style="height:110px;background-image:url('{{ blogSettings['header_image_url'] }}')"></div>
+                                <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;">
+                                    <input type="checkbox" name="remove_header_image" value="1">
+                                    <span>{{ trans('y360.blog_settings.remove_header') }}</span>
+                                </label>
+                            </div>
+                            <input id="bs-header" class="y360-input" type="file" name="header_image" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="y360-settings-section">
+                        <h3>{{ trans('y360.blog_settings.appearance_section') }}</h3>
+                        <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
+                            <input id="bs-plus" type="checkbox" name="is_plus" value="1" @checked(blogSettings['is_plus'])>
+                            <label for="bs-plus" style="margin:0;">{{ trans('y360.blog_settings.plus_toggle') }}</label>
+                        </div>
+                        <div class="y360-form-grid-2">
+                            <div class="y360-field">
+                                <label for="bs-theme">{{ trans('y360.profile.theme_label') }}</label>
+                                <select id="bs-theme" class="y360-select" name="theme">
+                                    <option #foreach="themes as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['theme'] === item['key'])>{{ item['label'] }}</option>
+                                </select>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-layout">{{ trans('y360.blog_settings.layout_label') }}</label>
+                                <select id="bs-layout" class="y360-select" name="blog_layout">
+                                    <option #foreach="layouts as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['blog_layout'] === item['key'])>{{ item['label'] }}</option>
+                                </select>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-font">{{ trans('y360.blog_settings.font_label') }}</label>
+                                <select id="bs-font" class="y360-select" name="blog_font">
+                                    <option #foreach="fonts as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['blog_font'] === item['key'])>{{ item['label'] }}</option>
+                                </select>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-pattern">{{ trans('y360.blog_settings.pattern_label') }}</label>
+                                <select id="bs-pattern" class="y360-select" name="blog_bg_pattern">
+                                    <option #foreach="patterns as item" #key="item['key']" value="{{ item['key'] }}" @selected(blogSettings['blog_bg_pattern'] === item['key'])>{{ item['label'] }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="y360-settings-section">
+                        <h3>{{ trans('y360.blog_settings.modules_section') }}</h3>
+                        <div class="y360-form-grid-2" style="margin-bottom:12px;">
+                            <label class="y360-check-row"><input type="checkbox" name="show_blast" value="1" @checked(blogSettings['show_blast'])> <span>{{ trans('y360.blog_settings.show_blast') }}</span></label>
+                            <label class="y360-check-row"><input type="checkbox" name="show_about" value="1" @checked(blogSettings['show_about'])> <span>{{ trans('y360.blog_settings.show_about') }}</span></label>
+                            <label class="y360-check-row"><input type="checkbox" name="show_friends" value="1" @checked(blogSettings['show_friends'])> <span>{{ trans('y360.blog_settings.show_friends') }}</span></label>
+                            <label class="y360-check-row"><input type="checkbox" name="show_visitors" value="1" @checked(blogSettings['show_visitors'])> <span>{{ trans('y360.blog_settings.show_visitors') }}</span></label>
+                            <label class="y360-check-row"><input type="checkbox" name="show_lists" value="1" @checked(blogSettings['show_lists'])> <span>{{ trans('y360.blog_settings.show_lists') }}</span></label>
+                            <label class="y360-check-row"><input type="checkbox" name="show_tags" value="1" @checked(blogSettings['show_tags'])> <span>{{ trans('y360.blog_settings.show_tags') }}</span></label>
+                            <label class="y360-check-row"><input type="checkbox" name="show_custom_box" value="1" @checked(blogSettings['show_custom_box'])> <span>{{ trans('y360.blog_settings.show_custom_box') }}</span></label>
+                        </div>
+
+                        <div class="y360-form-grid-2">
+                            <div class="y360-field">
+                                <label for="bs-custom-title">{{ trans('y360.blog_settings.custom_box_title') }}</label>
+                                <input id="bs-custom-title" class="y360-input" type="text" name="custom_box_title" value="{{ blogSettings['custom_box_title'] }}" maxlength="80">
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-music-title">{{ trans('y360.blog_settings.music_title') }}</label>
+                                <input id="bs-music-title" class="y360-input" type="text" name="music_title" value="{{ blogSettings['music_title'] }}" maxlength="120" placeholder="Ví dụ: Em Còn Nhớ Hay Đã Quên - Trịnh Công Sơn">
+                            </div>
+                        </div>
+                        <div class="y360-form-grid-2">
+                            <div class="y360-field">
+                                <label for="bs-custom-content">{{ trans('y360.blog_settings.custom_box_content') }}</label>
+                                <textarea id="bs-custom-content" class="y360-textarea" name="custom_box_content" rows="3" maxlength="1000">{{ blogSettings['custom_box_content'] }}</textarea>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-music-url">{{ trans('y360.blog_settings.music_url') }}</label>
+                                <input id="bs-music-url" class="y360-input" type="url" name="music_url" value="{{ blogSettings['music_url'] }}" maxlength="500" placeholder="https://...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="y360-settings-section">
+                        <h3>{{ trans('y360.blog_settings.defaults_section') }}</h3>
+                        <div class="y360-form-grid-2">
+                            <div class="y360-field">
+                                <label for="bs-per-page">{{ trans('y360.blog_settings.posts_per_page') }}</label>
+                                <select id="bs-per-page" class="y360-select" name="posts_per_page">
+                                    <option #foreach="perPageOptions as countOpt" #key="countOpt" value="{{ countOpt }}" @selected(blogSettings['posts_per_page'] === countOpt)>{{ countOpt }} bài / trang</option>
+                                </select>
+                            </div>
+                            <div class="y360-field">
+                                <label for="bs-visibility">{{ trans('y360.blog_settings.default_visibility') }}</label>
+                                <select id="bs-visibility" class="y360-select" name="default_visibility">
+                                    <option value="public" @selected(blogSettings['default_visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
+                                    <option value="friends" @selected(blogSettings['default_visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                    <option value="private" @selected(blogSettings['default_visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
+                            <input id="bs-allow-comments" type="checkbox" name="default_allow_comments" value="1" @checked(blogSettings['default_allow_comments'])>
+                            <label for="bs-allow-comments" style="margin:0;font-weight:400;">{{ trans('y360.blog_settings.default_allow_comments') }}</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="y360-btn">{{ trans('y360.blog_settings.save_btn') }}</button>
+                </form>
+            </div>
+        </section>
+    @endblock
+</template>

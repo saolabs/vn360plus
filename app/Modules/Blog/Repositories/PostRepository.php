@@ -3,6 +3,7 @@
 namespace App\Modules\Blog\Repositories;
 
 use App\Modules\Blog\Models\Post;
+use App\Modules\Blog\Models\Tag;
 use App\Modules\User\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -83,5 +84,25 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
             ->orderByDesc('id')
             ->limit($limit)
             ->get();
+    }
+
+    public function visibleTagsForAuthor(User $author, ?User $viewer): array
+    {
+        $visiblePostIds = $this->query()
+            ->where('user_id', $author->getKey())
+            ->visibleTo($viewer)
+            ->pluck('id');
+
+        if ($visiblePostIds->isEmpty()) {
+            return [];
+        }
+
+        return Tag::query()
+            ->whereHas('posts', fn ($q) => $q->whereIn('posts.id', $visiblePostIds))
+            ->orderBy('name')
+            ->get(['name', 'slug'])
+            ->map(fn (Tag $tag) => ['name' => (string) $tag->name, 'slug' => (string) $tag->slug])
+            ->values()
+            ->all();
     }
 }

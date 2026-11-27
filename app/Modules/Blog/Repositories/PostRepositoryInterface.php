@@ -20,4 +20,6 @@ interface PostRepositoryInterface
     public function publicForRss(User $author, int $limit = 20): Collection;
 
     public function recentVisibleForUsers(array $authorIds, ?User $viewer, int $limit = 30): Collection;
+
+    public function visibleTagsForAuthor(User $author, ?User $viewer): array;
 }

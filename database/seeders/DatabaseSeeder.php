@@ -28,6 +28,20 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $demoBlogModules = [
+            'show_blast' => true,
+            'show_about' => true,
+            'show_friends' => true,
+            'show_visitors' => true,
+            'show_lists' => true,
+            'show_tags' => true,
+            'show_custom_box' => true,
+            'custom_box_title' => 'Góc nhỏ Sài Gòn',
+            'custom_box_content' => "Chào mừng ghé thăm blog Yahoo! 360° của Minh Thư.\nThích cà phê sữa đá, sách cũ và nhạc Trịnh.",
+            'music_title' => 'Em Còn Nhớ Hay Em Đã Quên — Trịnh Công Sơn',
+            'music_url' => 'https://example.com/music/em-con-nho-hay-em-da-quen',
+        ];
+
         $demo = User::query()->firstOrCreate(
             ['username' => 'demo'],
             [
@@ -42,10 +56,32 @@ class DatabaseSeeder extends Seeder
                 'gender' => 'nu',
                 'theme' => 'classic',
                 'is_plus' => true,
+                'blog_title' => 'Góc Nhật Ký Cuối Thu',
+                'blog_description' => 'Nơi lưu giữ những mảnh ký ức Sài Gòn, cà phê sáng và những trang viết tay.',
+                'blog_signature' => '— Viết từ góc quán quen, Sài Gòn một chiều mưa —',
+                'blog_layout' => 'three-column',
+                'blog_font' => 'georgia',
+                'blog_bg_pattern' => 'paper',
+                'posts_per_page' => 10,
+                'default_visibility' => 'public',
+                'default_allow_comments' => true,
+                'blog_modules' => $demoBlogModules,
                 'email_verified_at' => now(),
             ]
         );
-        $demo->forceFill(['is_plus' => true])->save();
+        $demo->forceFill([
+            'is_plus' => true,
+            'blog_title' => 'Góc Nhật Ký Cuối Thu',
+            'blog_description' => 'Nơi lưu giữ những mảnh ký ức Sài Gòn, cà phê sáng và những trang viết tay.',
+            'blog_signature' => '— Viết từ góc quán quen, Sài Gòn một chiều mưa —',
+            'blog_layout' => 'three-column',
+            'blog_font' => 'georgia',
+            'blog_bg_pattern' => 'paper',
+            'posts_per_page' => 10,
+            'default_visibility' => 'public',
+            'default_allow_comments' => true,
+            'blog_modules' => $demoBlogModules,
+        ])->save();
 
         $hoa = User::query()->firstOrCreate(
             ['username' => 'hoa'],

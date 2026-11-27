@@ -106,6 +106,11 @@ class PostService extends ModuleService implements PostServiceInterface
         return $this->repo->recentVisibleForUsers($authorIds, $viewer, $limit);
     }
 
+    public function visibleTagsForAuthor(User $author, ?User $viewer): array
+    {
+        return $this->repo->visibleTagsForAuthor($author, $viewer);
+    }
+
     public function moodOptions(): array
     {
         $options = [];

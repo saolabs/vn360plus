@@ -27,5 +27,7 @@ interface PostServiceInterface
 
     public function recentVisibleForFeed(array $authorIds, User $viewer, int $limit = 30): Collection;
 
+    public function visibleTagsForAuthor(User $author, ?User $viewer): array;
+
     public function moodOptions(): array;
 }

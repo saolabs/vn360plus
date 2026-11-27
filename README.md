@@ -92,7 +92,8 @@ Mật khẩu chung cho tất cả tài khoản demo: **`password123`**
 | `POST` | `/ban-be/{username}` | Gửi lời mời kết bạn | Có |
 | `POST` | `/ban-be/{id}/chap-nhan` | Chấp nhận lời mời kết bạn | Người nhận |
 | `DELETE` | `/ban-be/{id}` | Từ chối / hủy lời mời / hủy kết bạn | Hai phía |
-| `GET/PUT` | `/cai-dat` | Cập nhật hồ sơ, avatar, ảnh bìa Plus, theme & Lists | Có |
+| `GET/PUT` | `/cai-dat` | Cập nhật hồ sơ, avatar, ảnh bìa, theme & Lists | Có |
+| `GET/PUT` | `/cai-dat-blog` | Cài đặt trang blog cá nhân (tiêu đề, mô tả, chữ ký, bố cục 2–3 cột, font chữ, hoa văn nền, ẩn/hiện module, hộp tùy biến, hộp nhạc, mặc định viết bài & kích hoạt Plus) | Có |
 
 ---
 
@@ -100,7 +101,7 @@ Mật khẩu chung cho tất cả tài khoản demo: **`password123`**
 
 | Bảng | Mục đích |
 |---|---|
-| `users` | Tài khoản + trường mở rộng 360 (`username`, `display_name`, `avatar_path`, `tagline`, `about`, `location`, `birthday`, `gender`, `theme`, `is_plus`, `header_image_path`) |
+| `users` | Tài khoản + trường mở rộng 360 (`username`, `display_name`, `avatar_path`, `tagline`, `about`, `location`, `birthday`, `gender`, `theme`, `is_plus`, `header_image_path`, `blog_title`, `blog_description`, `blog_signature`, `blog_layout`, `blog_font`, `blog_bg_pattern`, `posts_per_page`, `default_visibility`, `default_allow_comments`, `blog_modules`) |
 | `blasts` | Trạng thái ngắn (`user_id`, `content`, `icon`, `link`) |
 | `posts` | Bài viết blog (`user_id`, `title`, `slug`, `content_html`, `excerpt`, `visibility`, `mood`, `allow_comments`, `view_count`, `published_at`, `deleted_at`) |
 | `tags`, `post_tag` | Thẻ phân loại bài viết nhiều-nhiều |

@@ -3,6 +3,7 @@
 namespace App\Modules\Blog\Http\Controllers\Web;
 
 use App\Http\Controllers\WebController;
+use App\Modules\Blast\Services\BlastServiceInterface;
 use App\Modules\Blog\Http\Requests\StorePostRequest;
 use App\Modules\Blog\Http\Requests\UpdatePostRequest;
 use App\Modules\Blog\Models\Post;
@@ -10,6 +11,7 @@ use App\Modules\Blog\Services\HtmlSanitizer;
 use App\Modules\Blog\Services\PostServiceInterface;
 use App\Modules\Comments\Models\Comment;
 use App\Modules\User\Models\User;
+use App\Modules\Visitors\Services\VisitorServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -21,6 +23,8 @@ class BlogController extends WebController
     public function __construct(
         private PostServiceInterface $postService,
         private HtmlSanitizer $sanitizer,
+        private BlastServiceInterface $blastService,
+        private VisitorServiceInterface $visitorService,
     ) {
         parent::__construct();
     }
@@ -30,8 +34,14 @@ class BlogController extends WebController
         $author = User::query()->where('username', strtolower($username))->firstOrFail();
         $viewer = $request->user();
         $tagSlug = trim((string) $request->query('tag', ''));
+        $blogSettings = $author->blogSettingsSummary();
 
-        $paginator = $this->postService->paginateForAuthor($author, $viewer, $tagSlug !== '' ? $tagSlug : null, 10);
+        $paginator = $this->postService->paginateForAuthor(
+            $author,
+            $viewer,
+            $tagSlug !== '' ? $tagSlug : null,
+            (int) $blogSettings['posts_per_page']
+        );
         $posts = collect($paginator->items())
             ->map(fn (Post $post) => $post->toSummaryArray())
             ->values()
@@ -43,6 +53,11 @@ class BlogController extends WebController
             'csrfToken' => csrf_token(),
             'flashNotice' => (string) session('status', ''),
             'author' => $author->toSummaryArray(),
+            'blogSettings' => $blogSettings,
+            'isOwner' => $viewer !== null && $viewer->is($author),
+            'latestBlast' => $this->blastService->latestForUser($author) ?? [],
+            'authorTags' => $this->postService->visibleTagsForAuthor($author, $viewer),
+            'recentVisitors' => $this->visitorService->recentFor($author, 6),
             'posts' => $posts,
             'activeTag' => $tagSlug,
             'currentPage' => $paginator->currentPage(),
@@ -108,6 +123,7 @@ class BlogController extends WebController
             'flashNotice' => (string) session('status', ''),
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
             'author' => $author->toSummaryArray(),
+            'blogSettings' => $author->blogSettingsSummary(),
             'post' => [
                 ...$post->toSummaryArray(),
                 'content_html' => (string) $post->content_html,
@@ -121,6 +137,7 @@ class BlogController extends WebController
     public function create(Request $request)
     {
         $viewer = $request->user();
+        $defaults = $viewer->blogSettingsSummary();
 
         return $this->responseModule([
             'pageTheme' => $viewer->effectiveTheme(),
@@ -134,10 +151,10 @@ class BlogController extends WebController
                 'id' => 0,
                 'title' => (string) old('title', ''),
                 'content_html' => $this->sanitizer->clean((string) old('content_html', '')),
-                'visibility' => (string) old('visibility', Post::VISIBILITY_PUBLIC),
+                'visibility' => (string) old('visibility', $defaults['default_visibility']),
                 'mood' => (string) old('mood', ''),
                 'tags' => (string) old('tags', ''),
-                'allow_comments' => (bool) old('allow_comments', true),
+                'allow_comments' => (bool) old('allow_comments', $defaults['default_allow_comments']),
             ],
             'moods' => $this->postService->moodOptions(),
         ], 'editor');
@@ -229,9 +246,9 @@ class BlogController extends WebController
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             ."<rss version=\"2.0\">\n"
             ."  <channel>\n"
-            .'    <title>'.$esc('Blog của '.$author->effectiveDisplayName().' — Yahoo 360')."</title>\n"
+            .'    <title>'.$esc($author->effectiveBlogTitle().' — Yahoo 360')."</title>\n"
             .'    <link>'.$esc($channelLink)."</link>\n"
-            .'    <description>'.$esc($author->tagline ?: ('Nhật ký blog cá nhân của '.$author->effectiveDisplayName()))."</description>\n"
+            .'    <description>'.$esc($author->effectiveBlogDescription() ?: ('Nhật ký blog cá nhân của '.$author->effectiveDisplayName()))."</description>\n"
             ."    <language>vi</language>\n"
             .$itemsXml
             ."  </channel>\n"

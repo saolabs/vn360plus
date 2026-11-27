@@ -19,6 +19,7 @@
                         <a #if="count(authUser) > 0" href="/u/{{ authUser['username'] }}/blog">{{ trans('y360.nav.blog') }}</a>
                         <a #if="count(authUser) > 0" href="/ban-be">{{ trans('y360.nav.friends') }}</a>
                         <a #if="count(authUser) > 0" href="/viet-bai">{{ trans('y360.nav.write') }}</a>
+                        <a #if="count(authUser) > 0" href="/cai-dat-blog">{{ trans('y360.nav.blog_settings') }}</a>
                         <a #if="count(authUser) > 0" href="/cai-dat">{{ trans('y360.nav.settings') }}</a>
                         <form #if="count(authUser) > 0" method="post" action="/dang-xuat" style="display:inline">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">

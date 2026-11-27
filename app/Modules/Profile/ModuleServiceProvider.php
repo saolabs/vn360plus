@@ -24,6 +24,8 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
                 $module->get('/u/{username}', 'show')->name('show')->viewModule('show');
                 $module->get('/cai-dat', 'settings')->middleware('session.auth')->name('settings')->viewModule('settings');
                 $module->put('/cai-dat', 'updateSettings')->middleware('session.auth')->name('settings.update');
+                $module->get('/cai-dat-blog', 'blogSettings')->middleware('session.auth')->name('blog-settings')->viewModule('blog-settings');
+                $module->put('/cai-dat-blog', 'updateBlogSettings')->middleware('session.auth')->name('blog-settings.update');
             });
     }
 }

@@ -1,0 +1,26 @@
+[
+    {
+        "uuid": "6f1b0f2c-1a4d-4d2e-9f11-0a1b2c3d4e5f",
+        "name": "Mai Lan",
+        "email": "lan@saola.dev",
+        "gender": "female",
+        "birthdate": "1990-01-01",
+        "updated_at": 1794451156513
+    },
+    {
+        "uuid": "8c2d7e33-55aa-4f01-8b90-1122334455aa",
+        "name": "Tran Bao",
+        "email": "bao@saola.dev",
+        "gender": "male",
+        "birthdate": "1992-11-16",
+        "updated_at": 1788168224680
+    },
+    {
+        "name": "Lê Ngọc Doãn",
+        "email": "doanln16@gmail.com",
+        "gender": "male",
+        "birthdate": "2026-09-10",
+        "uuid": "098ef3d2-6f41-4917-9526-f695140d7291",
+        "updated_at": 1788491917767
+    }
+]

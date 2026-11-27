@@ -1,0 +1,56 @@
+@states({ demoStep: 1, likes: 12 })
+
+<template>
+    <section class="dx" id="how">
+        <div class="dx-head">
+            <div>
+                <p class="dx-label">{{ trans('site.home.how.label') }}</p>
+                <h2>{{ trans('site.home.how.title') }}<br>{{ trans('site.home.how.subtitle') }}</h2>
+            </div>
+            <p class="dx-sub">{{ trans('site.home.how.description') }}</p>
+        </div>
+
+        <div class="dx-tabs" role="tablist" aria-label="{{ trans('site.home.how.tabs_aria') }}">
+            <button type="button" role="tab" @class({'dx-tab', 'is-on': demoStep === 1}) @click(setDemoStep(1))><span>01</span> {{ trans('site.home.how.tab1') }}</button>
+            <button type="button" role="tab" @class({'dx-tab', 'is-on': demoStep === 2}) @click(setDemoStep(2))><span>02</span> {{ trans('site.home.how.tab2') }}</button>
+            <button type="button" role="tab" @class({'dx-tab', 'is-on': demoStep === 3}) @click(setDemoStep(3))><span>03</span> {{ trans('site.home.how.tab3') }}</button>
+        </div>
+
+        <div class="dx-panel">
+            <div #if="demoStep === 1" class="dx-stage dx-stage-one">
+                <div class="dx-win">
+                    <div class="dx-win-bar"><span>SOURCE</span><b>user.sao</b></div>
+                    <pre><code><span class="code-line"><span class="kw">&#64;states</span><span class="op">({</span><span class="vr"> likes</span><span class="op">:</span><span class="st"> 12</span><span class="op"> })</span></span><span class="code-line code-line-gap"></span><span class="code-line"><span class="op">&lt;</span><span class="kw">template</span><span class="op">&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">article</span><span class="vr"> class</span><span class="op">=</span><span class="st">"card"</span><span class="op">&gt;</span></span><span class="code-line code-indent-2"><span class="op">&lt;</span><span class="fn">h3</span><span class="op">&gt;</span>Saola runtime<span class="op">&lt;/</span><span class="fn">h3</span><span class="op">&gt;</span></span><span class="code-line code-indent-2"><span class="op">&lt;</span><span class="fn">button</span><span class="kw"> &#64;click</span><span class="op">(</span><span class="fn">setLikes</span><span class="op">(</span><span class="vr">likes</span><span class="op"> +</span><span class="st"> 1</span><span class="op">))&gt;</span></span><span class="code-line code-indent-3">♥ <span class="mustache-token"><span class="vr">likes</span></span></span><span class="code-line code-indent-2"><span class="op">&lt;/</span><span class="fn">button</span><span class="op">&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;/</span><span class="fn">article</span><span class="op">&gt;</span></span><span class="code-line"><span class="op">&lt;/</span><span class="kw">template</span><span class="op">&gt;</span></span></code></pre>
+                </div>
+                <p class="dx-note">{{ trans('site.home.how.note_stage1') }}</p>
+            </div>
+
+            <div #elseif="demoStep === 2" class="dx-stage dx-stage-two">
+                <div class="dx-win">
+                    <div class="dx-win-bar"><span>SERVER</span><b>user.blade.php</b></div>
+                    <pre><code><span class="code-line"><span class="kw">&#64;wrapper</span></span><span class="code-line"><span class="op">&lt;</span><span class="fn">article</span><span class="kw"> &#64;class</span><span class="op">([</span><span class="vr">$__VIEW_ID__</span><span class="op"> .</span><span class="st"> '-8a4e'</span><span class="op">,</span><span class="st"> 'card'</span><span class="op">])&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">h3</span><span class="op">&gt;</span>Saola runtime<span class="op">&lt;/</span><span class="fn">h3</span><span class="op">&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">button</span><span class="op">&gt;</span></span><span class="code-line code-indent-2">♥ <span class="kw">&#64;startMarker</span><span class="op">(</span><span class="st">'output'</span><span class="op">,</span><span class="st"> 'k2f1'</span><span class="op">)</span></span><span class="code-line code-indent-2"><span class="mustache-token"><span class="vr">$likes</span></span></span><span class="code-line code-indent-2"><span class="kw">&#64;endMarker</span><span class="op">(</span><span class="st">'output'</span><span class="op">,</span><span class="st"> 'k2f1'</span><span class="op">)</span></span><span class="code-line code-indent-1"><span class="op">&lt;/</span><span class="fn">button</span><span class="op">&gt;</span></span><span class="code-line"><span class="op">&lt;/</span><span class="fn">article</span><span class="op">&gt;</span></span></code></pre>
+                </div>
+                <div class="dx-win">
+                    <div class="dx-win-bar"><span>CLIENT</span><b>user.js</b></div>
+                    <pre><code><span class="code-line"><span class="kw">const</span><span class="fn"> set$likes</span><span class="op"> =</span></span><span class="code-line code-indent-1"><span class="vr">__STATE__</span><span class="op">.</span><span class="fn">register</span><span class="op">(</span><span class="st">'likes'</span><span class="op">)</span></span><span class="code-line"><span class="kw">const</span><span class="fn"> setLikes</span><span class="op"> = (</span><span class="vr">v</span><span class="op">) =&gt; {</span></span><span class="code-line code-indent-1"><span class="vr">likes</span><span class="op"> =</span><span class="vr"> v</span><span class="op">;</span></span><span class="code-line code-indent-1"><span class="fn">set$likes</span><span class="op">(</span><span class="vr">v</span><span class="op">);</span></span><span class="code-line"><span class="op">};</span></span><span class="code-line"><span class="vr">__MARKERS__</span><span class="op">.</span><span class="fn">bind</span><span class="op">(</span><span class="st">'k2f1'</span><span class="op">, () =&gt;</span><span class="vr"> likes</span><span class="op">);</span></span></code></pre>
+                </div>
+            </div>
+
+            <div #elseif="demoStep === 3" class="dx-stage dx-stage-three">
+                <div class="dx-win">
+                    <div class="dx-win-bar"><span>{{ trans('site.home.how.initial_html_bar') }}</span><b>view-source:...</b></div>
+                    <pre><code><span class="code-line"><span class="op">&lt;</span><span class="fn">article</span><span class="vr"> class</span><span class="op">=</span><span class="st">"v7c1-8a4e card"</span><span class="op">&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">h3</span><span class="op">&gt;</span>Saola runtime<span class="op">&lt;/</span><span class="fn">h3</span><span class="op">&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">button</span><span class="op">&gt;</span></span><span class="code-line code-indent-2">♥ <span class="cm">&lt;!--s:o:{id}-s--&gt;</span></span><span class="code-line code-indent-2"><span class="st">12</span></span><span class="code-line code-indent-2"><span class="cm">&lt;!--s:o:{id}-e--&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;/</span><span class="fn">button</span><span class="op">&gt;</span></span><span class="code-line"><span class="op">&lt;/</span><span class="fn">article</span><span class="op">&gt;</span></span></code></pre>
+                </div>
+
+                <div class="dx-live">
+                    <span class="dx-live-tag"><i></i> {{ trans('site.home.how.live_tag') }}</span>
+                    <article class="dx-card">
+                        <h3>Saola runtime</h3>
+                        <button type="button" class="dx-heart" @click(setLikes(likes + 1))>♥ {{ likes }}</button>
+                    </article>
+                    <p>{{ trans('site.home.how.live_explain') }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>

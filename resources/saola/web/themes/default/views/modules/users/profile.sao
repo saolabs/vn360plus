@@ -1,0 +1,54 @@
+@vars(user: {id: number; name: string; email: string} = {id: 0, name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [])
+@await
+@states({error: '', busy: false})
+<template>
+    @extends(__layout__ + 'public')
+    @section('meta:title', trans('site.profile.title'))
+    @block('content')
+        <section class="user-panel">
+            <p #foreach="formErrors as formError" role="alert">{{ formError }}</p>
+            <h1>{{ trans('site.profile.heading') }}</h1>
+            <p #if="notice !== ''" role="status">{{ notice }}</p>
+            <p #if="error !== ''" role="alert">{{ error }}</p>
+
+            <form method="post" action="{{ profileUrl }}" @submit(save(event))>
+                <input type="hidden" name="_token" value="{{ csrf }}">
+                <input type="hidden" name="_method" value="PUT">
+                <label>{{ trans('site.profile.name') }}<input name="name" value="{{ user['name'] }}" required maxlength="255" autocomplete="name"></label>
+                <label>{{ trans('site.profile.email') }}<input name="email" type="email" value="{{ user['email'] }}" required maxlength="255" autocomplete="email"></label>
+                <button type="submit" @disabled(busy)>{{ trans('site.profile.save_profile') }}</button>
+            </form>
+            <h2>{{ trans('site.profile.change_password') }}</h2>
+            <form method="post" action="{{ passwordUrl }}" @submit(save(event))>
+                <input type="hidden" name="_token" value="{{ csrf }}">
+                <input type="hidden" name="_method" value="PUT">
+                <label>{{ trans('site.profile.current_password') }}<input type="password" name="current_password" required autocomplete="current-password"></label>
+                <label>{{ trans('site.profile.new_password') }}<input type="password" name="password" required minlength="12" maxlength="255" autocomplete="new-password"></label>
+                <label>{{ trans('site.profile.confirm_password') }}<input type="password" name="password_confirmation" required autocomplete="new-password"></label>
+                <button type="submit" @disabled(busy)>{{ trans('site.profile.save_password') }}</button>
+            </form>
+        </section>
+    @endblock
+</template>
+
+<script setup lang="ts">
+    import { submitUserForm } from '@app/UserForms';
+    async function save(event: Event) {
+        if (busy) { event.preventDefault(); return; }
+        setBusy(true); setError('');
+        setError(await submitUserForm(event, profileUrl));
+        setBusy(false);
+    }
+</script>
+
+<style scoped>
+    .user-panel { max-width: 960px; margin: 32px auto; padding: 24px; background: white; color: #17202a; border: 1px solid #dbe3e9; border-radius: 16px; font: 16px/1.6 system-ui; }
+    .user-panel label { display: grid; gap: 6px; margin: 16px 0; }
+    .user-panel input { padding: 10px; border: 1px solid #b6c1cc; border-radius: 6px; color: #17202a; background: white; }
+    .user-panel button { padding: 10px 18px; border-radius: 6px; background: #164e63; color: white; cursor: pointer; }
+    .user-panel a { color: #155e75; text-decoration: underline; }
+    .user-panel table { width: 100%; text-align: left; border-collapse: collapse; }
+    .user-panel th, .user-panel td { padding: 12px 8px; border-bottom: 1px solid #dbe3e9; }
+    .user-panel [role=alert] { color: #9f1239; }
+    .user-panel nav { display: flex; gap: 24px; margin: 20px 0; }
+</style>

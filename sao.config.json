@@ -1,0 +1,86 @@
+{
+    "packages": {
+        "saola": "1.0.0"
+    },
+    "paths": {
+        "resources": "resources",
+        "saoView": "resources/saola",
+        "bladeView": "resources/views",
+        "compiled": "resources/js/saola",
+        "public": "public/static/saola",
+        "sharedApp": "_app"
+    },
+    "output": {
+        "default": "app/js",
+        "contexts": {
+            "admin": "admin/js",
+            "web": "web/js",
+            "mobile": "mobile/js",
+            "default": "app/js"
+        }
+    },
+    "contexts": {
+        "web": {
+            "name": "Web",
+            "app": [
+                "web/app"
+            ],
+            "views": {
+                "web.themes.default.views": "web/themes/default/views"
+            },
+            "blade": {
+                "web.themes.default.views": "web/themes/default/views"
+            },
+            "compiled": {
+                "views": "web/views",
+                "app": "web/app",
+                "registry": "web/registry.js"
+            },
+            "registry": {
+                "lazy": false
+            },
+            "mode": "published",
+            "theme": "default"
+        },
+        "admin": {
+            "name": "Admin",
+            "mode": "published",
+            "app": [
+                "admin/app"
+            ],
+            "views": {
+                "admin.themes.classic": "admin/themes/classic/views",
+                "admin.themes.material": "admin/themes/material/views"
+            },
+            "blade": {
+                "admin.themes.classic": "admin/themes/classic",
+                "admin.themes.material": "admin/themes/material"
+            },
+            "compiled": {
+                "views": "admin/views",
+                "app": "admin/app",
+                "registry": "admin/registry.js"
+            }
+        },
+        "mobile": {
+            "name": "Mobile",
+            "app": [
+                "mobile/app"
+            ],
+            "views": {
+                "mobile": "mobile/views"
+            },
+            "blade": {
+                "mobile": "mobile"
+            },
+            "compiled": {
+                "views": "mobile/views",
+                "app": "mobile/app",
+                "registry": "mobile/registry.js"
+            }
+        }
+    },
+    "compiler": {
+        "idMode": "terse"
+    }
+}

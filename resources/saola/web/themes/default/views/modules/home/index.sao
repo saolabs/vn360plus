@@ -1,0 +1,19 @@
+<template>
+    @extends(__layout__ + "public")
+    @section('html:lang', site_locale())
+    @section('meta:title', trans('site.meta.home.title'))
+    @section('meta:description', trans('site.meta.home.description'))
+    @section('meta:keywords', trans('site.meta.home.keywords'))
+    @section('seo:path', '')
+    @block('content')
+        @include(__module__ + 'home.parts.hero')
+        @include(__module__ + 'home.parts.features')
+        @include(__module__ + 'home.parts.architecture')
+        @include(__module__ + 'home.parts.how')
+        @include(__module__ + 'home.parts.usecase')
+        @include(__module__ + 'home.parts.compare')
+        @include(__module__ + 'home.parts.principle')
+        @include(__module__ + 'home.parts.cta')
+        @include(__module__ + 'home.parts.faq')
+    @endblock
+</template>

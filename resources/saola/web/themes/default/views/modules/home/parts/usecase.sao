@@ -1,0 +1,173 @@
+@states({ activeUsecase: 0 })
+
+<template>
+    <section class="home-section" id="usecase">
+        <div class="section-head section-head-split">
+            <div>
+                <p class="kicker"><span>{{ trans('site.home.usecase.kicker_highlight') }}</span> {{ trans('site.home.usecase.kicker') }}</p>
+                <h2>{{ trans('site.home.usecase.title') }}<br>{{ trans('site.home.usecase.subtitle') }}</h2>
+            </div>
+            <p>{{ trans('site.home.usecase.description') }}</p>
+        </div>
+        
+        <div class="usecase-tab-container">
+            <div class="usecase-tab-list">
+                <button @class({'usecase-tab-item', 'active': activeUsecase === 0}) @click(setActiveUsecase(0))>
+                    <span class="tab-num">01</span>
+                    <div class="tab-content">
+                        <h3>{{ trans('site.home.usecase.item1_title') }}</h3>
+                        <p>{{ trans('site.home.usecase.item1_desc') }}</p>
+                    </div>
+                </button>
+                <button @class({'usecase-tab-item', 'active': activeUsecase === 1}) @click(setActiveUsecase(1))>
+                    <span class="tab-num">02</span>
+                    <div class="tab-content">
+                        <h3>{{ trans('site.home.usecase.item2_title') }}</h3>
+                        <p>{{ trans('site.home.usecase.item2_desc') }}</p>
+                    </div>
+                </button>
+                <button @class({'usecase-tab-item', 'active': activeUsecase === 2}) @click(setActiveUsecase(2))>
+                    <span class="tab-num">03</span>
+                    <div class="tab-content">
+                        <h3>{{ trans('site.home.usecase.item3_title') }}</h3>
+                        <p>{{ trans('site.home.usecase.item3_desc') }}</p>
+                    </div>
+                </button>
+                <button @class({'usecase-tab-item', 'active': activeUsecase === 3}) @click(setActiveUsecase(3))>
+                    <span class="tab-num">04</span>
+                    <div class="tab-content">
+                        <h3>{{ trans('site.home.usecase.item4_title') }}</h3>
+                        <p>{{ trans('site.home.usecase.item4_desc') }}</p>
+                    </div>
+                </button>
+            </div>
+            
+            <div class="usecase-tab-panel">
+                <div #if="activeUsecase === 0" class="usecase-mockup mockup-admin">
+                    <div class="mockup-header">
+                        <div class="dots"><i></i><i></i><i></i></div>
+                        <div class="title">User Management</div>
+                    </div>
+                    <div class="mockup-body">
+                        <div class="mockup-toolbar">
+                            <div class="mockup-search">🔍 Search users...</div>
+                            <div class="mockup-btn">Add New</div>
+                        </div>
+                        <div class="mockup-table">
+                            <div class="mockup-tr head"><span>Name</span><span>Role</span><span>Status</span><span>Action</span></div>
+                            <div class="mockup-tr"><span>John Doe</span><span>Admin</span><span class="badge active">Active</span><span class="action">Edit</span></div>
+                            <div class="mockup-tr"><span>Jane Smith</span><span>Editor</span><span class="badge inactive">Inactive</span><span class="action">Edit</span></div>
+                            <div class="mockup-tr"><span>Mike Ross</span><span>User</span><span class="badge active">Active</span><span class="action">Edit</span></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div #elseif="activeUsecase === 1" class="usecase-mockup mockup-shop">
+                    <div class="mockup-header">
+                        <div class="dots"><i></i><i></i><i></i></div>
+                        <div class="title">Shop / Laptops</div>
+                    </div>
+                    <div class="mockup-body">
+                        <div class="mockup-grid">
+                            <div class="mockup-card">
+                                <div class="card-img">💻</div>
+                                <div class="card-title">MacBook Pro 16"</div>
+                                <div class="card-price">$2,499</div>
+                                <div class="card-btn">Buy Now</div>
+                            </div>
+                            <div class="mockup-card">
+                                <div class="card-img">💻</div>
+                                <div class="card-title">ThinkPad X1 Carbon</div>
+                                <div class="card-price">$1,899</div>
+                                <div class="card-btn">Buy Now</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div #elseif="activeUsecase === 2" class="usecase-mockup mockup-platform">
+                    <div class="mockup-header">
+                        <div class="dots"><i></i><i></i><i></i></div>
+                        <div class="title">Multi-Context Architecture</div>
+                    </div>
+                    <div class="mockup-body layout-split">
+                       <div class="mockup-sidebar">
+                           <div class="sidebar-item active">🌐 Web (Public SSR)</div>
+                           <div class="sidebar-item">🛡️ Admin (Protected)</div>
+                           <div class="sidebar-item">📱 Mobile (PWA/Hybrid)</div>
+                       </div>
+                       <div class="mockup-content-area">
+                           <div class="platform-box">
+                               <h4>Shared Core (Laravel)</h4>
+                               <div class="tags"><span>Models</span><span>Policies</span><span>Services</span><span>Database</span></div>
+                           </div>
+                       </div>
+                    </div>
+                </div>
+                
+                <div #elseif="activeUsecase === 3" class="usecase-mockup mockup-code">
+                    <div class="mockup-header">
+                        <div class="dots"><i></i><i></i><i></i></div>
+                        <div class="title">counter.sao</div>
+                    </div>
+                    <div class="mockup-body">
+<div class="mockup-code-lines" style="font-family: monospace; font-size: 13px; line-height: 1.6;">
+    <div style="display: block;"><span class="token keyword"><span>@</span>states</span><span class="token punctuation">({</span><span style="margin-left: 0.5em;" class="token property">count</span><span class="token punctuation">:</span><span style="margin-left: 0.5em;" class="token number">0</span><span style="margin-left: 0.5em;" class="token punctuation">})</span></div>
+    <div style="display: block; min-height: 1.6em;"></div>
+    <div style="display: block;"><span class="token tag">&lt;template&gt;</span></div>
+    <div style="display: block; padding-left: 2em;"><span class="token tag">&lt;div&gt;</span></div>
+    <div style="display: block; padding-left: 4em;"><span class="token tag">&lt;h3&gt;</span>Count:<span style="margin-left: 0.5em;" class="token punctuation"><span>{</span>{</span><span style="margin-left: 0.5em;" class="token property">count</span><span style="margin-left: 0.5em;" class="token punctuation">}<span>}</span></span><span class="token tag">&lt;/h3&gt;</span></div>
+    <div style="display: block; padding-left: 4em;"><span class="token tag">&lt;button</span><span style="margin-left: 0.5em;" class="token attr-name"><span>@</span>click</span><span class="token punctuation">(</span><span class="token function">setCount</span><span class="token punctuation">(</span><span class="token property">count</span><span style="margin-left: 0.5em;" class="token operator">+</span><span style="margin-left: 0.5em;" class="token number">1</span><span class="token punctuation">))</span><span class="token tag">&gt;</span>+<span class="token tag">&lt;/button&gt;</span></div>
+    <div style="display: block; min-height: 1.6em;"></div>
+    <div style="display: block; padding-left: 4em;"><span class="token tag">&lt;p</span><span style="margin-left: 0.5em;" class="token attr-name">#if</span><span class="token punctuation">=</span><span class="token string">"count &gt; 10"</span><span class="token tag">&gt;</span>You clicked many times!<span class="token tag">&lt;/p&gt;</span></div>
+    <div style="display: block; padding-left: 2em;"><span class="token tag">&lt;/div&gt;</span></div>
+    <div style="display: block;"><span class="token tag">&lt;/template&gt;</span></div>
+</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ov-note ov-note--warn" style="margin-top: 30px;">
+            <strong>{{ trans('site.home.usecase.warn_title') }}</strong> {{ trans('site.home.usecase.warn_desc') }}
+        </div>
+    </section>
+</template>
+
+<script setup lang="ts">
+    let _timer = undefined as ReturnType<typeof setInterval> | undefined;
+    let _listeners = null as AbortController | null;
+
+    function started() { activate(); }
+    function resumed() { activate(); }
+    function paused() { deactivate(); }
+    function stopped() { deactivate(); }
+    function destroyed() { deactivate(); }
+
+    function activate() {
+        deactivate();
+        const container = document.querySelector('.usecase-tab-container');
+        if (!container) return;
+        _listeners = new AbortController();
+        const options = { signal: _listeners.signal };
+        container.addEventListener('mouseenter', () => stopSlides(), options);
+        container.addEventListener('mouseleave', () => startSlides(), options);
+        startSlides();
+    }
+
+    function startSlides() {
+        stopSlides();
+        _timer = setInterval(() => setActiveUsecase((activeUsecase + 1) % 4), 10000);
+    }
+
+    function stopSlides() {
+        if (_timer !== undefined) clearInterval(_timer);
+        _timer = undefined;
+    }
+
+    function deactivate() {
+        stopSlides();
+        _listeners?.abort();
+        _listeners = null;
+    }
+</script>

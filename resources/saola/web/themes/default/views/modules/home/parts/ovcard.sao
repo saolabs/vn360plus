@@ -1,0 +1,12 @@
+@props({
+    eyebrow: '',
+    title: ''
+})
+
+<template>
+    <div class="ov-card">
+        <span>{{ eyebrow }}</span>
+        <h3>{{ title }}</h3>
+        @children
+    </div>
+</template>

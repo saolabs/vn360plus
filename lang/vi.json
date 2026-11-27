@@ -1,0 +1,11 @@
+{
+    "save": "Lưu",
+    "auth.keep_login": "Duy trì đăng nhập",
+    "language_demo.title": "Bản dịch cơ sở dữ liệu",
+    "language_demo.description": "Tải một ngôn ngữ đã xuất bản mà không cần dựng lại trang web.",
+    "language_demo.draft": "Ghi chú chưa lưu",
+    "language_demo.clear": "Bỏ ghi chú",
+    "language_demo.blocked": "Bỏ ghi chú chưa lưu trước khi đổi ngôn ngữ.",
+    "language_demo.failed": "Không thể tải ngôn ngữ này."
+}
+

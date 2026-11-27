@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": [
+    "resources/saola/global.d.ts",
+    "resources/js/saola/web/views/modules/grid/index.ts",
+    "resources/saola/web/app/services/GridData.ts"
+  ]
+}

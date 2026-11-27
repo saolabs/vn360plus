@@ -1,0 +1,55 @@
+<template>
+    <section class="hx-hero">
+        <div class="hx-copy">
+            <h1>
+                <span class="hx-punch">{{ trans('site.home.hero.punch_one') }}</span>{{ trans('site.home.hero.punch_one_sub') }}<br>
+                <span class="hx-punch">{{ trans('site.home.hero.punch_none') }}</span>{{ trans('site.home.hero.punch_none_sub') }}<br>
+                <span class="hx-punch">{{ trans('site.home.hero.punch_two') }}</span>{{ trans('site.home.hero.punch_two_sub') }}<br>
+            </h1>
+            <p class="hx-lead">{{ trans('site.home.hero.lead') }}</p>
+            <div class="hx-actions">
+                <a class="hx-btn hx-btn-primary" href="{{ site_url('docs/getting-started') }}">{{ trans('site.home.hero.cta_get_started') }}</a>
+                <a class="hx-btn hx-btn-ghost" href="#features">{{ trans('site.home.hero.cta_learn_more') }}</a>
+            </div>
+        </div>
+
+        <figure class="hx-object" aria-label="{{ trans('site.home.hero.figure_aria') }}">
+            <div class="hx-node hx-node-source">
+                <span class="hx-node-tag">{{ trans('site.home.hero.source_tag') }}</span>
+                <strong>user.sao</strong>
+                <small>state · template · script setup</small>
+                <pre class="hx-mini" aria-hidden="true"><span class="code-line"><span class="kw">&#64;states</span><span class="op">({</span><span class="vr"> likes</span><span class="op">:</span><span class="st"> 12</span><span class="op"> })</span></span><span class="code-line"><span class="op">&lt;</span><span class="kw">template</span><span class="op">&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">article</span><span class="vr"> class</span><span class="op">=</span><span class="st">"card"</span><span class="op">&gt;</span></span><span class="code-line code-indent-2"><span class="op">&lt;</span><span class="fn">button</span><span class="kw"> &#64;click</span><span class="op">(</span><span class="fn">setLikes</span><span class="op">(</span><span class="vr">likes</span><span class="op">+</span><span class="st">1</span><span class="op">))&gt;</span></span><span class="code-line code-indent-3">♥ <span class="mustache-token"><span class="vr">likes</span></span></span></pre>
+            </div>
+
+            <div class="hx-split" aria-hidden="true"><span>sao-compile &lt;context&gt;</span></div>
+
+            <div class="hx-outs">
+                <span class="hx-arm hx-arm-l" aria-hidden="true">SSR</span>
+                <span class="hx-arm hx-arm-r" aria-hidden="true">hydrate</span>
+
+                <div class="hx-node">
+                    <span class="hx-node-tag">{{ trans('site.home.hero.server_tag') }}</span>
+                    <strong>user.blade.php</strong>
+                    <small>{{ trans('site.home.hero.server_desc') }}</small>
+                    <pre class="hx-mini" aria-hidden="true"><span class="code-line"><span class="kw">&#64;wrapper</span></span><span class="code-line"><span class="op">&lt;</span><span class="fn">article</span><span class="kw"> &#64;class</span><span class="op">([</span><span class="vr">$__VIEW_ID__</span><span class="op">,</span><span class="st"> 'card'</span><span class="op">])&gt;</span></span><span class="code-line code-indent-1"><span class="op">&lt;</span><span class="fn">button</span><span class="op">&gt;</span>♥</span><span class="code-line code-indent-2"><span class="kw">&#64;startMarker</span><span class="op">(</span><span class="st">'output'</span><span class="op">,</span><span class="st"> 'k2f1'</span><span class="op">)</span></span><span class="code-line code-indent-2"><span class="mustache-token"><span class="vr">$likes</span></span></span></pre>
+                </div>
+
+                <div class="hx-node">
+                    <span class="hx-node-tag">{{ trans('site.home.hero.client_tag') }}</span>
+                    <strong>user.js</strong>
+                    <small>{{ trans('site.home.hero.client_desc') }}</small>
+                    <pre class="hx-mini" aria-hidden="true"><span class="code-line"><span class="kw">const</span><span class="fn"> set$likes</span><span class="op"> =</span></span><span class="code-line code-indent-1"><span class="vr">__STATE__</span><span class="op">.</span><span class="fn">register</span><span class="op">(</span><span class="st">'likes'</span><span class="op">)</span></span><span class="code-line"><span class="kw">const</span><span class="fn"> setLikes</span><span class="op"> = (</span><span class="vr">v</span><span class="op">) =&gt; {</span></span><span class="code-line code-indent-1"><span class="vr">likes</span><span class="op"> =</span><span class="vr"> v</span><span class="op">;</span></span><span class="code-line code-indent-1"><span class="fn">set$likes</span><span class="op">(</span><span class="vr">v</span><span class="op">);</span></span></pre>
+                </div>
+            </div>
+        </figure>
+    </section>
+
+    <div class="hx-strip">
+        <dl class="hx-strip-grid">
+            <div><dt>4</dt><dd>{{ trans('site.home.hero.strip_contexts') }}</dd></div>
+            <div><dt>0</dt><dd>{{ trans('site.home.hero.strip_routes') }}</dd></div>
+            <div><dt>2</dt><dd>{{ trans('site.home.hero.strip_outputs') }}</dd></div>
+            <div><dt>43</dt><dd>{{ trans('site.home.hero.strip_directives') }}</dd></div>
+        </dl>
+    </div>
+</template>

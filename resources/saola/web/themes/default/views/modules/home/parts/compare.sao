@@ -1,0 +1,118 @@
+<template>
+    <section class="home-section home-section--fog" id="compare">
+        <div class="section-head section-head-split">
+            <div>
+                <p class="kicker"><span>{{ trans('site.home.compare.kicker_highlight') }}</span> {{ trans('site.home.compare.kicker') }}</p>
+                <h2>{{ trans('site.home.compare.title') }}<br>{{ trans('site.home.compare.subtitle') }}</h2>
+            </div>
+            <p>{{ trans('site.home.compare.description') }}</p>
+        </div>
+        <div class="compare-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ trans('site.home.compare.th_criteria') }}</th>
+                        <th scope="col" class="col-sao">{{ trans('site.home.compare.th_saola') }}</th>
+                        <th scope="col">{{ trans('site.home.compare.th_blade_alpine') }}</th>
+                        <th scope="col">{{ trans('site.home.compare.th_livewire') }}</th>
+                        <th scope="col">{{ trans('site.home.compare.th_inertia') }}</th>
+                        <th scope="col">{{ trans('site.home.compare.th_spa_rest') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="cmp-band"><th scope="row" colspan="6">{{ trans('site.home.compare.band_arch') }}</th></tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_org') }}</th>
+                        <td class="col-sao"><span class="cmp-yes">{{ trans('site.home.compare.row_org_saola') }}</span></td>
+                        <td>{{ trans('site.home.compare.row_org_common') }}</td>
+                        <td>{{ trans('site.home.compare.row_org_common') }}</td>
+                        <td>{{ trans('site.home.compare.row_org_common') }}</td>
+                        <td>{{ trans('site.home.compare.row_org_spa') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_multisite') }}</th>
+                        <td class="col-sao"><span class="cmp-yes">{{ trans('site.home.compare.row_multisite_saola') }}</span></td>
+                        <td>{{ trans('site.home.compare.row_multisite_custom') }}</td>
+                        <td>{{ trans('site.home.compare.row_multisite_custom') }}</td>
+                        <td>{{ trans('site.home.compare.row_multisite_custom') }}</td>
+                        <td>{{ trans('site.home.compare.row_multisite_custom') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_octane') }}</th>
+                        <td class="col-sao"><span class="cmp-yes">{{ trans('site.home.compare.row_octane_saola') }}</span></td>
+                        <td>{{ trans('site.home.compare.row_octane_self') }}</td>
+                        <td>{{ trans('site.home.compare.row_octane_self') }}</td>
+                        <td>{{ trans('site.home.compare.row_octane_self') }}</td>
+                        <td>{{ trans('site.home.compare.row_octane_na') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_response') }}</th>
+                        <td class="col-sao">{{ trans('site.home.compare.row_response_saola') }}</td>
+                        <td>{{ trans('site.home.compare.row_response_custom') }}</td>
+                        <td>{{ trans('site.home.compare.row_response_livewire') }}</td>
+                        <td>{{ trans('site.home.compare.row_response_inertia') }}</td>
+                        <td>{{ trans('site.home.compare.row_response_api') }}</td>
+                    </tr>
+
+                    <tr class="cmp-band"><th scope="row" colspan="6">{{ trans('site.home.compare.band_view') }}</th></tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_ast') }}</th>
+                        <td class="col-sao"><span class="cmp-yes">{{ trans('site.home.compare.row_ast_saola') }}</span></td>
+                        <td>{{ trans('site.home.compare.row_ast_two') }}</td>
+                        <td>{{ trans('site.home.compare.row_ast_livewire') }}</td>
+                        <td>{{ trans('site.home.compare.row_ast_two') }}</td>
+                        <td>{{ trans('site.home.compare.row_ast_spa') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_first_load') }}</th>
+                        <td class="col-sao">{{ trans('site.home.compare.row_first_load_full') }}</td>
+                        <td>{{ trans('site.home.compare.row_first_load_full') }}</td>
+                        <td>{{ trans('site.home.compare.row_first_load_full') }}</td>
+                        <td>{{ trans('site.home.compare.row_first_load_inertia') }}</td>
+                        <td><span class="cmp-no">{{ trans('site.home.compare.row_first_load_empty') }}</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_interaction') }}</th>
+                        <td class="col-sao">{{ trans('site.home.compare.row_interaction_client') }}</td>
+                        <td>{{ trans('site.home.compare.row_interaction_alpine') }}</td>
+                        <td><span class="cmp-no">{{ trans('site.home.compare.row_interaction_livewire') }}</span></td>
+                        <td>{{ trans('site.home.compare.row_interaction_spa') }}</td>
+                        <td>{{ trans('site.home.compare.row_interaction_spa') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_syntax') }}</th>
+                        <td class="col-sao">{{ trans('site.home.compare.row_syntax_saola') }}</td>
+                        <td>{{ trans('site.home.compare.row_syntax_blade_js') }}</td>
+                        <td>{{ trans('site.home.compare.row_syntax_blade_php') }}</td>
+                        <td>{{ trans('site.home.compare.row_syntax_vue_react') }}</td>
+                        <td>{{ trans('site.home.compare.row_syntax_js_fw') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_api_need') }}</th>
+                        <td class="col-sao">{{ trans('site.home.compare.row_api_optional') }}</td>
+                        <td>{{ trans('site.home.compare.row_api_no') }}</td>
+                        <td>{{ trans('site.home.compare.row_api_no') }}</td>
+                        <td>{{ trans('site.home.compare.row_api_adapter') }}</td>
+                        <td><span class="cmp-no">{{ trans('site.home.compare.row_api_required') }}</span></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_lifecycle') }}</th>
+                        <td class="col-sao">{{ trans('site.home.compare.row_lifecycle_saola') }}</td>
+                        <td>{{ trans('site.home.compare.row_lifecycle_none') }}</td>
+                        <td>{{ trans('site.home.compare.row_lifecycle_livewire') }}</td>
+                        <td>{{ trans('site.home.compare.row_lifecycle_js') }}</td>
+                        <td>{{ trans('site.home.compare.row_lifecycle_js') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">{{ trans('site.home.compare.row_maturity') }}</th>
+                        <td class="col-sao"><span class="cmp-no">{{ trans('site.home.compare.row_maturity_saola') }}</span></td>
+                        <td>{{ trans('site.home.compare.row_maturity_mature') }}</td>
+                        <td>{{ trans('site.home.compare.row_maturity_mature') }}</td>
+                        <td>{{ trans('site.home.compare.row_maturity_mature') }}</td>
+                        <td>{{ trans('site.home.compare.row_maturity_mature') }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</template>

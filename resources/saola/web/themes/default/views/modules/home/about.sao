@@ -1,0 +1,84 @@
+@states({ activeValue: 0 })
+
+<template>
+    @extends(__layout__ + "public")
+    @section('html:lang', site_locale())
+    @section('meta:title', trans('site.meta.about.title'))
+    @section('meta:description', trans('site.meta.about.description'))
+    @section('meta:keywords', trans('site.meta.about.keywords'))
+    @section('seo:path', 'about')
+    @block('content')
+        <section class="page-intro page-intro-split">
+            <div><p class="eyebrow"><span>{{ trans('site.about.eyebrow_tag') }}</span> {{ trans('site.about.eyebrow') }}</p><h1>{{ trans('site.about.title') }}</h1></div>
+            <p>{{ trans('site.about.lead') }}</p>
+        </section>
+
+        <section class="manifesto-grid">
+            <div class="manifesto-number">{{ trans('site.about.principles_tag') }}</div>
+            <div class="value-accordion">
+                <article @class({'value-item', 'open': activeValue === 0})>
+                    <button @click(setActiveValue(0))><span>01</span><strong>{{ trans('site.about.p1_title') }}</strong><i>+</i></button>
+                    <p #if="activeValue === 0">{{ trans('site.about.p1_desc') }}</p>
+                </article>
+                <article @class({'value-item', 'open': activeValue === 1})>
+                    <button @click(setActiveValue(1))><span>02</span><strong>{{ trans('site.about.p2_title') }}</strong><i>+</i></button>
+                    <p #if="activeValue === 1">{{ trans('site.about.p2_desc') }}</p>
+                </article>
+                <article @class({'value-item', 'open': activeValue === 2})>
+                    <button @click(setActiveValue(2))><span>03</span><strong>{{ trans('site.about.p3_title') }}</strong><i>+</i></button>
+                    <p #if="activeValue === 2">{{ trans('site.about.p3_desc') }}</p>
+                </article>
+                <article @class({'value-item', 'open': activeValue === 3})>
+                    <button @click(setActiveValue(3))><span>04</span><strong>{{ trans('site.about.p4_title') }}</strong><i>+</i></button>
+                    <p #if="activeValue === 3">{{ trans('site.about.p4_desc') }}</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="showcase-projects" id="projects" aria-labelledby="projects-title">
+            <div class="showcase-projects-head">
+                <p class="eyebrow"><span>{{ trans('site.about.projects.tag') }}</span> {{ trans('site.about.projects.eyebrow') }}</p>
+                <h2 id="projects-title">{{ trans('site.about.projects.title') }}</h2>
+                <p>{{ trans('site.about.projects.lead') }}</p>
+            </div>
+            <div class="showcase-projects-grid">
+                <article class="showcase-project-card">
+                    <a class="showcase-project-thumb" data-nav="false" href="https://gehihi.vn/" target="_blank" rel="noopener noreferrer">
+                        <img src="/static/saola/showcase/gehihi.webp" width="960" height="540" loading="lazy" alt="{{ trans('site.about.projects.gehihi.alt') }}">
+                    </a>
+                    <div class="showcase-project-body">
+                        <span class="showcase-project-domain">gehihi.vn</span>
+                        <h3>{{ trans('site.about.projects.gehihi.title') }}</h3>
+                        <p>{{ trans('site.about.projects.gehihi.desc') }}</p>
+                        <a class="showcase-project-link" data-nav="false" href="https://gehihi.vn/" target="_blank" rel="noopener noreferrer">{{ trans('site.about.projects.visit') }} <span>↗</span></a>
+                    </div>
+                </article>
+                <article class="showcase-project-card">
+                    <a class="showcase-project-thumb" data-nav="false" href="https://lamson.ai/" target="_blank" rel="noopener noreferrer">
+                        <img src="/static/saola/showcase/lamson.webp" width="960" height="540" loading="lazy" alt="{{ trans('site.about.projects.lamson.alt') }}">
+                    </a>
+                    <div class="showcase-project-body">
+                        <span class="showcase-project-domain">lamson.ai</span>
+                        <h3>{{ trans('site.about.projects.lamson.title') }}</h3>
+                        <p>{{ trans('site.about.projects.lamson.desc') }}</p>
+                        <a class="showcase-project-link" data-nav="false" href="https://lamson.ai/" target="_blank" rel="noopener noreferrer">{{ trans('site.about.projects.visit') }} <span>↗</span></a>
+                    </div>
+                </article>
+                <article class="showcase-project-card">
+                    <a class="showcase-project-thumb" data-nav="false" href="https://neverseo.com/" target="_blank" rel="noopener noreferrer">
+                        <img src="/static/saola/showcase/neverseo.webp" width="960" height="540" loading="lazy" alt="{{ trans('site.about.projects.neverseo.alt') }}">
+                    </a>
+                    <div class="showcase-project-body">
+                        <span class="showcase-project-domain">neverseo.com</span>
+                        <h3>{{ trans('site.about.projects.neverseo.title') }}</h3>
+                        <p>{{ trans('site.about.projects.neverseo.desc') }}</p>
+                        <a class="showcase-project-link" data-nav="false" href="https://neverseo.com/" target="_blank" rel="noopener noreferrer">{{ trans('site.about.projects.visit') }} <span>↗</span></a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="quote-panel"><p>{{ trans('site.about.quote') }}</p><span>{{ trans('site.about.quote_caption') }}</span></section>
+        <section class="closing-cta"><h2>{{ trans('site.about.closing_title') }}</h2><a class="button button-primary" href="{{ site_url('contact') }}">{{ trans('site.about.closing_action') }} <span>↗</span></a></section>
+    @endblock
+</template>

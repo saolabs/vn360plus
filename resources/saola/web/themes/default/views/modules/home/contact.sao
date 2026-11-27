@@ -1,0 +1,89 @@
+@states({
+    name: '',
+    email: '',
+    topic: 'Architecture review',
+    message: '',
+    messageLength: 0,
+    attempted: false,
+    sent: false
+})
+
+<template>
+    @extends(__layout__ + "public")
+    @section('html:lang', site_locale())
+    @section('meta:title', trans('site.meta.contact.title'))
+    @section('meta:description', trans('site.meta.contact.description'))
+    @section('meta:keywords', trans('site.meta.contact.keywords'))
+    @section('seo:path', 'contact')
+    @block('content')
+        <section class="contact-grid">
+            <div class="contact-aside">
+                <p class="eyebrow"><span>01</span> Contact</p>
+                <h1>{{ trans('site.contact.title') }}</h1>
+                <p>{{ trans('site.contact.lead') }}</p>
+                <div class="contact-meta">
+                    <span>{{ trans('site.contact.response_window_label') }}</span>
+                    <strong>{{ trans('site.contact.response_window_value') }}</strong>
+                    <span>{{ trans('site.contact.based_in_label') }}</span>
+                    <strong>{{ trans('site.contact.based_in_value') }}</strong>
+                </div>
+            </div>
+            <form class="contact-form" @submit(sendContact(event))>
+                @if(sent)
+                    <div class="contact-success">
+                        <span>✓</span>
+                        <h2>{{ trans('site.contact.success_title') }}</h2>
+                        <p>{{ trans('site.contact.success_desc') }}</p>
+                        <button type="button" class="text-link" @click(resetForm())>{{ trans('site.contact.write_another') }} →</button>
+                    </div>
+                @else
+                    <div class="field-row">
+                        <label>
+                            <span>{{ trans('site.contact.name_label') }}</span>
+                            <input type="text" placeholder="{{ trans('site.contact.name_placeholder') }}" @bind(name)>
+                        </label>
+                        <label>
+                            <span>{{ trans('site.contact.email_label') }}</span>
+                            <input type="email" placeholder="{{ trans('site.contact.email_placeholder') }}" @bind(email)>
+                        </label>
+                    </div>
+                    <p #if="attempted && (!name.trim() || !email.trim())" class="form-error">{{ trans('site.contact.error_name_email') }}</p>
+                    <label>
+                        <span>{{ trans('site.contact.topic_label') }}</span>
+                        <select @bind(topic)>
+                            <option value="Architecture review">{{ trans('site.contact.topic_opt_arch') }}</option>
+                            <option value="Hydration migration">{{ trans('site.contact.topic_opt_hyd') }}</option>
+                            <option value="Compiler integration">{{ trans('site.contact.topic_opt_comp') }}</option>
+                            <option value="Performance audit">{{ trans('site.contact.topic_opt_perf') }}</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>{{ trans('site.contact.context_label') }}</span>
+                        <textarea maxlength="500" placeholder="{{ trans('site.contact.context_placeholder') }}" @bind(message) @input(trackLength(event))></textarea>
+                        <small>{{ messageLength }} / 500</small>
+                    </label>
+                    <p #if="attempted && messageLength < 12" class="form-error">{{ trans('site.contact.error_context') }}</p>
+                    <button type="submit" class="button button-primary">{{ trans('site.contact.submit') }} <span>→</span></button>
+                @endif
+            </form>
+        </section>
+    @endblock
+</template>
+
+<script setup lang="ts">
+    function trackLength(event: Event) {
+        if (event.target instanceof HTMLTextAreaElement) setMessageLength(event.target.value.length);
+    }
+    function sendContact(event: Event) {
+        event.preventDefault();
+        setAttempted(true);
+        if (name.trim() && email.trim() && message.trim().length >= 12) setSent(true);
+    }
+    function resetForm() {
+        setName(''); setEmail(''); setMessage(''); setMessageLength(0); setAttempted(false); setSent(false);
+    }
+</script>
+
+<style scoped>
+    .contact-aside h1 em { color: var(--river); font-style: normal; }
+</style>

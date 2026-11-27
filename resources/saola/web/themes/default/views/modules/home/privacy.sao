@@ -1,0 +1,29 @@
+@states({ activeSection: 'collection' })
+
+<template>
+    @extends(__layout__ + "public")
+    @section('html:lang', site_locale())
+    @section('meta:title', trans('site.meta.privacy.title'))
+    @section('meta:description', trans('site.meta.privacy.description'))
+    @section('meta:keywords', trans('site.meta.privacy.keywords'))
+    @section('seo:path', 'privacy')
+    @block('content')
+        <section class="legal-hero">
+            <p class="eyebrow"><span>01</span> {{ trans('site.privacy.eyebrow') }}</p>
+            <h1>{{ trans('site.privacy.title') }}</h1>
+            <p>{{ trans('site.privacy.updated') }}</p>
+        </section>
+        <section class="legal-layout">
+            <aside>
+                <button @class({'active': activeSection === 'collection'}) @click(setActiveSection('collection'))>{{ trans('site.privacy.tab_collection') }}</button>
+                <button @class({'active': activeSection === 'use'}) @click(setActiveSection('use'))>{{ trans('site.privacy.tab_use') }}</button>
+                <button @class({'active': activeSection === 'control'}) @click(setActiveSection('control'))>{{ trans('site.privacy.tab_control') }}</button>
+            </aside>
+            <div class="legal-copy">
+                <article #if="activeSection === 'collection'"><span>01</span><h2>{{ trans('site.privacy.collection_title') }}</h2><p>{{ trans('site.privacy.collection_p1') }}</p><p>{{ trans('site.privacy.collection_p2') }}</p></article>
+                <article #elseif="activeSection === 'use'"><span>02</span><h2>{{ trans('site.privacy.use_title') }}</h2><p>{{ trans('site.privacy.use_p1') }}</p><p>{{ trans('site.privacy.use_p2') }}</p></article>
+                <article #else><span>03</span><h2>{{ trans('site.privacy.control_title') }}</h2><p>{{ trans('site.privacy.control_p1') }}</p><p>{{ trans('site.privacy.control_p2') }}</p></article>
+            </div>
+        </section>
+    @endblock
+</template>

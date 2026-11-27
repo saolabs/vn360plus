@@ -1,0 +1,31 @@
+@import(__module__ + 'home.parts.mapcard')
+
+<template>
+    <section class="home-map" id="features">
+        <div class="section-head">
+            <p class="kicker"><span>{{ trans('site.home.features.kicker_highlight') }}</span> {{ trans('site.home.features.kicker') }}</p>
+            <h2>{{ trans('site.home.features.title') }}<br>{{ trans('site.home.features.subtitle') }}</h2>
+            <p>{{ trans('site.home.features.description') }}</p>
+        </div>
+        <div class="map-grid">
+            <mapcard :eyebrow="trans('site.home.features.item1.eyebrow')" :title="trans('site.home.features.item1.title')" :href="site_url('docs/contexts')" :link="trans('site.home.features.item1.link')">
+                <p>{{ trans('site.home.features.item1.desc') }}</p>
+            </mapcard>
+            <mapcard :eyebrow="trans('site.home.features.item2.eyebrow')" :title="trans('site.home.features.item2.title')" :href="site_url('docs/contexts')" :link="trans('site.home.features.item2.link')">
+                <p>{{ trans('site.home.features.item2.desc') }}</p>
+            </mapcard>
+            <mapcard :eyebrow="trans('site.home.features.item3.eyebrow')" :title="trans('site.home.features.item3.title')" :href="site_url('docs/architecture')" :link="trans('site.home.features.item3.link')">
+                <p>{{ trans('site.home.features.item3.desc') }}</p>
+            </mapcard>
+            <mapcard :eyebrow="trans('site.home.features.item4.eyebrow')" :title="trans('site.home.features.item4.title')" :href="site_url('docs/compiler')" :link="trans('site.home.features.item4.link')">
+                <p>{{ trans('site.home.features.item4.desc') }}</p>
+            </mapcard>
+            <mapcard :eyebrow="trans('site.home.features.item5.eyebrow')" :title="trans('site.home.features.item5.title')" :href="site_url('docs/lifecycle')" :link="trans('site.home.features.item5.link')">
+                <p>{{ trans('site.home.features.item5.desc') }}</p>
+            </mapcard>
+            <mapcard :eyebrow="trans('site.home.features.item6.eyebrow')" :title="trans('site.home.features.item6.title')" :href="site_url('docs/directives')" :link="trans('site.home.features.item6.link')">
+                <p>{{ trans('site.home.features.item6.desc') }}</p>
+            </mapcard>
+        </div>
+    </section>
+</template>

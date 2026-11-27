@@ -1,0 +1,11 @@
+{
+    "save": "Save",
+    "auth.keep_login": "Keep me signed in",
+    "language_demo.title": "Database translations",
+    "language_demo.description": "Load a published language without rebuilding the website.",
+    "language_demo.draft": "Unsaved note",
+    "language_demo.clear": "Discard note",
+    "language_demo.blocked": "Discard the unsaved note before changing language.",
+    "language_demo.failed": "This language could not be loaded."
+}
+

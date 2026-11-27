@@ -1,0 +1,13 @@
+<template>
+    @pageStart
+    <div class="saola-demo-root">
+        @useBlock('shell')
+    </div>
+    @pageEnd
+</template>
+
+<link rel="stylesheet" href="/static/saola/demo-site.css">
+
+<script>
+    window.__SAOLA_DEMO_BOOT_COUNT__ = (window.__SAOLA_DEMO_BOOT_COUNT__ || 0) + 1;
+</script>

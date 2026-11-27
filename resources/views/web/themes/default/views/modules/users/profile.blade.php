@@ -13,7 +13,7 @@
 @useState($error, '')
 @useState($busy, false)
 @await
-@extends($__layout__ . 'public')
+@extends($__layout__ . 'y360')
     @section('meta:title', trans('site.profile.title'))
     @block('content')
         <section @class([$__VIEW_ID__ . '-scontent-1', 's51a67a5f', 'user-panel'])>

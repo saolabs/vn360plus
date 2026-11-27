@@ -109,7 +109,7 @@ class UserAccessTest extends TestCase
     public function test_profile_renders_ssr_and_json_view_with_credential_whitelist(): void
     {
         $actor = $this->grant([]);
-        $this->get('/users/profile')->assertOk()->assertSee('Your profile')->assertSee($actor->email)->assertSee('name="_token"', false);
+        $this->get('/users/profile')->assertOk()->assertSee(trans('site.profile.heading'))->assertSee($actor->email)->assertSee('name="_token"', false);
         $response = $this->get('/users/profile', ['X-Sao-Response' => 'json'])->assertOk();
         $response->assertJsonPath('view', 'web.themes.default.views.modules.users.profile')
             ->assertJsonPath('data.user.email', $actor->email);

@@ -2,7 +2,7 @@
 @await
 @states({error: '', busy: false})
 <template>
-    @extends(__layout__ + 'public')
+    @extends(__layout__ + 'y360')
     @section('meta:title', trans('site.profile.title'))
     @block('content')
         <section class="user-panel">

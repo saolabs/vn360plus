@@ -1,0 +1,46 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    publicPosts: Record<string, any>[] = []
+)
+<template>
+    @extends(__layout__ + "y360")
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.home.title'))
+    @section('meta:description', trans('y360.home.description'))
+    @block('content')
+        <section class="y360-box">
+            <div class="y360-box-head">
+                <span>Yahoo! 360° — Nhật ký trực tuyến &amp; Kết nối bạn bè</span>
+            </div>
+            <div class="y360-box-body">
+                <h1>{{ trans('y360.home.hero_title') }}</h1>
+                <p>{{ trans('y360.home.hero_subtitle') }}</p>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+                    <a class="y360-btn" href="/dang-ky">{{ trans('y360.home.cta_register') }}</a>
+                    <a class="y360-btn y360-btn-secondary" href="/dang-nhap">{{ trans('y360.home.cta_login') }}</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="y360-box">
+            <div class="y360-box-head">
+                <span>{{ trans('y360.home.latest_public_posts') }}</span>
+            </div>
+            <div class="y360-box-body">
+                <p #if="count(publicPosts) === 0">{{ trans('y360.home.no_posts') }}</p>
+                <article #foreach="publicPosts as post" #key="post['id']" class="y360-post-card">
+                    <h3><a href="{{ post['url'] }}">{{ post['title'] }}</a></h3>
+                    <div class="y360-post-meta">
+                        <span>Bởi <a href="{{ post['author_url'] }}">{{ post['author_name'] }}</a></span>
+                        <span>{{ post['published_label'] }}</span>
+                        <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
+                    </div>
+                    <p>{{ post['excerpt'] }}</p>
+                </article>
+            </div>
+        </section>
+    @endblock
+</template>

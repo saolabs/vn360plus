@@ -1,0 +1,50 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = ''
+)
+<template>
+    @extends(__layout__ + "base")
+    @block('shell')
+        <div class="y360-shell theme-{{ pageTheme }}">
+            <header class="y360-topbar">
+                <div class="y360-container y360-topbar-inner">
+                    <a class="y360-brand" href="/">
+                        <span>Yahoo! 360</span><span class="y360-brand-deg">°</span>
+                    </a>
+                    <nav class="y360-nav" aria-label="Điều hướng chính">
+                        <a href="/">{{ trans('y360.nav.home') }}</a>
+                        <a #if="count(authUser) > 0" href="/u/{{ authUser['username'] }}">{{ trans('y360.nav.my_360') }}</a>
+                        <a #if="count(authUser) > 0" href="/u/{{ authUser['username'] }}/blog">{{ trans('y360.nav.blog') }}</a>
+                        <a #if="count(authUser) > 0" href="/ban-be">{{ trans('y360.nav.friends') }}</a>
+                        <a #if="count(authUser) > 0" href="/viet-bai">{{ trans('y360.nav.write') }}</a>
+                        <a #if="count(authUser) > 0" href="/cai-dat">{{ trans('y360.nav.settings') }}</a>
+                        <form #if="count(authUser) > 0" method="post" action="/dang-xuat" style="display:inline">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <button type="submit" class="y360-nav-btn">{{ trans('y360.nav.logout') }}</button>
+                        </form>
+                        <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
+                        <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
+                    </nav>
+                </div>
+            </header>
+
+            <main class="y360-main">
+                <div class="y360-container">
+                    <div #if="flashNotice !== ''" class="y360-alert y360-alert-ok" role="status">{{ flashNotice }}</div>
+                    @useBlock('content')
+                </div>
+            </main>
+
+            <footer class="y360-footer">
+                <div class="y360-container y360-footer-inner">
+                    <span>{{ trans('y360.footer.credit') }}</span>
+                    <span>PHP &amp; Saola Framework</span>
+                </div>
+            </footer>
+        </div>
+    @endblock
+</template>
+
+<link rel="stylesheet" href="/static/saola/y360.css">

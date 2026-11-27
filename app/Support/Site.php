@@ -17,7 +17,7 @@ class Site
             }
         }
 
-        $default = array_key_first(array_filter(config('site.locales'), fn ($language) => $language['prefix'] === ''));
+        $default = array_key_first(array_filter(config('site.locales'), fn ($language) => $language['prefix'] === '')) ?? 'vi';
 
         return [$default, $path];
     }
@@ -29,10 +29,6 @@ class Site
 
         preg_match('/^([^?#]*)(.*)$/', $slug, $parts);
         $slug = trim($parts[1], '/');
-        $pages = config('site.pages', []);
-        if ($slug !== '' && !str_ends_with($slug, '.html') && isset($pages[$slug])) {
-            $slug .= '.html';
-        }
 
         return '/'.trim($settings['prefix'].'/'.$slug, '/').$parts[2];
     }
@@ -42,8 +38,12 @@ class Site
         [, $slug] = self::resolve(request()->path());
         $languages = [];
         foreach (config('site.locales') as $locale => $settings) {
-            $languages[] = ['locale' => $locale, 'label' => $settings['label'],
-                'url' => self::url($slug, $locale), 'current' => $locale === app()->getLocale()];
+            $languages[] = [
+                'locale' => $locale,
+                'label' => $settings['label'],
+                'url' => self::url($slug, $locale),
+                'current' => $locale === app()->getLocale(),
+            ];
         }
 
         return $languages;
@@ -53,13 +53,11 @@ class Site
     {
         $messages = [];
         foreach (array_unique([...array_keys(config('site.locales')), app()->getLocale(), config('app.fallback_locale')]) as $locale) {
-            // Laravel owns loading, overrides and fallback; the browser receives
-            // all site languages for hydration and SPA locale changes.
             $groups = [
                 'site' => trans('site', [], $locale),
             ];
-            if (file_exists(base_path("lang/{$locale}/docs.php"))) {
-                $groups['docs'] = trans('docs', [], $locale);
+            if (file_exists(base_path("lang/{$locale}/y360.php"))) {
+                $groups['y360'] = trans('y360', [], $locale);
             }
             $messages[$locale] = ['groups' => $groups];
         }
@@ -67,4 +65,3 @@ class Site
         return ['locale' => app()->getLocale(), 'fallbackLocale' => config('app.fallback_locale'), 'messages' => $messages];
     }
 }
-

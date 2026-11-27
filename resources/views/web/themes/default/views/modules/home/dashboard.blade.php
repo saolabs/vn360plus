@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $latestBlast =  [], $emoticons =  [], $feedItems =  [], $pendingRequests =  [])
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $latestBlast =  [], $emoticons =  [], $feedItems =  [], $prevUrl =  '', $nextUrl =  '', $pendingRequests =  [])
 @extends($__layout__ . "y360")
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.home.dashboard_title'))
@@ -53,7 +53,14 @@
                         @if(count($latestBlast) > 0)
 <div @class([$__VIEW_ID__ . '-scontent-1212r1k11', 'y360-blast-banner'])>
                             <span @class([$__VIEW_ID__ . '-scontent-1212r1k111', 'y360-blast-icon'])>@startMarker('output', 'scontent-1212r1k111o1'){{ $latestBlast['symbol'] }}@endMarker('output', 'scontent-1212r1k111o1')</span>
-                            <span @class([$__VIEW_ID__ . '-scontent-1212r1k112'])>@startMarker('output', 'scontent-1212r1k112o1'){{ $latestBlast['content'] }}@endMarker('output', 'scontent-1212r1k112o1')</span>
+                            <div @class([$__VIEW_ID__ . '-scontent-1212r1k112'])>
+                                <span @class([$__VIEW_ID__ . '-scontent-1212r1k1121'])>@startMarker('output', 'scontent-1212r1k1121o1'){{ $latestBlast['content'] }}@endMarker('output', 'scontent-1212r1k1121o1')</span>
+                                @startMarker('reactive', 'scontent-1212r1k112r1', ['stateKey' => ['latestBlast'], 'type' => 'if'])
+                                @if($latestBlast['link'] !== '')
+<span @class([$__VIEW_ID__ . '-scontent-1212r1k112r1k11'])> · <a @class([$__VIEW_ID__ . '-scontent-1212r1k112r1k111']) @attr(['href' => $latestBlast['link'], 'target' => '_blank', 'rel' => 'noopener noreferrer'])>@startMarker('output', 'scontent-1212r1k112r1k111o1'){{ $latestBlast['link'] }}@endMarker('output', 'scontent-1212r1k112r1k111o1')</a></span>
+@endif
+@endMarker('reactive', 'scontent-1212r1k112r1')
+                            </div>
                         </div>
 @endif
 @endMarker('reactive', 'scontent-1212r1')
@@ -112,6 +119,28 @@
                         </article>
 @endforeach
 @endMarker('reactive', 'scontent-1222l2')
+
+                        @startMarker('reactive', 'scontent-1222r3', ['stateKey' => ['nextUrl', 'prevUrl'], 'type' => 'if'])
+                        @if($prevUrl !== '' || $nextUrl !== '')
+<div @class([$__VIEW_ID__ . '-scontent-1222r3k11']) @attr(['style' => 'display:flex;justify-content:space-between;margin-top:14px;'])>
+                            @startMarker('reactive', 'scontent-1222r3k11r1', ['stateKey' => ['prevUrl'], 'type' => 'if'])
+                            @if($prevUrl !== '')
+<a @class([$__VIEW_ID__ . '-scontent-1222r3k11r1k11', 'y360-btn', 'y360-btn-secondary']) @attr(['href' => $prevUrl])>‹ Mới hơn</a>
+@endif
+@endMarker('reactive', 'scontent-1222r3k11r1')
+                            @startMarker('reactive', 'scontent-1222r3k11r2', ['stateKey' => ['prevUrl'], 'type' => 'if'])
+                            @if($prevUrl === '')
+<span @class([$__VIEW_ID__ . '-scontent-1222r3k11r2k11'])></span>
+@endif
+@endMarker('reactive', 'scontent-1222r3k11r2')
+                            @startMarker('reactive', 'scontent-1222r3k11r3', ['stateKey' => ['nextUrl'], 'type' => 'if'])
+                            @if($nextUrl !== '')
+<a @class([$__VIEW_ID__ . '-scontent-1222r3k11r3k11', 'y360-btn', 'y360-btn-secondary']) @attr(['href' => $nextUrl])>Cũ hơn ›</a>
+@endif
+@endMarker('reactive', 'scontent-1222r3k11r3')
+                        </div>
+@endif
+@endMarker('reactive', 'scontent-1222r3')
                     </div>
                 </section>
             </div>

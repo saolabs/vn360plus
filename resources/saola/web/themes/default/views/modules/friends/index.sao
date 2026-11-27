@@ -1,0 +1,81 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    friends: Record<string, any>[] = [],
+    incoming: Record<string, any>[] = [],
+    outgoing: Record<string, any>[] = []
+)
+<template>
+    @extends(__layout__ + "y360")
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.friends.title'))
+    @block('content')
+        <div class="y360-grid">
+            <aside>
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>{{ trans('y360.friends.incoming') }} ({{ count(incoming) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(incoming) === 0">{{ trans('y360.home.no_pending') }}</p>
+                        <div #foreach="incoming as req" #key="req['id']" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <img class="y360-avatar-sm" src="{{ req['avatar_url'] }}" alt="">
+                                <a href="{{ req['profile_url'] }}">{{ req['display_name'] }}</a>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <form method="post" action="/ban-be/{{ req['id'] }}/chap-nhan">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <button type="submit" class="y360-btn">{{ trans('y360.friends.accept') }}</button>
+                                </form>
+                                <form method="post" action="/ban-be/{{ req['id'] }}">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="_method" value="DELETE">
+                                    <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.friends.decline') }}</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>{{ trans('y360.friends.outgoing') }} ({{ count(outgoing) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(outgoing) === 0">{{ trans('y360.home.no_pending') }}</p>
+                        <div #foreach="outgoing as req" #key="req['id']" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                            <a href="{{ req['profile_url'] }}">{{ req['display_name'] }}</a>
+                            <form method="post" action="/ban-be/{{ req['id'] }}">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.friends.cancel') }}</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+
+            <div>
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>{{ trans('y360.friends.my_friends') }} ({{ count(friends) }})</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(friends) === 0">{{ trans('y360.profile.no_friends') }}</p>
+                        <div #foreach="friends as friend" #key="friend['id']" class="y360-post-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                <img class="y360-avatar-sm" src="{{ friend['avatar_url'] }}" alt="">
+                                <div>
+                                    <div><a href="{{ friend['profile_url'] }}"><strong>{{ friend['display_name'] }}</strong></a> (@{{ friend['username'] }})</div>
+                                    <div style="font-size:12px;"><a href="/u/{{ friend['username'] }}/blog">Xem Blog</a></div>
+                                </div>
+                            </div>
+                            <form method="post" action="/ban-be/{{ friend['friendship_id'] }}">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.friends.unfriend') }}</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    @endblock
+</template>

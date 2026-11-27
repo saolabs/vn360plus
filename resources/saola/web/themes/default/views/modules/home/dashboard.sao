@@ -6,6 +6,8 @@
     latestBlast: Record<string, any> = {},
     emoticons: Record<string, any>[] = [],
     feedItems: Record<string, any>[] = [],
+    prevUrl: string = '',
+    nextUrl: string = '',
     pendingRequests: Record<string, any>[] = []
 )
 <template>
@@ -47,7 +49,10 @@
                     <div class="y360-box-body">
                         <div #if="count(latestBlast) > 0" class="y360-blast-banner">
                             <span class="y360-blast-icon">{{ latestBlast['symbol'] }}</span>
-                            <span>{{ latestBlast['content'] }}</span>
+                            <div>
+                                <span>{{ latestBlast['content'] }}</span>
+                                <span #if="latestBlast['link'] !== ''"> · <a href="{{ latestBlast['link'] }}" target="_blank" rel="noopener noreferrer">{{ latestBlast['link'] }}</a></span>
+                            </div>
                         </div>
                         <form method="post" action="/blast">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
@@ -84,6 +89,12 @@
                                 <p>{{ item['excerpt'] }}</p>
                             </div>
                         </article>
+
+                        <div #if="prevUrl !== '' || nextUrl !== ''" style="display:flex;justify-content:space-between;margin-top:14px;">
+                            <a #if="prevUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ prevUrl }}">‹ Mới hơn</a>
+                            <span #if="prevUrl === ''"></span>
+                            <a #if="nextUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ nextUrl }}">Cũ hơn ›</a>
+                        </div>
                     </div>
                 </section>
             </div>

@@ -1,0 +1,94 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    author: Record<string, any> = {},
+    post: Record<string, any> = {},
+    comments: Record<string, any>[] = [],
+    canManage: boolean = false,
+    canComment: boolean = false
+)
+<template>
+    @extends(__layout__ + "y360")
+    @section('html:lang', 'vi')
+    @section('meta:title', post['title'] + ' — ' + author['display_name'])
+    @block('content')
+        <article class="y360-box">
+            <div class="y360-box-head">
+                <span><a style="color:#fff;" href="/u/{{ author['username'] }}/blog">Blog của {{ author['display_name'] }}</a></span>
+                <a style="color:#fff;" href="{{ author['profile_url'] }}">Trang 360</a>
+            </div>
+            <div class="y360-box-body">
+                <h1 style="margin:0 0 6px;font-size:22px;">{{ post['title'] }}</h1>
+                <div class="y360-post-meta">
+                    <span>Tác giả: <a href="{{ author['profile_url'] }}">{{ author['display_name'] }}</a></span>
+                    <span>{{ post['published_label'] }}</span>
+                    <span class="y360-badge">{{ post['visibility_label'] }}</span>
+                    <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
+                    <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+                </div>
+
+                <div #if="canManage" style="display:flex;gap:8px;margin-bottom:14px;">
+                    <a class="y360-btn y360-btn-secondary" href="{{ post['edit_url'] }}">{{ trans('y360.blog.edit') }}</a>
+                    <form method="post" action="/blog/{{ post['id'] }}">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="y360-btn y360-btn-danger">{{ trans('y360.blog.delete') }}</button>
+                    </form>
+                </div>
+
+                <div class="y360-prose">
+                    {!! post['content_html'] !!}
+                </div>
+
+                <div #if="count(post['tags']) > 0" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;">
+                    <a #foreach="post['tags'] as tag" #key="tag['slug']" class="y360-badge" href="/u/{{ author['username'] }}/blog?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
+                </div>
+            </div>
+        </article>
+
+        <section id="comments" class="y360-box">
+            <div class="y360-box-head">
+                <span>{{ trans('y360.blog.comments_heading') }} ({{ count(comments) }})</span>
+            </div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+
+                <div #foreach="comments as comment" #key="comment['id']" class="y360-post-card" style="display:flex;gap:10px;align-items:flex-start;">
+                    <img class="y360-avatar-sm" src="{{ comment['author_avatar'] }}" alt="">
+                    <div style="flex:1;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                            <div>
+                                <strong><a href="{{ comment['author_url'] }}">{{ comment['author_name'] }}</a></strong>
+                                <small style="color:var(--y360-muted);margin-left:6px;">{{ comment['created_label'] }}</small>
+                            </div>
+                            <form #if="comment['can_delete']" method="post" action="/binh-luan/{{ comment['id'] }}">
+                                <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="y360-btn y360-btn-secondary">Xóa</button>
+                            </form>
+                        </div>
+                        <p style="margin:6px 0 0;white-space:pre-line;">{{ comment['content'] }}</p>
+                    </div>
+                </div>
+
+                <form #if="canComment" method="post" action="/blog/{{ post['id'] }}/binh-luan" style="margin-top:14px;">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <div class="y360-field">
+                        <textarea class="y360-textarea" name="content" rows="3" maxlength="2000" required placeholder="{{ trans('y360.blog.comment_placeholder') }}"></textarea>
+                    </div>
+                    <button type="submit" class="y360-btn">{{ trans('y360.blog.comment_submit') }}</button>
+                </form>
+
+                <p #if="!post['allow_comments']" style="color:var(--y360-muted);margin-top:10px;">{{ trans('y360.blog.comment_disabled') }}</p>
+                <p #if="post['allow_comments'] && count(authUser) === 0" style="margin-top:10px;">
+                    <a href="/dang-nhap">{{ trans('y360.blog.comment_login') }}</a>
+                </p>
+            </div>
+        </section>
+    @endblock
+</template>

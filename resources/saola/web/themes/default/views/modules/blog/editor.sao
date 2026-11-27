@@ -1,0 +1,150 @@
+<script setup lang="ts">
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    isEdit: boolean = false,
+    actionUrl: string = '/blog',
+    postData: Record<string, any> = {},
+    moods: Record<string, any>[] = []
+)
+
+function getEditor(): HTMLElement | null {
+    return document.getElementById('y360-editor-area');
+}
+
+function getHiddenInput(): HTMLInputElement | null {
+    const el = document.getElementById('y360-content-input');
+    return el instanceof HTMLInputElement ? el : null;
+}
+
+function syncContent() {
+    const editor = getEditor();
+    const hidden = getHiddenInput();
+    if (editor && hidden) {
+        hidden.value = editor.innerHTML;
+    }
+}
+
+function execCmd(cmd: string, value: string = '') {
+    const editor = getEditor();
+    if (!editor) return;
+    editor.focus();
+    document.execCommand(cmd, false, value);
+    syncContent();
+}
+
+function insertLink() {
+    const url = window.prompt('Nhập URL liên kết (https://...):', 'https://');
+    if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+        execCmd('createLink', url);
+    }
+}
+
+function insertImage() {
+    const url = window.prompt('Nhập URL hình ảnh (https://...):', 'https://');
+    if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+        execCmd('insertImage', url);
+    }
+}
+
+function setColor(event: Event) {
+    if (event.target instanceof HTMLInputElement) {
+        execCmd('foreColor', event.target.value);
+    }
+}
+
+function handleSubmit() {
+    syncContent();
+}
+
+function initEditor() {
+    const editor = getEditor();
+    const hidden = getHiddenInput();
+    if (editor && hidden && editor.innerHTML.trim() === '' && hidden.value) {
+        editor.innerHTML = hidden.value;
+    }
+}
+
+function started() { initEditor(); }
+function resumed() { initEditor(); }
+</script>
+
+<template>
+    @extends(__layout__ + "y360")
+    @section('html:lang', 'vi')
+    @section('meta:title', isEdit ? trans('y360.blog.edit_title') : trans('y360.blog.write_title'))
+    @block('content')
+        <section class="y360-box">
+            <div class="y360-box-head">
+                <span>{{ isEdit ? trans('y360.blog.edit_title') : trans('y360.blog.write_title') }}</span>
+            </div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+
+                <form method="post" action="{{ actionUrl }}" @submit(handleSubmit())>
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input #if="isEdit" type="hidden" name="_method" value="PUT">
+                    <input id="y360-content-input" type="hidden" name="content_html" value="{{ postData['content_html'] }}">
+
+                    <div class="y360-field">
+                        <label for="post-title">{{ trans('y360.blog.title_label') }}</label>
+                        <input id="post-title" class="y360-input" name="title" type="text" value="{{ postData['title'] }}" required maxlength="200">
+                    </div>
+
+                    <div class="y360-field">
+                        <label>{{ trans('y360.blog.content_label') }}</label>
+                        <div class="y360-editor-toolbar">
+                            <button type="button" @click(execCmd('bold'))><strong>B</strong></button>
+                            <button type="button" @click(execCmd('italic'))><em>I</em></button>
+                            <button type="button" @click(execCmd('underline'))><u>U</u></button>
+                            <button type="button" @click(execCmd('strikeThrough'))><s>S</s></button>
+                            <button type="button" @click(execCmd('formatBlock', 'h2'))>H2</button>
+                            <button type="button" @click(execCmd('formatBlock', 'blockquote'))>Trích dẫn</button>
+                            <button type="button" @click(execCmd('insertUnorderedList'))>Danh sách</button>
+                            <button type="button" @click(insertLink())>Liên kết</button>
+                            <button type="button" @click(insertImage())>Chèn ảnh</button>
+                            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;">
+                                Màu: <input type="color" value="#5b21b6" @change(setColor(event))>
+                            </label>
+                        </div>
+                        <div id="y360-editor-area" class="y360-editor-area" contenteditable="true" @input(syncContent())>{!! postData['content_html'] !!}</div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                        <div class="y360-field">
+                            <label for="post-visibility">{{ trans('y360.blog.visibility_label') }}</label>
+                            <select id="post-visibility" class="y360-select" name="visibility">
+                                <option value="public" @selected(postData['visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
+                                <option value="friends" @selected(postData['visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                <option value="private" @selected(postData['visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
+                            </select>
+                        </div>
+                        <div class="y360-field">
+                            <label for="post-mood">{{ trans('y360.blog.mood_label') }}</label>
+                            <select id="post-mood" class="y360-select" name="mood">
+                                <option value="" @selected(postData['mood'] === '')>-- Không chọn --</option>
+                                <option #foreach="moods as m" #key="m['key']" value="{{ m['key'] }}" @selected(postData['mood'] === m['key'])>{{ m['label'] }}</option>
+                            </select>
+                        </div>
+                        <div class="y360-field">
+                            <label for="post-tags">{{ trans('y360.blog.tags_label') }}</label>
+                            <input id="post-tags" class="y360-input" name="tags" type="text" value="{{ postData['tags'] }}" placeholder="nhat-ky, saigon, am-nhac">
+                        </div>
+                    </div>
+
+                    <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
+                        <input id="post-allow-comments" type="checkbox" name="allow_comments" value="1" @checked(postData['allow_comments'])>
+                        <label for="post-allow-comments" style="margin:0;font-weight:400;">{{ trans('y360.blog.allow_comments') }}</label>
+                    </div>
+
+                    <button type="submit" class="y360-btn">{{ isEdit ? trans('y360.blog.update') : trans('y360.blog.publish') }}</button>
+                </form>
+            </div>
+        </section>
+    @endblock
+</template>

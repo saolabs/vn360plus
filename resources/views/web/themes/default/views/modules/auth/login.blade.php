@@ -1,0 +1,45 @@
+@exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
+
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldLogin =  '')
+@extends($__layout__ . "y360")
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.auth.login_title'))
+    @block('content')
+        <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box']) @attr(['style' => 'max-width:460px;margin:16px auto;'])>
+            <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])>
+                <span @class([$__VIEW_ID__ . '-scontent-111'])>{{ trans('y360.auth.submit_login') }}</span>
+            </div>
+            <div @class([$__VIEW_ID__ . '-scontent-12', 'y360-box-body'])>
+                @startMarker('reactive', 'scontent-12r1', ['stateKey' => ['formErrors'], 'type' => 'if'])
+                @if(count($formErrors) > 0)
+<div @class([$__VIEW_ID__ . '-scontent-12r1k11', 'y360-alert', 'y360-alert-error']) @attr(['role' => 'alert'])>
+                    @startMarker('reactive', 'scontent-12r1k11l1', ['stateKey' => ['formErrors'], 'type' => 'foreach'])
+                    @foreach($formErrors as $err)
+<div @class([$__VIEW_ID__ . "-scontent-12r1k11l11-{$loop->index}"])>@startMarker('output', "scontent-12r1k11l11o1-{$loop->index}"){{ $err }}@endMarker('output', "scontent-12r1k11l11o1-{$loop->index}")</div>
+@endforeach
+@endMarker('reactive', 'scontent-12r1k11l1')
+                </div>
+@endif
+@endMarker('reactive', 'scontent-12r1')
+                <form @class([$__VIEW_ID__ . '-scontent-121']) @attr(['method' => 'post', 'action' => '/dang-nhap'])>
+                    <input @class([$__VIEW_ID__ . '-scontent-1211']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1212', 'y360-field'])>
+                        <label @class([$__VIEW_ID__ . '-scontent-12121']) @attr(['for' => 'login-field'])>{{ trans('y360.auth.login_label') }}</label>
+                        <input @class([$__VIEW_ID__ . '-scontent-12122', 'y360-input']) @attr(['id' => 'login-field', 'name' => 'login', 'type' => 'text', 'value' => $oldLogin, 'required' => true, 'autocomplete' => 'username'])>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1213', 'y360-field'])>
+                        <label @class([$__VIEW_ID__ . '-scontent-12131']) @attr(['for' => 'password-field'])>{{ trans('y360.auth.password') }}</label>
+                        <input @class([$__VIEW_ID__ . '-scontent-12132', 'y360-input']) @attr(['id' => 'password-field', 'name' => 'password', 'type' => 'password', 'required' => true, 'autocomplete' => 'current-password'])>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1214', 'y360-field']) @attr(['style' => 'display:flex;align-items:center;gap:8px;'])>
+                        <input @class([$__VIEW_ID__ . '-scontent-12141']) @attr(['id' => 'remember-field', 'type' => 'checkbox', 'name' => 'remember', 'value' => '1'])>
+                        <label @class([$__VIEW_ID__ . '-scontent-12142']) @attr(['for' => 'remember-field', 'style' => 'margin:0;font-weight:400;'])>{{ trans('y360.auth.remember') }}</label>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1215']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
+                        <button @class([$__VIEW_ID__ . '-scontent-12151', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_login') }}</button>
+                        <span @class([$__VIEW_ID__ . '-scontent-12152'])>{{ trans('y360.auth.no_account') }} <a @class([$__VIEW_ID__ . '-scontent-121521']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a></span>
+                    </div>
+                </form>
+            </div>
+        </section>
+    @endblock

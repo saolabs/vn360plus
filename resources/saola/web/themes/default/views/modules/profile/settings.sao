@@ -1,0 +1,109 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    profile: Record<string, any> = {},
+    themes: Record<string, any>[] = [],
+    lists: Record<string, any>[] = []
+)
+<template>
+    @extends(__layout__ + "y360")
+    @section('html:lang', 'vi')
+    @section('meta:title', trans('y360.profile.settings_title'))
+    @block('content')
+        <section class="y360-box">
+            <div class="y360-box-head">
+                <span>{{ trans('y360.profile.settings_title') }}</span>
+                <span #if="profile['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
+            </div>
+            <div class="y360-box-body">
+                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                    <div #foreach="formErrors as err">{{ err }}</div>
+                </div>
+
+                <form method="post" action="/cai-dat" enctype="multipart/form-data">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input type="hidden" name="_method" value="PUT">
+
+                    <div class="y360-grid">
+                        <div>
+                            <div class="y360-field">
+                                <label>Ảnh đại diện hiện tại</label>
+                                <img class="y360-avatar" src="{{ profile['avatar_url'] }}" alt="">
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-avatar">{{ trans('y360.profile.avatar_label') }}</label>
+                                <input id="settings-avatar" class="y360-input" type="file" name="avatar" accept="image/*">
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-theme">{{ trans('y360.profile.theme_label') }}</label>
+                                <select id="settings-theme" class="y360-select" name="theme">
+                                    <option #foreach="themes as item" #key="item['key']" value="{{ item['key'] }}" @selected(profile['theme'] === item['key']) @disabled(item['locked'])>{{ item['label'] }}</option>
+                                </select>
+                            </div>
+                            <div #if="profile['is_plus']" class="y360-field">
+                                <label for="settings-header">{{ trans('y360.profile.header_image_label') }}</label>
+                                <input id="settings-header" class="y360-input" type="file" name="header_image" accept="image/*">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="y360-field">
+                                <label for="settings-display-name">Tên hiển thị</label>
+                                <input id="settings-display-name" class="y360-input" type="text" name="display_name" value="{{ profile['display_name'] }}" required maxlength="80">
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-tagline">Khẩu hiệu (Tagline)</label>
+                                <input id="settings-tagline" class="y360-input" type="text" name="tagline" value="{{ profile['tagline'] }}" maxlength="160">
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-about">{{ trans('y360.profile.about_me') }}</label>
+                                <textarea id="settings-about" class="y360-textarea" name="about" rows="4" maxlength="3000">{{ profile['about'] }}</textarea>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                                <div class="y360-field">
+                                    <label for="settings-location">{{ trans('y360.profile.location') }}</label>
+                                    <input id="settings-location" class="y360-input" type="text" name="location" value="{{ profile['location'] }}" maxlength="100">
+                                </div>
+                                <div class="y360-field">
+                                    <label for="settings-birthday">{{ trans('y360.profile.birthday') }}</label>
+                                    <input id="settings-birthday" class="y360-input" type="date" name="birthday" value="{{ profile['birthday'] }}">
+                                </div>
+                                <div class="y360-field">
+                                    <label for="settings-gender">{{ trans('y360.profile.gender') }}</label>
+                                    <select id="settings-gender" class="y360-select" name="gender">
+                                        <option value="" @selected(profile['gender'] === '')>-- Chọn --</option>
+                                        <option value="nam" @selected(profile['gender'] === 'nam')>Nam</option>
+                                        <option value="nu" @selected(profile['gender'] === 'nu')>Nữ</option>
+                                        <option value="khac" @selected(profile['gender'] === 'khac')>Khác</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <h3 style="margin:14px 0 8px;">{{ trans('y360.profile.lists') }} (mỗi dòng 1 mục)</h3>
+                            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
+                                <div #foreach="lists as list" #key="list['type']" class="y360-box" style="margin-bottom:0;">
+                                    <div class="y360-box-body">
+                                        <div class="y360-field">
+                                            <label>Tiêu đề ({{ list['type'] }})</label>
+                                            <input class="y360-input" type="text" name="lists[{{ list['type'] }}][title]" value="{{ list['title'] }}" maxlength="100">
+                                        </div>
+                                        <div class="y360-field" style="margin-bottom:0;">
+                                            <textarea class="y360-textarea" name="lists[{{ list['type'] }}][items_text]" rows="3" maxlength="2000">{{ list['items_text'] }}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:16px;">
+                                <button type="submit" class="y360-btn">{{ trans('y360.profile.save_settings') }}</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </section>
+    @endblock
+</template>

@@ -5,6 +5,9 @@ namespace Database\Seeders;
 use App\Modules\Blast\Services\BlastServiceInterface;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Services\PostServiceInterface;
+use App\Modules\BlogPortal\Models\FavoriteBlog;
+use App\Modules\BlogPortal\Models\GuestbookEntry;
+use App\Modules\BlogPortal\Services\BlogPortalService;
 use App\Modules\Comments\Services\CommentServiceInterface;
 use App\Modules\Friends\Models\Friendship;
 use App\Modules\Lists\Services\UserListServiceInterface;
@@ -37,9 +40,9 @@ class DatabaseSeeder extends Seeder
             'show_tags' => true,
             'show_custom_box' => true,
             'custom_box_title' => 'Góc nhỏ Sài Gòn',
-            'custom_box_content' => "Chào mừng ghé thăm blog Yahoo! 360° của Minh Thư.\nThích cà phê sữa đá, sách cũ và nhạc Trịnh.",
+            'custom_box_content' => "Chào mừng ghé thăm blog Yahoo! 360° Plus của Minh Thư.\nThích cà phê sữa đá, sách cũ và nhạc Trịnh.",
             'music_title' => 'Em Còn Nhớ Hay Em Đã Quên — Trịnh Công Sơn',
-            'music_url' => 'https://example.com/music/em-con-nho-hay-em-da-quen',
+            'music_url' => 'https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT',
         ];
 
         $demo = User::query()->firstOrCreate(
@@ -54,7 +57,7 @@ class DatabaseSeeder extends Seeder
                 'location' => 'TP. Hồ Chí Minh',
                 'birthday' => '1992-08-18',
                 'gender' => 'nu',
-                'theme' => 'classic',
+                'theme' => 'plus-purple',
                 'is_plus' => true,
                 'blog_title' => 'Góc Nhật Ký Cuối Thu',
                 'blog_description' => 'Nơi lưu giữ những mảnh ký ức Sài Gòn, cà phê sáng và những trang viết tay.',
@@ -71,6 +74,7 @@ class DatabaseSeeder extends Seeder
         );
         $demo->forceFill([
             'is_plus' => true,
+            'theme' => 'plus-purple',
             'blog_title' => 'Góc Nhật Ký Cuối Thu',
             'blog_description' => 'Nơi lưu giữ những mảnh ký ức Sài Gòn, cà phê sáng và những trang viết tay.',
             'blog_signature' => '— Viết từ góc quán quen, Sài Gòn một chiều mưa —',
@@ -131,6 +135,34 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        /** @var BlogPortalService $portal */
+        $portal = app(BlogPortalService::class);
+        $demoBlog = $portal->ensureBlogForUser($demo);
+        $hoaBlog = $portal->ensureBlogForUser($hoa);
+        $minhBlog = $portal->ensureBlogForUser($minh);
+        $portal->ensureBlogForUser($lan);
+
+        // Áp dụng Design Tokens + Custom CSS sạch mẫu cho demo blog
+        $portal->saveThemeAndCss($demoBlog, [
+            'base_preset_id' => 'plus-purple',
+            'is_plus' => true,
+            'apply_preset_tokens' => true,
+            'blog_font' => 'georgia',
+            'blog_bg_pattern' => 'paper',
+            'blog_cursor' => 'sparkle',
+            'module_backdrop_blur' => 4,
+            'raw_custom_css' => "body.blog_my .ycntmod {\n  border-radius: 6px;\n  box-shadow: 0 2px 6px rgba(91, 33, 182, 0.08);\n}\n#yblogtitle .mbd {\n  letter-spacing: 0.2px;\n}\n",
+        ]);
+
+        if ($demoBlog->folders()->count() === 0) {
+            $fJournal = $portal->createFolder($demoBlog, 'Nhật ký', 'Những trang viết thường ngày');
+            $fSaigon = $portal->createFolder($demoBlog, 'Sài Gòn', 'Cà phê, góc phố và mưa chiều');
+            $portal->createFolder($demoBlog, 'Âm nhạc', 'Khúc Trịnh Công Sơn & acoustic');
+        } else {
+            $fJournal = $demoBlog->folders()->where('slug', 'nhat-ky')->first();
+            $fSaigon = $demoBlog->folders()->where('slug', 'sai-gon')->first();
+        }
+
         Friendship::query()->firstOrCreate(
             ['requester_id' => $demo->getKey(), 'addressee_id' => $hoa->getKey()],
             ['status' => Friendship::STATUS_ACCEPTED]
@@ -149,6 +181,7 @@ class DatabaseSeeder extends Seeder
             $blastService->postBlast($demo, [
                 'content' => 'Chào buổi sáng cả nhà 360°! Hôm nay trời Sài Gòn mát dịu quá ☕',
                 'icon' => 'coffee',
+                'mood_type' => 'thought',
                 'link' => null,
             ]);
         }
@@ -156,6 +189,7 @@ class DatabaseSeeder extends Seeder
             $blastService->postBlast($hoa, [
                 'content' => 'Vừa đọc xong chương cuối Rừng Na Uy, thấy lòng nhẹ bẫng.',
                 'icon' => 'love',
+                'mood_type' => 'quote',
                 'link' => null,
             ]);
         }
@@ -163,6 +197,7 @@ class DatabaseSeeder extends Seeder
             $blastService->postBlast($minh, [
                 'content' => 'Đang nghe lại playlist rock Việt 2006 🎵',
                 'icon' => 'music',
+                'mood_type' => 'yell',
                 'link' => null,
             ]);
         }
@@ -170,6 +205,7 @@ class DatabaseSeeder extends Seeder
             $blastService->postBlast($lan, [
                 'content' => 'Khuya rồi mà vẫn chưa ngủ được...',
                 'icon' => 'sleepy',
+                'mood_type' => 'whisper',
                 'link' => null,
             ]);
         }
@@ -179,8 +215,21 @@ class DatabaseSeeder extends Seeder
 
         if ($demo->posts()->count() === 0) {
             $p1 = $postService->createPost($demo, [
-                'title' => 'Ký ức những tối ngồi quán net viết Yahoo 360°',
-                'content_html' => '<p>Ngày ấy cứ tan học là ghé quán quen, mở <b>Yahoo! Messenger</b> rồi sang <i>Yahoo! 360°</i> chỉnh lại cái theme tím biếc.</p><blockquote>Mỗi dòng Blast là một tâm trạng nhỏ xíu mà cả lớp đều đọc được.</blockquote><p>Giờ nhìn lại vẫn thấy ấm áp lạ kỳ.</p>',
+                'title' => 'Ký ức những tối ngồi quán net viết Yahoo 360° Plus',
+                'folder_id' => $fJournal?->getKey(),
+                'is_highlighted' => true,
+                'content_blocks' => [
+                    'version' => 1,
+                    'blocks' => [
+                        ['type' => 'heading', 'data' => ['level' => 2, 'text' => 'Ngày ấy và những dòng Blast']],
+                        ['type' => 'paragraph', 'data' => ['text' => 'Tan học là ghé quán quen, mở Yahoo! Messenger rồi sang Yahoo! 360° Plus sắp xếp lại các hộp module 3 cột và chỉnh CSS trong suốt.']],
+                        ['type' => 'quote', 'data' => ['text' => 'Mỗi dòng Blast là một tâm trạng nhỏ xíu mà cả lớp đều đọc được.', 'caption' => 'Nhật ký 2009']],
+                        ['type' => 'list', 'data' => ['style' => 'unordered', 'items' => ['Theme tím cổ điển 360 Plus', 'Sổ lưu bút ký tên cuối tuần', 'Bài nhạc acoustic tự chọn']]],
+                        ['type' => 'divider', 'data' => []],
+                        ['type' => 'paragraph', 'data' => ['text' => 'Giờ viết lại trên nền tảng hiện đại, an toàn nhưng vẫn giữ trọn cảm giác thân quen.']],
+                    ],
+                ],
+                'content_html' => '<p>Ngày ấy ngồi quán net viết Yahoo 360° Plus.</p>',
                 'visibility' => Post::VISIBILITY_PUBLIC,
                 'mood' => 'hoai-niem',
                 'tags' => 'hoai-niem, nhat-ky, saigon',
@@ -191,6 +240,7 @@ class DatabaseSeeder extends Seeder
 
             $postService->createPost($demo, [
                 'title' => 'Cuối tuần tụ tập cà phê bệt (Chỉ bạn bè)',
+                'folder_id' => $fSaigon?->getKey(),
                 'content_html' => '<p>Chủ nhật này 9h sáng ở công viên 30/4 nhé hội bạn thân ơi! Ai đi được nhắn mình biết.</p>',
                 'visibility' => Post::VISIBILITY_FRIENDS,
                 'mood' => 'vui-ve',
@@ -200,6 +250,7 @@ class DatabaseSeeder extends Seeder
 
             $postService->createPost($demo, [
                 'title' => 'Những điều chỉ giữ cho riêng mình',
+                'folder_id' => $fJournal?->getKey(),
                 'content_html' => '<p>Ghi chú cá nhân cho mục tiêu năm mới và những dự định còn ấp ủ.</p>',
                 'visibility' => Post::VISIBILITY_PRIVATE,
                 'mood' => 'suy-tu',
@@ -229,6 +280,24 @@ class DatabaseSeeder extends Seeder
                 'allow_comments' => true,
             ]);
         }
+
+        if ($demoBlog->guestbookEntries()->count() === 0) {
+            GuestbookEntry::query()->create([
+                'blog_id' => $demoBlog->getKey(),
+                'author_id' => $hoa->getKey(),
+                'content' => 'Ghé thăm nhà mới 360° Plus của Thư! Bố cục 3 cột nhìn rất hoài niệm nhé.',
+                'is_private' => false,
+            ]);
+            GuestbookEntry::query()->create([
+                'blog_id' => $demoBlog->getKey(),
+                'author_id' => $minh->getKey(),
+                'content' => 'Ký lưu bút phát nào — hôm nào rảnh chia sẻ thêm bộ theme nhé!',
+                'is_private' => false,
+            ]);
+        }
+
+        FavoriteBlog::query()->firstOrCreate(['blog_id' => $demoBlog->getKey(), 'target_blog_id' => $hoaBlog->getKey()], ['note' => 'Nhật ký Hà Nội']);
+        FavoriteBlog::query()->firstOrCreate(['blog_id' => $demoBlog->getKey(), 'target_blog_id' => $minhBlog->getKey()], ['note' => 'Ảnh phim Đà Nẵng']);
 
         $visitorService = app(VisitorServiceInterface::class);
         $visitorService->record($hoa, $demo);

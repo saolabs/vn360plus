@@ -1,4 +1,8 @@
 import { defineBundle, SectionManager, ServiceProvider } from '@saolabs/client';
+import { persistentAudioDock } from './services/PersistentAudioDock';
+import { portalLayoutEditor } from './services/PortalLayoutEditor';
+import { blockEditor } from './services/BlockEditor';
+import { initThemeStudio, syncBlogThemeStylesheet } from './services/ThemeStudioPreview';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -73,6 +77,12 @@ export default defineBundle({
                 SectionManager.mountViewSections(controller.viewId);
                 document.documentElement.lang = String(SectionManager.resolve('html:lang', resolvePath()[0]));
             }
+
+            syncBlogThemeStylesheet();
+            persistentAudioDock.syncFromDom();
+            portalLayoutEditor.mount();
+            blockEditor.mount();
+            initThemeStudio();
         };
 
         app.Router.afterEach(initializePage);

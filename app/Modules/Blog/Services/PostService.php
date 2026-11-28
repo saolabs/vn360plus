@@ -5,6 +5,8 @@ namespace App\Modules\Blog\Services;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Tag;
 use App\Modules\Blog\Repositories\PostRepositoryInterface;
+use App\Modules\BlogPortal\Models\Folder;
+use App\Modules\BlogPortal\Services\BlockDocumentService;
 use App\Modules\User\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,6 +18,7 @@ class PostService extends ModuleService implements PostServiceInterface
     public function __construct(
         private PostRepositoryInterface $repo,
         private HtmlSanitizer $sanitizer,
+        private BlockDocumentService $blocks,
     ) {
         $this->repository = $repo;
         parent::__construct();
@@ -23,46 +26,56 @@ class PostService extends ModuleService implements PostServiceInterface
 
     public function createPost(User $author, array $data): Post
     {
-        $cleanHtml = $this->sanitizer->clean((string) $data['content_html']);
+        [$cleanHtml, $normalizedBlocks] = $this->resolveBodyContent($data);
+        $folderId = $this->resolveOwnedFolderId($author, $data['folder_id'] ?? null);
         $slug = Str::slug((string) $data['title']) ?: 'bai-viet';
 
         /** @var Post $post */
         $post = $this->repo->create([
             'user_id' => $author->getKey(),
+            'folder_id' => $folderId,
             'title' => trim((string) $data['title']),
             'slug' => substr($slug, 0, 200),
             'content_html' => $cleanHtml,
+            'content_blocks' => $normalizedBlocks,
             'excerpt' => $this->sanitizer->excerpt($cleanHtml),
             'visibility' => (string) ($data['visibility'] ?? Post::VISIBILITY_PUBLIC),
             'mood' => ! empty($data['mood']) ? (string) $data['mood'] : null,
             'allow_comments' => (bool) ($data['allow_comments'] ?? true),
+            'is_highlighted' => (bool) ($data['is_highlighted'] ?? false),
             'view_count' => 0,
             'published_at' => now(),
         ]);
 
         $this->syncTags($post, (string) ($data['tags'] ?? ''));
 
-        return $post->load(['user', 'tags']);
+        return $post->load(['user', 'tags', 'folder']);
     }
 
     public function updatePost(Post $post, array $data): Post
     {
-        $cleanHtml = $this->sanitizer->clean((string) $data['content_html']);
+        [$cleanHtml, $normalizedBlocks] = $this->resolveBodyContent($data);
+        $folderId = array_key_exists('folder_id', $data)
+            ? $this->resolveOwnedFolderId($post->user, $data['folder_id'])
+            : $post->folder_id;
         $slug = Str::slug((string) $data['title']) ?: 'bai-viet';
 
         $post->update([
+            'folder_id' => $folderId,
             'title' => trim((string) $data['title']),
             'slug' => substr($slug, 0, 200),
             'content_html' => $cleanHtml,
+            'content_blocks' => $normalizedBlocks,
             'excerpt' => $this->sanitizer->excerpt($cleanHtml),
             'visibility' => (string) ($data['visibility'] ?? Post::VISIBILITY_PUBLIC),
             'mood' => ! empty($data['mood']) ? (string) $data['mood'] : null,
             'allow_comments' => (bool) ($data['allow_comments'] ?? false),
+            'is_highlighted' => array_key_exists('is_highlighted', $data) ? (bool) $data['is_highlighted'] : $post->is_highlighted,
         ]);
 
         $this->syncTags($post, (string) ($data['tags'] ?? ''));
 
-        return $post->fresh(['user', 'tags']);
+        return $post->fresh(['user', 'tags', 'folder']);
     }
 
     public function deletePost(Post $post): void
@@ -91,9 +104,9 @@ class PostService extends ModuleService implements PostServiceInterface
             ->all();
     }
 
-    public function paginateForAuthor(User $author, ?User $viewer, ?string $tagSlug = null, int $perPage = 10): LengthAwarePaginator
+    public function paginateForAuthor(User $author, ?User $viewer, ?string $tagSlug = null, int $perPage = 10, array $filters = []): LengthAwarePaginator
     {
-        return $this->repo->paginateForAuthor($author, $viewer, $tagSlug, $perPage);
+        return $this->repo->paginateForAuthor($author, $viewer, $tagSlug, $perPage, $filters);
     }
 
     public function publicForRss(User $author, int $limit = 20): Collection
@@ -140,5 +153,39 @@ class PostService extends ModuleService implements PostServiceInterface
         }
 
         $post->tags()->sync(array_values(array_unique($tagIds)));
+    }
+
+    /**
+     * @return array{0: string, 1: ?array<string, mixed>}
+     */
+    private function resolveBodyContent(array $data): array
+    {
+        $mode = (string) ($data['editor_mode'] ?? '');
+        $rawBlocks = $data['content_blocks'] ?? null;
+
+        if ($mode !== 'html' && $rawBlocks !== null && $rawBlocks !== '') {
+            $normalized = $this->blocks->normalizeDocument($rawBlocks);
+            if ($normalized['blocks'] !== []) {
+                return [$this->blocks->renderToSafeHtml($normalized), $normalized];
+            }
+        }
+
+        $cleanHtml = $this->sanitizer->clean((string) ($data['content_html'] ?? ''));
+
+        return [$cleanHtml, null];
+    }
+
+    private function resolveOwnedFolderId(?User $author, mixed $rawFolderId): ?int
+    {
+        if (! $author || ! is_numeric($rawFolderId) || (int) $rawFolderId <= 0) {
+            return null;
+        }
+
+        $folder = Folder::query()
+            ->where('id', (int) $rawFolderId)
+            ->whereHas('blog', fn ($q) => $q->where('user_id', $author->getKey()))
+            ->first();
+
+        return $folder ? (int) $folder->getKey() : null;
     }
 }

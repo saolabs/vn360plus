@@ -2,13 +2,14 @@
     pageTheme: string = 'classic',
     authUser: Record<string, any> = {},
     csrfToken: string = '',
-    flashNotice: string = ''
+    flashNotice: string = '',
+    blogCssUrl: string = ''
 )
 <template>
     @extends(__layout__ + "base")
     @block('shell')
         <div class="y360-shell theme-{{ pageTheme }}">
-            <header class="y360-topbar">
+            <header class="y360-topbar platform-shell platform-protected-island">
                 <div class="y360-container y360-topbar-inner">
                     <a class="y360-brand" href="/">
                         <span>Yahoo! 360</span><span class="y360-brand-deg">°</span>
@@ -33,12 +34,12 @@
 
             <main class="y360-main">
                 <div class="y360-container">
-                    <div #if="flashNotice !== ''" class="y360-alert y360-alert-ok" role="status">{{ flashNotice }}</div>
+                    <div #if="flashNotice !== ''" class="y360-alert y360-alert-ok platform-shell platform-protected-island" role="status">{{ flashNotice }}</div>
                     @useBlock('content')
                 </div>
             </main>
 
-            <footer class="y360-footer">
+            <footer class="y360-footer platform-shell platform-protected-island">
                 <div class="y360-container y360-footer-inner">
                     <span>{{ trans('y360.footer.credit') }}</span>
                     <span>PHP &amp; Saola Framework</span>

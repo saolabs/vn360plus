@@ -3,6 +3,7 @@
 namespace App\Modules\Blog\Models;
 
 use App\Modules\Comments\Models\Comment;
+use App\Modules\BlogPortal\Models\Folder;
 use App\Modules\Friends\Services\FriendServiceInterface;
 use App\Modules\User\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,13 +27,16 @@ class Post extends Model
 
     protected $fillable = [
         'user_id',
+        'folder_id',
         'title',
         'slug',
         'content_html',
+        'content_blocks',
         'excerpt',
         'visibility',
         'mood',
         'allow_comments',
+        'is_highlighted',
         'view_count',
         'published_at',
     ];
@@ -41,6 +45,8 @@ class Post extends Model
     {
         return [
             'allow_comments' => 'boolean',
+            'is_highlighted' => 'boolean',
+            'content_blocks' => 'array',
             'view_count' => 'integer',
             'published_at' => 'datetime',
         ];
@@ -49,6 +55,11 @@ class Post extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function folder(): BelongsTo
+    {
+        return $this->belongsTo(Folder::class, 'folder_id');
     }
 
     public function tags(): BelongsToMany
@@ -111,10 +122,14 @@ class Post extends Model
     public function toSummaryArray(): array
     {
         $author = $this->user;
+        $folder = $this->relationLoaded('folder') ? $this->folder : null;
 
         return [
             'id' => (int) $this->getKey(),
             'user_id' => (int) $this->user_id,
+            'folder_id' => $this->folder_id ? (int) $this->folder_id : 0,
+            'folder_name' => (string) ($folder?->name ?? ''),
+            'folder_slug' => (string) ($folder?->slug ?? ''),
             'title' => (string) $this->title,
             'slug' => (string) $this->slug,
             'excerpt' => (string) $this->excerpt,
@@ -123,6 +138,7 @@ class Post extends Model
             'mood' => $this->moodLabel(),
             'view_count' => (int) $this->view_count,
             'allow_comments' => (bool) $this->allow_comments,
+            'is_highlighted' => (bool) $this->is_highlighted,
             'published_label' => ($this->published_at ?? $this->created_at)?->format('d/m/Y H:i') ?? '',
             'url' => $this->url(),
             'edit_url' => '/blog/'.$this->getKey().'/sua',

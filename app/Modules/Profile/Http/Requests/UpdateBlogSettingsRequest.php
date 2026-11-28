@@ -25,16 +25,19 @@ class UpdateBlogSettingsRequest extends FormRequest
         }
 
         $layouts = array_keys(config('yahoo360.blog_layouts', []));
+        $portalLayouts = array_keys(config('yahoo360.portal_layouts', []));
         $fonts = array_keys(config('yahoo360.blog_fonts', []));
         $patterns = array_keys(config('yahoo360.blog_bg_patterns', []));
         $perPageOptions = config('yahoo360.posts_per_page_options', [5, 10, 15, 20]);
 
         return [
+            'blog_slug' => ['nullable', 'string', 'max:64'],
             'blog_title' => ['nullable', 'string', 'max:120'],
             'blog_description' => ['nullable', 'string', 'max:300'],
             'blog_signature' => ['nullable', 'string', 'max:300'],
             'theme' => ['required', 'string', Rule::in($allowedThemes)],
             'blog_layout' => ['required', 'string', Rule::in($layouts)],
+            'layout_preset' => ['nullable', 'string', Rule::in($portalLayouts)],
             'blog_font' => ['required', 'string', Rule::in($fonts)],
             'blog_bg_pattern' => ['required', 'string', Rule::in($patterns)],
             'posts_per_page' => ['required', 'integer', Rule::in($perPageOptions)],

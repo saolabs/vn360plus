@@ -15,7 +15,7 @@ interface PostRepositoryInterface
 
     public function recentVisibleForUser(User $author, ?User $viewer, int $limit = 5): Collection;
 
-    public function paginateForAuthor(User $author, ?User $viewer, ?string $tagSlug = null, int $perPage = 10): LengthAwarePaginator;
+    public function paginateForAuthor(User $author, ?User $viewer, ?string $tagSlug = null, int $perPage = 10, array $filters = []): LengthAwarePaginator;
 
     public function publicForRss(User $author, int $limit = 20): Collection;
 

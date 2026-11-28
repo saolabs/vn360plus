@@ -23,6 +23,7 @@ class BlastService extends ModuleService implements BlastServiceInterface
             'user_id' => $user->getKey(),
             'content' => trim((string) $data['content']),
             'icon' => (string) ($data['icon'] ?? 'smile'),
+            'mood_type' => (string) ($data['mood_type'] ?? 'spoken'),
             'link' => ! empty($data['link']) ? (string) $data['link'] : null,
         ]);
     }

@@ -1,11 +1,11 @@
 @addCssLink('/static/saola/y360.css')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '')
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '')
 @extends($__layout__ . "base")
     @block('shell')
         <div @class([$__VIEW_ID__ . '-sshell-1', 'y360-shell', 'theme-'.($pageTheme)])>
-            <header @class([$__VIEW_ID__ . '-sshell-11', 'y360-topbar'])>
+            <header @class([$__VIEW_ID__ . '-sshell-11', 'y360-topbar', 'platform-shell', 'platform-protected-island'])>
                 <div @class([$__VIEW_ID__ . '-sshell-111', 'y360-container', 'y360-topbar-inner'])>
                     <a @class([$__VIEW_ID__ . '-sshell-1111', 'y360-brand']) @attr(['href' => '/'])>
                         <span @class([$__VIEW_ID__ . '-sshell-11111'])>Yahoo! 360</span><span @class([$__VIEW_ID__ . '-sshell-11112', 'y360-brand-deg'])>°</span>
@@ -68,7 +68,7 @@
                 <div @class([$__VIEW_ID__ . '-sshell-121', 'y360-container'])>
                     @startMarker('reactive', 'sshell-121r1', ['stateKey' => ['flashNotice'], 'type' => 'if'])
                     @if($flashNotice !== '')
-<div @class([$__VIEW_ID__ . '-sshell-121r1k11', 'y360-alert', 'y360-alert-ok']) @attr(['role' => 'status'])>@startMarker('output', 'sshell-121r1k11o1'){{ $flashNotice }}@endMarker('output', 'sshell-121r1k11o1')</div>
+<div @class([$__VIEW_ID__ . '-sshell-121r1k11', 'y360-alert', 'y360-alert-ok', 'platform-shell', 'platform-protected-island']) @attr(['role' => 'status'])>@startMarker('output', 'sshell-121r1k11o1'){{ $flashNotice }}@endMarker('output', 'sshell-121r1k11o1')</div>
 @endif
 @endMarker('reactive', 'sshell-121r1')
                     @startMarker('blockoutlet', 'sshell-121b1')
@@ -77,7 +77,7 @@
                 </div>
             </main>
 
-            <footer @class([$__VIEW_ID__ . '-sshell-13', 'y360-footer'])>
+            <footer @class([$__VIEW_ID__ . '-sshell-13', 'y360-footer', 'platform-shell', 'platform-protected-island'])>
                 <div @class([$__VIEW_ID__ . '-sshell-131', 'y360-container', 'y360-footer-inner'])>
                     <span @class([$__VIEW_ID__ . '-sshell-1311'])>{{ trans('y360.footer.credit') }}</span>
                     <span @class([$__VIEW_ID__ . '-sshell-1312'])>PHP &amp; Saola Framework</span>

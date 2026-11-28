@@ -8,6 +8,7 @@
     formErrors: string[] = [],
     isEdit: boolean = false,
     actionUrl: string = '/blog',
+    folders: Record<string, any>[] = [],
     postData: Record<string, any> = {},
     moods: Record<string, any>[] = []
 )
@@ -58,14 +59,17 @@ function setColor(event: Event) {
 }
 
 function handleSubmit() {
-    syncContent();
+    const modeEl = document.getElementById('y360-editor-mode-input') as HTMLInputElement | null;
+    if (modeEl?.value === 'html') {
+        syncContent();
+    }
 }
 
 function initEditor() {
     const editor = getEditor();
     const hidden = getHiddenInput();
-    if (editor && hidden && editor.innerHTML.trim() === '' && hidden.value) {
-        editor.innerHTML = hidden.value;
+    if (editor && hidden && editor.textContent?.trim() === '' && hidden.value) {
+        editor.textContent = hidden.value.replace(/<[^>]+>/g, ' ').trim();
     }
 }
 
@@ -91,32 +95,66 @@ function resumed() { initEditor(); }
                     <input type="hidden" name="_token" value="{{ csrfToken }}">
                     <input #if="isEdit" type="hidden" name="_method" value="PUT">
                     <input id="y360-content-input" type="hidden" name="content_html" value="{{ postData['content_html'] }}">
+                    <input id="y360-blocks-input" type="hidden" name="content_blocks" value="{{ postData['content_blocks_json'] }}">
+                    <input id="y360-editor-mode-input" type="hidden" name="editor_mode" value="blocks">
 
                     <div class="y360-field">
                         <label for="post-title">{{ trans('y360.blog.title_label') }}</label>
                         <input id="post-title" class="y360-input" name="title" type="text" value="{{ postData['title'] }}" required maxlength="200">
                     </div>
 
-                    <div class="y360-field">
-                        <label>{{ trans('y360.blog.content_label') }}</label>
-                        <div class="y360-editor-toolbar">
-                            <button type="button" @click(execCmd('bold'))><strong>B</strong></button>
-                            <button type="button" @click(execCmd('italic'))><em>I</em></button>
-                            <button type="button" @click(execCmd('underline'))><u>U</u></button>
-                            <button type="button" @click(execCmd('strikeThrough'))><s>S</s></button>
-                            <button type="button" @click(execCmd('formatBlock', 'h2'))>H2</button>
-                            <button type="button" @click(execCmd('formatBlock', 'blockquote'))>Trích dẫn</button>
-                            <button type="button" @click(execCmd('insertUnorderedList'))>Danh sách</button>
-                            <button type="button" @click(insertLink())>Liên kết</button>
-                            <button type="button" @click(insertImage())>Chèn ảnh</button>
-                            <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;">
-                                Màu: <input type="color" value="#5b21b6" @change(setColor(event))>
-                            </label>
+                    <div id="y360-block-editor-root" class="y360-field">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+                            <label style="margin:0;">{{ trans('y360.blog.content_label') }}</label>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" id="y360-mode-blocks-btn" class="y360-tab-link is-active">Soạn theo Khối (JSON AST)</button>
+                                <button type="button" id="y360-mode-html-btn" class="y360-tab-link">Trình HTML nâng cao</button>
+                            </div>
                         </div>
-                        <div id="y360-editor-area" class="y360-editor-area" contenteditable="true" @input(syncContent())>{!! postData['content_html'] !!}</div>
+
+                        <div id="y360-blocks-mode-pane">
+                            <div class="y360-editor-toolbar">
+                                <button type="button" data-add-block="paragraph">+ Đoạn văn</button>
+                                <button type="button" data-add-block="heading">+ Tiêu đề mục</button>
+                                <button type="button" data-add-block="quote">+ Trích dẫn</button>
+                                <button type="button" data-add-block="list">+ Danh sách</button>
+                                <button type="button" data-add-block="image">+ URL Ảnh</button>
+                                <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;" class="y360-mini-btn">
+                                    📷 Tải ảnh lên
+                                    <input id="y360-block-image-upload" type="file" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" data-add-block="divider">— Ngăn cách</button>
+                            </div>
+                            <div id="y360-block-list" class="y360-block-list"></div>
+                        </div>
+
+                        <div id="y360-html-mode-pane" style="display:none;">
+                            <div class="y360-editor-toolbar">
+                                <button type="button" @click(execCmd('bold'))><strong>B</strong></button>
+                                <button type="button" @click(execCmd('italic'))><em>I</em></button>
+                                <button type="button" @click(execCmd('underline'))><u>U</u></button>
+                                <button type="button" @click(execCmd('strikeThrough'))><s>S</s></button>
+                                <button type="button" @click(execCmd('formatBlock', 'h2'))>H2</button>
+                                <button type="button" @click(execCmd('formatBlock', 'blockquote'))>Trích dẫn</button>
+                                <button type="button" @click(execCmd('insertUnorderedList'))>Danh sách</button>
+                                <button type="button" @click(insertLink())>Liên kết</button>
+                                <button type="button" @click(insertImage())>Chèn ảnh</button>
+                                <label style="display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;">
+                                    Màu: <input type="color" value="#5b21b6" @change(setColor(event))>
+                                </label>
+                            </div>
+                            <div id="y360-editor-area" class="y360-editor-area" contenteditable="true" @input(syncContent())></div>
+                        </div>
                     </div>
 
-                    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
+                    <div class="y360-form-grid-2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));">
+                        <div class="y360-field">
+                            <label for="post-folder">{{ trans('y360.portal.folder_label') }}</label>
+                            <select id="post-folder" class="y360-select" name="folder_id">
+                                <option value="">{{ trans('y360.portal.no_folder') }}</option>
+                                <option #foreach="folders as f" #key="f['id']" value="{{ f['id'] }}" @selected(postData['folder_id'] === f['id'])>{{ f['name'] }}</option>
+                            </select>
+                        </div>
                         <div class="y360-field">
                             <label for="post-visibility">{{ trans('y360.blog.visibility_label') }}</label>
                             <select id="post-visibility" class="y360-select" name="visibility">
@@ -138,9 +176,15 @@ function resumed() { initEditor(); }
                         </div>
                     </div>
 
-                    <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
-                        <input id="post-allow-comments" type="checkbox" name="allow_comments" value="1" @checked(postData['allow_comments'])>
-                        <label for="post-allow-comments" style="margin:0;font-weight:400;">{{ trans('y360.blog.allow_comments') }}</label>
+                    <div class="y360-field" style="display:flex;gap:18px;flex-wrap:wrap;align-items:center;">
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;">
+                            <input id="post-allow-comments" type="checkbox" name="allow_comments" value="1" @checked(postData['allow_comments'])>
+                            <span>{{ trans('y360.blog.allow_comments') }}</span>
+                        </label>
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;">
+                            <input id="post-highlighted" type="checkbox" name="is_highlighted" value="1" @checked(postData['is_highlighted'])>
+                            <span>★ {{ trans('y360.portal.highlight_checkbox') }}</span>
+                        </label>
                     </div>
 
                     <button type="submit" class="y360-btn">{{ isEdit ? trans('y360.blog.update') : trans('y360.blog.publish') }}</button>

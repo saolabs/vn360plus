@@ -3,27 +3,32 @@
 namespace App\Modules\Profile\Http\Controllers\Web;
 
 use App\Http\Controllers\WebController;
+use App\Modules\BlogPortal\Services\BlogPortalService;
 use App\Modules\Profile\Http\Requests\UpdateBlogSettingsRequest;
 use App\Modules\Profile\Http\Requests\UpdateSettingsRequest;
 use App\Modules\Profile\Services\ProfileServiceInterface;
-use App\Modules\User\Models\User;
 use Illuminate\Http\Request;
 
 class ProfileController extends WebController
 {
     protected $module = 'profile';
 
-    public function __construct(private ProfileServiceInterface $profileService)
-    {
+    public function __construct(
+        private ProfileServiceInterface $profileService,
+        private BlogPortalService $portal,
+    ) {
         parent::__construct();
     }
 
     public function show(Request $request, string $username)
     {
-        $owner = User::query()->where('username', strtolower($username))->firstOrFail();
+        $blog = $this->portal->resolveBySlugOrUsername($username);
+        if (! $blog) {
+            abort(404);
+        }
 
         return $this->responseModule(
-            $this->profileService->profilePageData($owner, $request->user()),
+            $this->portal->portalHomeData($blog, $request->user(), $request),
             'show'
         );
     }
@@ -38,12 +43,20 @@ class ProfileController extends WebController
 
     public function updateSettings(UpdateSettingsRequest $request)
     {
-        $this->profileService->updateSettings(
+        $updated = $this->profileService->updateSettings(
             $request->user(),
             $request->validated(),
             $request->file('avatar'),
             $request->file('header_image')
         );
+        $this->portal->syncFromLegacyBlogSettings($updated, [
+            'show_blast' => true,
+            'show_about' => true,
+            'show_friends' => true,
+            'show_visitors' => true,
+            'show_lists' => true,
+            'show_tags' => true,
+        ]);
 
         return redirect('/cai-dat')->with('status', trans('y360.profile.settings_saved'));
     }
@@ -51,18 +64,20 @@ class ProfileController extends WebController
     public function blogSettings(Request $request)
     {
         return $this->responseModule(
-            $this->profileService->blogSettingsPageData($request->user()),
+            $this->portal->blogStudioData($request->user()),
             'blog-settings'
         );
     }
 
     public function updateBlogSettings(UpdateBlogSettingsRequest $request)
     {
-        $this->profileService->updateBlogSettings(
+        $validated = $request->validated();
+        $updatedUser = $this->profileService->updateBlogSettings(
             $request->user(),
-            $request->validated(),
+            $validated,
             $request->file('header_image')
         );
+        $this->portal->syncFromLegacyBlogSettings($updatedUser, $validated);
 
         return redirect('/cai-dat-blog')->with('status', trans('y360.blog_settings.saved'));
     }

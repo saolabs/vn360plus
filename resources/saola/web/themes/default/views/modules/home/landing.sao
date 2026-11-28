@@ -6,6 +6,7 @@
     publicPosts: Record<string, any>[] = [],
     latestBlast: Record<string, any> = {},
     emoticons: Record<string, any>[] = [],
+    blastMoods: Record<string, any>[] = [],
     feedItems: Record<string, any>[] = [],
     prevUrl: string = '',
     nextUrl: string = '',
@@ -63,6 +64,9 @@
                                 <input class="y360-input" name="content" maxlength="150" required placeholder="{{ trans('y360.blast.placeholder') }}">
                             </div>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                                <select class="y360-select" name="mood_type" style="width:auto;" aria-label="Sắc thái Blast">
+                                    <option #foreach="blastMoods as bm" #key="bm['key']" value="{{ bm['key'] }}">{{ bm['symbol'] }} {{ bm['label'] }}</option>
+                                </select>
                                 <select class="y360-select" name="icon" style="width:auto;">
                                     <option #foreach="emoticons as emo" #key="emo['key']" value="{{ emo['key'] }}">{{ emo['symbol'] }} {{ emo['label'] }}</option>
                                 </select>
@@ -85,7 +89,7 @@
                             </div>
                             <div #if="item['type'] === 'blast'" class="y360-blast-banner" style="margin:6px 0 0;">
                                 <span class="y360-blast-icon">{{ item['symbol'] }}</span>
-                                <span>{{ item['content'] }}</span>
+                                <span><span class="y360-badge">{{ item['mood_symbol'] }} {{ item['mood_label'] }}</span> {{ item['content'] }}</span>
                             </div>
                             <div #if="item['type'] === 'post'">
                                 <h3><a href="{{ item['url'] }}">{{ item['title'] }}</a></h3>

@@ -56,20 +56,27 @@ class HomeController extends WebController
                 ]);
 
             $blasts = $this->blastService->recentForUsers($feedUserIds, 30)
-                ->map(fn (Blast $blast) => [
-                    'key' => 'blast-'.$blast->getKey(),
-                    'type' => 'blast',
-                    'type_label' => 'Blast',
-                    'timestamp' => $blast->created_at?->getTimestamp() ?? 0,
-                    'time_label' => $blast->created_at?->diffForHumans() ?? '',
-                    'author_name' => $blast->user?->effectiveDisplayName() ?? '',
-                    'author_url' => $blast->user ? '/u/'.$blast->user->username : '/',
-                    'title' => '',
-                    'excerpt' => '',
-                    'url' => $blast->link ? (string) $blast->link : '',
-                    'symbol' => $blast->symbol(),
-                    'content' => (string) $blast->content,
-                ]);
+                ->map(function (Blast $blast) {
+                    $mood = $blast->moodMeta();
+
+                    return [
+                        'key' => 'blast-'.$blast->getKey(),
+                        'type' => 'blast',
+                        'type_label' => 'Blast',
+                        'timestamp' => $blast->created_at?->getTimestamp() ?? 0,
+                        'time_label' => $blast->created_at?->diffForHumans() ?? '',
+                        'author_name' => $blast->user?->effectiveDisplayName() ?? '',
+                        'author_url' => $blast->user ? '/u/'.$blast->user->username : '/',
+                        'title' => '',
+                        'excerpt' => '',
+                        'url' => $blast->link ? (string) $blast->link : '',
+                        'symbol' => $blast->symbol(),
+                        'mood_type' => $mood['type'],
+                        'mood_label' => $mood['label'],
+                        'mood_symbol' => $mood['symbol'],
+                        'content' => (string) $blast->content,
+                    ];
+                });
 
             $merged = $posts->concat($blasts)->sortByDesc('timestamp')->values();
             $page = max(1, (int) $request->query('page', 1));
@@ -82,11 +89,17 @@ class HomeController extends WebController
                 ['path' => '/']
             );
 
+            $blastMoods = [];
+            foreach (config('yahoo360.blast_moods', []) as $k => $m) {
+                $blastMoods[] = ['key' => $k, 'label' => $m['label'], 'symbol' => $m['symbol']];
+            }
+
             return $this->responseModule([
                 ...$base,
                 'publicPosts' => [],
                 'latestBlast' => $this->blastService->latestForUser($viewer) ?? [],
                 'emoticons' => $this->blastService->emoticonOptions(),
+                'blastMoods' => $blastMoods,
                 'feedItems' => $paginator->items(),
                 'prevUrl' => $paginator->previousPageUrl() ?? '',
                 'nextUrl' => $paginator->nextPageUrl() ?? '',
@@ -99,6 +112,7 @@ class HomeController extends WebController
             'publicPosts' => $this->postService->latestPublicPosts(12),
             'latestBlast' => [],
             'emoticons' => [],
+            'blastMoods' => [],
             'feedItems' => [],
             'prevUrl' => '',
             'nextUrl' => '',

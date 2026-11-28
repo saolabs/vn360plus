@@ -587,3 +587,396 @@ a:hover { text-decoration: underline; }
   margin-bottom: 12px;
   border: 1px solid var(--y360-border);
 }
+
+/* =====================================================================
+   Yahoo! 360° Plus Portal Architecture: Canvas, Design Tokens, 5 Presets
+   ===================================================================== */
+.platform-protected-island {
+  position: relative;
+  z-index: 60;
+}
+
+#blog-canvas.y360-blog-canvas {
+  background-color: var(--blog-bg-color, transparent);
+  background-image: var(--blog-bg-image, none);
+  background-attachment: var(--blog-bg-attachment, scroll);
+  background-size: cover;
+  background-position: center top;
+  color: var(--blog-text-color, var(--y360-text));
+  font-family: var(--blog-font-family, inherit);
+  cursor: var(--blog-cursor, auto);
+  padding: 12px;
+  border-radius: 8px;
+}
+
+#blog-canvas .ycntmod {
+  background: var(--module-surface-bg, var(--y360-surface));
+  border-color: var(--blog-border-color, var(--y360-border));
+  backdrop-filter: blur(var(--module-backdrop-blur, 0px));
+  -webkit-backdrop-filter: blur(var(--module-backdrop-blur, 0px));
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+#blog-canvas .ycntmod .rctop {
+  background: var(--module-title_color, var(--module-title-color, var(--y360-module-head)));
+  color: var(--module-title-text-color, var(--y360-module-head-text));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+#blog-canvas a {
+  color: var(--blog-link-color, var(--y360-link));
+}
+#blog-canvas .y360-btn {
+  color: #ffffff;
+}
+#blog-canvas .y360-btn.y360-btn-secondary {
+  color: var(--y360-text);
+}
+
+.y360-profile-cover-img {
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+  border-radius: 6px 6px 0 0;
+  display: block;
+}
+
+.y360-blog-subnav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.72);
+  border-top: 1px solid var(--blog-border-color, var(--y360-border));
+}
+.y360-blog-subnav a {
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--blog-text-color, var(--y360-text));
+}
+.y360-blog-subnav a.is-active,
+.y360-blog-subnav a:hover {
+  background: var(--y360-accent);
+  color: #ffffff !important;
+}
+
+/* 5 mẫu bố cục Portal 2-3 cột */
+.y360-portal-columns {
+  display: grid;
+  gap: 14px;
+  align-items: start;
+  margin-top: 12px;
+}
+.y360-portal-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 80px;
+  min-width: 0;
+}
+
+.y360-preset-2col_narrow_wide .y360-portal-columns {
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+.y360-preset-2col_narrow_wide .y360-col-right {
+  display: none;
+}
+
+.y360-preset-2col_wide_narrow .y360-portal-columns {
+  grid-template-columns: minmax(0, 1fr) 250px;
+}
+.y360-preset-2col_wide_narrow .y360-col-left {
+  display: none;
+}
+
+.y360-preset-3col_narrow_wide_narrow .y360-portal-columns {
+  grid-template-columns: 225px minmax(0, 1fr) 245px;
+}
+
+.y360-preset-3col_narrow_narrow_wide .y360-portal-columns {
+  grid-template-columns: 215px 215px minmax(0, 1fr);
+}
+.y360-preset-3col_narrow_narrow_wide .y360-col-left { order: 1; }
+.y360-preset-3col_narrow_narrow_wide .y360-col-right { order: 2; }
+.y360-preset-3col_narrow_narrow_wide .y360-col-main { order: 3; }
+
+.y360-preset-3col_wide_narrow_narrow .y360-portal-columns {
+  grid-template-columns: minmax(0, 1fr) 215px 215px;
+}
+.y360-preset-3col_wide_narrow_narrow .y360-col-main { order: 1; }
+.y360-preset-3col_wide_narrow_narrow .y360-col-left { order: 2; }
+.y360-preset-3col_wide_narrow_narrow .y360-col-right { order: 3; }
+
+@media (max-width: 900px) {
+  .y360-portal-columns {
+    grid-template-columns: 1fr !important;
+  }
+  /* Mobile order: main -> left -> right */
+  .y360-col-main { order: 1 !important; }
+  .y360-col-left { order: 2 !important; }
+  .y360-col-right { order: 3 !important; }
+}
+
+/* Module state: ẩn tiêu đề / ẩn khối / chế độ kéo thả Bố trí */
+.y360-mod-edit-controls {
+  display: none;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.y360-drag-grip {
+  display: none;
+  cursor: grab;
+  margin-right: 4px;
+  opacity: 0.85;
+}
+.y360-portal-module.is-title-hidden .rctop {
+  display: none;
+}
+.y360-portal-module.is-module-hidden {
+  display: none;
+}
+
+#blog-canvas.y360-edit-mode .y360-portal-module.is-title-hidden .rctop,
+#blog-canvas.y360-edit-mode .y360-portal-module.is-module-hidden {
+  display: flex;
+  opacity: 0.68;
+}
+#blog-canvas.y360-edit-mode .y360-portal-module.is-module-hidden {
+  display: block;
+}
+#blog-canvas.y360-edit-mode .y360-mod-edit-controls {
+  display: inline-flex;
+}
+#blog-canvas.y360-edit-mode .y360-drag-grip {
+  display: inline;
+}
+#blog-canvas.y360-edit-mode .y360-portal-module .rctop {
+  cursor: grab;
+  outline: 1px dashed rgba(91, 33, 182, 0.45);
+}
+#blog-canvas.y360-edit-mode .y360-portal-col,
+#blog-canvas.y360-edit-mode .y360-portal-zone-top,
+#blog-canvas.y360-edit-mode .y360-portal-zone-bottom {
+  min-height: 90px;
+  padding: 6px;
+  border: 1.5px dashed rgba(91, 33, 182, 0.35);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.35);
+}
+.y360-portal-col.is-drop-over,
+.y360-portal-zone-top.is-drop-over,
+.y360-portal-zone-bottom.is-drop-over {
+  border-color: #5b21b6 !important;
+  background: rgba(139, 92, 246, 0.12) !important;
+}
+.y360-portal-module.is-dragging {
+  opacity: 0.4;
+}
+
+.y360-layout-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  background: #fef9c3;
+  border: 1px solid #facc15;
+  color: #422006;
+}
+
+.y360-mini-btn {
+  padding: 2px 7px;
+  font-size: 11px;
+  border: 1px solid var(--y360-border);
+  background: var(--y360-surface);
+  color: var(--y360-text);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.y360-highlight-star {
+  color: #eab308;
+  margin-right: 4px;
+}
+.y360-post-card.is-highlighted {
+  border-left: 3px solid #eab308;
+  padding-left: 10px;
+  background: rgba(254, 249, 195, 0.35);
+}
+
+.y360-module-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.y360-module-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+}
+
+.y360-report-bar {
+  margin-top: 16px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--y360-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--y360-muted);
+}
+
+/* Studio Tabs, Alert Warn, Live Preview, Block Editor */
+.y360-studio-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--y360-border);
+}
+.y360-alert-warn {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #78350f;
+}
+.y360-code-preview {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  overflow-x: auto;
+  max-height: 260px;
+}
+.y360-live-preview-box {
+  background: var(--blog-bg-color, #eef2f9);
+  color: var(--blog-text-color, #1f2937);
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--blog-border-color, #b9c9e4);
+}
+.y360-live-preview-box .y360-preview-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(var(--module-backdrop-blur, 0px));
+  border: 1px solid var(--blog-border-color, #b9c9e4);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.y360-live-preview-box .y360-preview-head {
+  background: var(--module-title-color, #dde6f5);
+  color: var(--module-title-text-color, #1e3a8a);
+  padding: 6px 10px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.y360-live-preview-box .y360-preview-body {
+  padding: 10px;
+  font-size: 13px;
+}
+.y360-live-preview-box a {
+  color: var(--blog-link-color, #1d4ed8);
+}
+
+.y360-block-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--y360-border);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  background: var(--y360-surface-alt);
+}
+.y360-block-item {
+  background: var(--y360-surface);
+  border: 1px solid var(--y360-border);
+  border-radius: 4px;
+  padding: 8px;
+}
+.y360-block-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+/* Persistent Opt-In Ambient Audio Dock */
+.y360-audio-dock {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 280px;
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+  z-index: 90;
+  overflow: hidden;
+  font-size: 12px;
+}
+.y360-audio-dock.is-minimized .y360-dock-body {
+  display: none;
+}
+.y360-dock-head {
+  background: linear-gradient(90deg, #4b1d7d 0%, #6d28b5 100%);
+  color: #ffffff;
+  padding: 6px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+.y360-dock-min-btn {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+.y360-dock-body {
+  padding: 10px;
+}
+.y360-dock-song {
+  font-weight: 700;
+  font-size: 13px;
+}
+.y360-dock-sub {
+  color: #64748b;
+  margin-bottom: 8px;
+}
+.y360-dock-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.y360-dock-status {
+  color: #475569;
+  font-size: 11px;
+}
+.y360-dock-viz {
+  width: 100%;
+  height: 28px;
+  background: #f8fafc;
+  border-radius: 4px;
+}

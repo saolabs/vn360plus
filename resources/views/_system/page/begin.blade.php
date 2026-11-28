@@ -55,6 +55,10 @@
          `_system.partials.scripts` in nốt ở cuối <body>. --}}
     {!! $__helper->renderHeadAssets('css') !!}
 
+    @if(isset($blog) && is_array($blog) && !empty($blog['css_url']))
+        <link id="y360-blog-theme-link" rel="stylesheet" href="{{ $blog['css_url'] }}">
+    @endif
+
     @yield('styles')
 </head>
 <body>

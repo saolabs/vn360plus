@@ -6,16 +6,16 @@
 
 ---
 
-## Tính năng chính (MVP)
+## Tính năng chính (Yahoo! 360° & 360° Plus Architecture)
 
-- **Tài khoản & Trang 360 cá nhân (`/u/{username}`):** Ảnh đại diện (tải lên tối đa 2 MB), tên hiển thị, khẩu hiệu, giới thiệu "About Me", nơi ở, ngày sinh, giới tính và bố cục 2 cột Web 2.0 đặc trưng.
-- **Blast:** Dòng trạng thái nhanh (tối đa 150 ký tự) kèm biểu tượng cảm xúc và liên kết tùy chọn, hiển thị nổi bật trên trang cá nhân và bảng tin bạn bè.
-- **Blog & Trình soạn thảo Rich-Text:** Soạn thảo trực quan (`contenteditable` với in đậm, nghiêng, gạch chân, gạch ngang, tiêu đề H2, trích dẫn, danh sách, chèn liên kết, chèn ảnh, chọn màu chữ), lọc HTML an toàn phía server (`mews/purifier`), gắn tâm trạng (`mood`), thẻ (`tags`), lượt xem theo phiên và **RSS 2.0** công khai (`/u/{username}/rss`).
-- **Phân quyền bài viết nhất quán:** `public` (mọi người), `friends` (bạn bè đã chấp nhận), `private` (chỉ chủ blog) — áp dụng đồng bộ trên trang chi tiết, danh sách blog, trang cá nhân, bảng tin và RSS qua `PostPolicy` + scope `visibleTo(?User)`.
-- **Bình luận:** Bật/tắt bình luận theo từng bài, giới hạn tần suất (10 bình luận/phút), tác giả bình luận hoặc chủ blog được xóa.
-- **Bạn bè & Khách ghé thăm:** Gửi/chấp nhận/từ chối/hủy kết bạn (`/ban-be`), lưới 12 bạn bè trên trang 360, ghi nhận tự động tối đa 10 khách đã đăng nhập ghé thăm gần đây.
-- **Lists (Danh sách sở thích):** Quản lý danh sách Sách, Phim, Âm nhạc, Sở thích khác tại `/cai-dat` và hiển thị bên cột trái trang 360.
-- **6 Giao diện (Themes) bằng CSS Variables:** `classic` (tím/xanh cổ điển), `hong` (hồng pastel), `xanh-la` (xanh lá), `dem` (tối), cùng 2 theme Plus (`hoang-hon`, `bien`).
+- **Tách biệt Platform Shell & User Blog Canvas:** Toàn bộ điều hướng hệ thống, xác thực và thanh công cụ bảo vệ (`.platform-shell`, `.platform-protected-island`) được cô lập hoàn toàn khỏi vùng trang trí của chủ blog (`#blog-canvas`) bằng **AST Selector Prefixing + CSS `@scope` (Donut Scoping)**.
+- **Cổng thông tin đa cột 5 mẫu & Kéo thả Bố trí (`PortalLayoutEditor`):** Hỗ trợ đầy đủ 5 cấu trúc 2–3 cột (`2col_narrow_wide`, `2col_wide_narrow`, `3col_narrow_wide_narrow`, `3col_narrow_narrow_wide`, `3col_wide_narrow_narrow`) lưu trong `layout_schema` JSON kèm lịch sử hoàn tác (`layout_revisions`). Chế độ **Bố trí** cho phép kéo thả trực tiếp thanh tiêu đề `.ycntmod .rctop`, có Drag Shim, điều hướng bàn phím/di động, công tắc ẩn tiêu đề (`hide_title`), tạo tối đa **10 module Tự Thiết Kế** (`custom_rich`) và gắn đường dẫn blog tùy biến `/u/{slug}`.
+- **Visual Theme Editor (22 Theme) & Custom CSS Sandbox (`CssAstSanitizer`):**
+  - **Tầng 1 (Visual Editor + Live Preview):** 22 bộ theme dựng sẵn kèm bảng màu Design Tokens, độ mờ hộp (`backdrop-filter`, opacity), ảnh nền cố định/cuộn, bộ chọn con trỏ chuột an toàn nội bộ (tải ảnh con trỏ ≤ 32×32px).
+  - **Tầng 2 (AST CSS Sandbox):** Bộ tách từ & AST parser chuẩn loại bỏ comment/Unicode escape, chặn `@import`, `@font-face`, selector đọc thuộc tính nhạy cảm (`[value^=...]`), `expression()`, `z-index > 50`, `position` và giới hạn mọi `url(...)` về kho ảnh nội bộ.
+- **Trình soạn thảo Khối JSON AST (`BlockEditor`) & Chế độ HTML:** Lưu bài viết và nội dung module tự thiết kế dưới dạng JSON AST (render thoát chuỗi `e()` tuyệt đối an toàn XSS/mXSS), hỗ trợ **Highlight this blog entry**, **Thư mục phân loại (Folders)**, lọc theo tháng/thẻ/từ khóa, **RSS 2.0** và kiểm duyệt tệp tải lên bằng **magic bytes** kèm lưu `width`/`height` chống CLS.
+- **Trình phát nhạc nền bền vững hậu-Flash (`PersistentAudioDock`):** Hoạt động xuyên suốt khi chuyển trang con (`/u/{slug}`, `/blog`, `/guestbook`, `/profile`) qua mô hình **Opt-In Ambient Dock** + **Media Session API** + Web Audio API equalizer, hỗ trợ 4 nguồn hợp pháp (tải file MP3/OGG/WAV, Spotify Embed, SoundCloud Widget, YouTube IFrame API ≥ 220×200px).
+- **Mạng xã hội 360° Plus:** **Blast 6 sắc thái** (`spoken`, `yell`, `whisper`, `thought`, `for_sale`, `quote`), **Sổ lưu bút** (`/u/{slug}/guestbook` có tin nhắn riêng tư), **Blog yêu thích**, **Bộ đếm Pageviews & người đang trực tuyến**, nút **Báo cáo vi phạm** trong vùng bảo vệ và công cụ **Export toàn bộ Blog (.ZIP)** (JSON + HTML + Markdown + CSS).
 
 ---
 
@@ -77,10 +77,23 @@ Mật khẩu chung cho tất cả tài khoản demo: **`password123`**
 | `GET/POST` | `/dang-ky` | Đăng ký tài khoản 360 mới | Khách |
 | `GET/POST` | `/dang-nhap` | Đăng nhập bằng username hoặc email (route name `login`) | Khách |
 | `POST` | `/dang-xuat` | Đăng xuất & hủy session | Có |
-| `GET` | `/u/{username}` | Trang 360 cá nhân (Blast, About, bài viết, bạn bè, khách thăm, Lists) | Không |
-| `GET` | `/u/{username}/blog` | Danh sách bài blog phân trang, lọc `?tag=` | Không |
-| `GET` | `/u/{username}/blog/{id}-{slug}` | Chi tiết bài viết & bình luận | Theo `visibility` |
+| `GET` | `/u/{username}` | Trang 360° Plus đa cột cá nhân (hỗ trợ cả custom blog slug) | Không |
+| `GET` | `/u/{username}/theme.css` | CSS Design Tokens + Custom CSS đã làm sạch AST & cô lập `@scope` | Không |
+| `GET/POST` | `/u/{username}/guestbook` | Sổ lưu bút của blog (công khai & riêng tư) | POST: Có |
+| `GET` | `/u/{username}/profile` | Trang Hồ sơ 360° & danh sách Blog yêu thích | Không |
+| `GET` | `/u/{username}/blog` | Danh sách bài blog phân trang, lọc `?tag=`, `?folder=`, `?month=`, `?q=` | Không |
+| `GET` | `/u/{username}/blog/{id}-{slug}` | Chi tiết bài viết (JSON AST / HTML sạch) & bình luận | Theo `visibility` |
 | `GET` | `/u/{username}/rss` | RSS 2.0 (chỉ bài `public`) | Không |
+| `POST/DELETE` | `/u/{username}/yeu-thich` | Thêm / bỏ Blog yêu thích | Có |
+| `POST` | `/u/{username}/bao-cao` | Báo cáo vi phạm nằm trong vùng bảo vệ nền tảng | Không |
+| `GET/PUT` | `/cai-dat-blog` | Blog Studio 6 tab (Thông tin, URL slug, Bố cục, 22 Theme, Custom CSS, Nhạc nền, Thư mục, Export) | Có |
+| `PUT` | `/cai-dat-blog/layout` · `POST .../undo` | Lưu bố cục 5 mẫu & kéo thả module; hoàn tác revision trước | Có |
+| `PUT` | `/cai-dat-blog/theme` | Lưu Visual Theme, Design Tokens & lọc AST Custom CSS | Có |
+| `POST/PUT/DELETE` | `/cai-dat-blog/modules` | Thêm/sửa/ẩn/xóa tối đa 10 module Tự Thiết Kế (`custom_rich`) | Có |
+| `POST/DELETE` | `/cai-dat-blog/folders` | Quản lý thư mục bài viết | Có |
+| `PUT` | `/cai-dat-blog/audio` | Cấu hình trình phát nhạc 4 nguồn (Upload, Spotify, SoundCloud, YouTube) | Có |
+| `POST` | `/cai-dat-blog/media` | Tải ảnh/âm thanh/con trỏ kiểm định bằng magic bytes | Có |
+| `GET` | `/cai-dat-blog/export` | Tải gói sao lưu toàn bộ blog `.ZIP` (JSON/HTML/Markdown/CSS) | Có |
 | `GET` | `/viet-bai` | Trình soạn thảo viết bài mới | Có |
 | `POST` | `/blog` | Lưu bài viết mới | Có |
 | `GET` | `/blog/{id}/sua` | Trình soạn thảo chỉnh sửa bài | Chủ bài |
@@ -102,8 +115,10 @@ Mật khẩu chung cho tất cả tài khoản demo: **`password123`**
 | Bảng | Mục đích |
 |---|---|
 | `users` | Tài khoản + trường mở rộng 360 (`username`, `display_name`, `avatar_path`, `tagline`, `about`, `location`, `birthday`, `gender`, `theme`, `is_plus`, `header_image_path`, `blog_title`, `blog_description`, `blog_signature`, `blog_layout`, `blog_font`, `blog_bg_pattern`, `posts_per_page`, `default_visibility`, `default_allow_comments`, `blog_modules`) |
-| `blasts` | Trạng thái ngắn (`user_id`, `content`, `icon`, `link`) |
-| `posts` | Bài viết blog (`user_id`, `title`, `slug`, `content_html`, `excerpt`, `visibility`, `mood`, `allow_comments`, `view_count`, `published_at`, `deleted_at`) |
+| `blogs`, `blog_modules`, `blog_themes` | Thực thể Blog Portal đa cột, `layout_preset` (5 mẫu), `layout_schema`, `audio_config`, danh sách module (`hide_title`, JSON AST), `design_tokens`, `raw_custom_css`, `sanitized_css` |
+| `folders`, `guestbook_entries`, `favorite_blogs`, `layout_revisions`, `media_assets`, `blog_reports` | Thư mục bài viết, Sổ lưu bút, Blog yêu thích, lịch sử hoàn tác bố cục, metadata ảnh/âm thanh (`width`, `height`, magic bytes MIME) và báo cáo vi phạm |
+| `blasts` | Trạng thái ngắn (`user_id`, `content`, `icon`, `mood_type`, `link`) |
+| `posts` | Bài viết blog (`user_id`, `folder_id`, `title`, `slug`, `content_html`, `content_blocks`, `excerpt`, `visibility`, `mood`, `allow_comments`, `is_highlighted`, `view_count`, `published_at`, `deleted_at`) |
 | `tags`, `post_tag` | Thẻ phân loại bài viết nhiều-nhiều |
 | `comments` | Bình luận bài viết (`post_id`, `user_id`, `content`, `deleted_at`) |
 | `friendships` | Quan hệ bạn bè (`requester_id`, `addressee_id`, `status`: `pending` / `accepted`) |

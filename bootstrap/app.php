@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(prepend: [
             \App\Http\Middleware\SetLocaleFromUrl::class,
         ]);
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeadersMiddleware::class,
+        ]);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, AuthenticateSession::class);
         $middleware->alias([
             'admin' => AdminMiddleware::class,

@@ -9,8 +9,9 @@ use App\Modules\Blog\Http\Requests\UpdatePostRequest;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Services\HtmlSanitizer;
 use App\Modules\Blog\Services\PostServiceInterface;
+use App\Modules\BlogPortal\Models\Folder;
+use App\Modules\BlogPortal\Services\BlogPortalService;
 use App\Modules\Comments\Models\Comment;
-use App\Modules\User\Models\User;
 use App\Modules\Visitors\Services\VisitorServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,22 +26,39 @@ class BlogController extends WebController
         private HtmlSanitizer $sanitizer,
         private BlastServiceInterface $blastService,
         private VisitorServiceInterface $visitorService,
+        private BlogPortalService $portal,
     ) {
         parent::__construct();
     }
 
     public function index(Request $request, string $username)
     {
-        $author = User::query()->where('username', strtolower($username))->firstOrFail();
+        $blog = $this->portal->resolveBySlugOrUsername($username);
+        if (! $blog) {
+            abort(404);
+        }
+
+        $author = $blog->user;
         $viewer = $request->user();
         $tagSlug = trim((string) $request->query('tag', ''));
-        $blogSettings = $author->blogSettingsSummary();
+        $folderSlug = trim((string) $request->query('folder', ''));
+        $month = trim((string) $request->query('month', ''));
+        $queryText = trim((string) $request->query('q', ''));
+        $metrics = $this->portal->recordPageviewAndOnline($blog, $request, $viewer);
+
+        $portalHome = $this->portal->portalHomeData($blog, $viewer, $request);
+        $blogSettings = $portalHome['blogSettings'];
 
         $paginator = $this->postService->paginateForAuthor(
             $author,
             $viewer,
             $tagSlug !== '' ? $tagSlug : null,
-            (int) $blogSettings['posts_per_page']
+            (int) $blogSettings['posts_per_page'],
+            [
+                'folder' => $folderSlug,
+                'month' => $month,
+                'q' => $queryText,
+            ]
         );
         $posts = collect($paginator->items())
             ->map(fn (Post $post) => $post->toSummaryArray())
@@ -52,14 +70,25 @@ class BlogController extends WebController
             'authUser' => $viewer?->toSummaryArray() ?? [],
             'csrfToken' => csrf_token(),
             'flashNotice' => (string) session('status', ''),
+            'pageContext' => 'blog',
+            'blog' => [
+                ...$portalHome['blog'],
+                'pageview_count' => $metrics['pageview_count'],
+                'online_count' => $metrics['online_count'],
+            ],
+            'audioConfig' => $portalHome['audioConfig'],
             'author' => $author->toSummaryArray(),
             'blogSettings' => $blogSettings,
             'isOwner' => $viewer !== null && $viewer->is($author),
-            'latestBlast' => $this->blastService->latestForUser($author) ?? [],
-            'authorTags' => $this->postService->visibleTagsForAuthor($author, $viewer),
-            'recentVisitors' => $this->visitorService->recentFor($author, 6),
+            'latestBlast' => $portalHome['latestBlast'],
+            'authorTags' => $portalHome['tags'],
+            'folders' => $portalHome['folders'],
+            'recentVisitors' => $portalHome['visitors'],
             'posts' => $posts,
             'activeTag' => $tagSlug,
+            'activeFolder' => $folderSlug,
+            'activeMonth' => $month,
+            'activeQuery' => $queryText,
             'currentPage' => $paginator->currentPage(),
             'lastPage' => $paginator->lastPage(),
             'prevUrl' => $paginator->previousPageUrl() ?? '',
@@ -69,7 +98,12 @@ class BlogController extends WebController
 
     public function show(Request $request, string $username, string $postParam)
     {
-        $author = User::query()->where('username', strtolower($username))->firstOrFail();
+        $blog = $this->portal->resolveBySlugOrUsername($username);
+        if (! $blog) {
+            abort(404);
+        }
+
+        $author = $blog->user;
         if (! preg_match('/^(\d+)(?:-.*)?$/', $postParam, $matches)) {
             abort(404);
         }
@@ -92,6 +126,8 @@ class BlogController extends WebController
             $request->session()->put($sessionKey, $viewed);
             $post->refresh();
         }
+
+        $portalHome = $this->portal->portalHomeData($blog, $viewer, $request);
 
         $comments = $post->comments()
             ->with('user')
@@ -122,8 +158,11 @@ class BlogController extends WebController
             'csrfToken' => csrf_token(),
             'flashNotice' => (string) session('status', ''),
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+            'pageContext' => 'blog',
+            'blog' => $portalHome['blog'],
+            'audioConfig' => $portalHome['audioConfig'],
             'author' => $author->toSummaryArray(),
-            'blogSettings' => $author->blogSettingsSummary(),
+            'blogSettings' => $portalHome['blogSettings'],
             'post' => [
                 ...$post->toSummaryArray(),
                 'content_html' => (string) $post->content_html,
@@ -137,7 +176,13 @@ class BlogController extends WebController
     public function create(Request $request)
     {
         $viewer = $request->user();
+        $blog = $this->portal->ensureBlogForUser($viewer);
         $defaults = $viewer->blogSettingsSummary();
+
+        $folders = $blog->folders()->get()->map(fn (Folder $f) => [
+            'id' => (int) $f->getKey(),
+            'name' => (string) $f->name,
+        ])->values()->all();
 
         return $this->responseModule([
             'pageTheme' => $viewer->effectiveTheme(),
@@ -147,14 +192,18 @@ class BlogController extends WebController
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
             'isEdit' => false,
             'actionUrl' => '/blog',
+            'folders' => $folders,
             'postData' => [
                 'id' => 0,
+                'folder_id' => (int) old('folder_id', 0),
                 'title' => (string) old('title', ''),
                 'content_html' => $this->sanitizer->clean((string) old('content_html', '')),
+                'content_blocks_json' => (string) old('content_blocks', ''),
                 'visibility' => (string) old('visibility', $defaults['default_visibility']),
                 'mood' => (string) old('mood', ''),
                 'tags' => (string) old('tags', ''),
                 'allow_comments' => (bool) old('allow_comments', $defaults['default_allow_comments']),
+                'is_highlighted' => (bool) old('is_highlighted', false),
             ],
             'moods' => $this->postService->moodOptions(),
         ], 'editor');
@@ -175,6 +224,12 @@ class BlogController extends WebController
             abort(404);
         }
 
+        $blog = $this->portal->ensureBlogForUser($viewer);
+        $folders = $blog->folders()->get()->map(fn (Folder $f) => [
+            'id' => (int) $f->getKey(),
+            'name' => (string) $f->name,
+        ])->values()->all();
+
         return $this->responseModule([
             'pageTheme' => $viewer->effectiveTheme(),
             'authUser' => $viewer->toSummaryArray(),
@@ -183,14 +238,18 @@ class BlogController extends WebController
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
             'isEdit' => true,
             'actionUrl' => '/blog/'.$post->getKey(),
+            'folders' => $folders,
             'postData' => [
                 'id' => (int) $post->getKey(),
+                'folder_id' => (int) old('folder_id', (int) ($post->folder_id ?? 0)),
                 'title' => (string) old('title', $post->title),
                 'content_html' => $this->sanitizer->clean((string) old('content_html', $post->content_html)),
+                'content_blocks_json' => (string) old('content_blocks', $post->content_blocks ? json_encode($post->content_blocks, JSON_UNESCAPED_UNICODE) : ''),
                 'visibility' => (string) old('visibility', $post->visibility),
                 'mood' => (string) old('mood', (string) ($post->mood ?? '')),
                 'tags' => (string) old('tags', $post->tags->pluck('name')->implode(', ')),
                 'allow_comments' => (bool) old('allow_comments', $post->allow_comments),
+                'is_highlighted' => (bool) old('is_highlighted', $post->is_highlighted),
             ],
             'moods' => $this->postService->moodOptions(),
         ], 'editor');
@@ -223,12 +282,17 @@ class BlogController extends WebController
 
     public function rss(string $username): Response
     {
-        $author = User::query()->where('username', strtolower($username))->firstOrFail();
+        $blog = $this->portal->resolveBySlugOrUsername($username);
+        if (! $blog) {
+            abort(404);
+        }
+
+        $author = $blog->user;
         $posts = $this->postService->publicForRss($author, 20);
 
         $esc = fn (string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $siteUrl = rtrim((string) config('app.url'), '/');
-        $channelLink = $siteUrl.'/u/'.$author->username.'/blog';
+        $channelLink = $siteUrl.'/u/'.$blog->slug.'/blog';
 
         $itemsXml = '';
         foreach ($posts as $post) {
@@ -246,9 +310,9 @@ class BlogController extends WebController
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             ."<rss version=\"2.0\">\n"
             ."  <channel>\n"
-            .'    <title>'.$esc($author->effectiveBlogTitle().' — Yahoo 360')."</title>\n"
+            .'    <title>'.$esc(($blog->title ?: $author->effectiveBlogTitle()).' — Yahoo 360')."</title>\n"
             .'    <link>'.$esc($channelLink)."</link>\n"
-            .'    <description>'.$esc($author->effectiveBlogDescription() ?: ('Nhật ký blog cá nhân của '.$author->effectiveDisplayName()))."</description>\n"
+            .'    <description>'.$esc($blog->subtitle ?: $author->effectiveBlogDescription() ?: ('Nhật ký blog cá nhân của '.$author->effectiveDisplayName()))."</description>\n"
             ."    <language>vi</language>\n"
             .$itemsXml
             ."  </channel>\n"

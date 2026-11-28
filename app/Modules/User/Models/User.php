@@ -4,6 +4,7 @@ namespace App\Modules\User\Models;
 
 use App\Modules\Blast\Models\Blast;
 use App\Modules\Blog\Models\Post;
+use App\Modules\BlogPortal\Models\Blog;
 use App\Modules\Friends\Models\Friendship;
 use App\Modules\Lists\Models\UserList;
 use App\Modules\Visitors\Models\ProfileVisit;
@@ -98,6 +99,11 @@ class User extends Authenticatable
             'default_allow_comments' => 'boolean',
             'blog_modules' => 'array',
         ];
+    }
+
+    public function blog(): HasOne
+    {
+        return $this->hasOne(Blog::class, 'user_id');
     }
 
     public function blasts(): HasMany

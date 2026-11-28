@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $publicPosts =  [], $latestBlast =  [], $emoticons =  [], $feedItems =  [], $prevUrl =  '', $nextUrl =  '', $pendingRequests =  [])
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $publicPosts =  [], $latestBlast =  [], $emoticons =  [], $blastMoods =  [], $feedItems =  [], $prevUrl =  '', $nextUrl =  '', $pendingRequests =  [])
 @await
 @extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
     @section('html:lang', 'vi')
@@ -70,15 +70,22 @@
                                 <input @class([$__VIEW_ID__ . '-scontent-r1k11212121', 'y360-input']) @attr(['name' => 'content', 'maxlength' => '150', 'required' => true, 'placeholder' => trans('y360.blast.placeholder')])>
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-r1k1121213']) @attr(['style' => 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;'])>
-                                <select @class([$__VIEW_ID__ . '-scontent-r1k11212131', 'y360-select']) @attr(['name' => 'icon', 'style' => 'width:auto;'])>
-                                    @startMarker('reactive', 'scontent-r1k11212131l1', ['stateKey' => ['emoticons'], 'type' => 'foreach'])
-                                    @foreach($emoticons as $emo)
-<option @class([$__VIEW_ID__ . "-scontent-r1k11212131l11-{$emo['key']}"]) @attr(['value' => $emo['key']])>@startMarker('output', "scontent-r1k11212131l11o1-{$emo['key']}"){{ $emo['symbol'] }}@endMarker('output', "scontent-r1k11212131l11o1-{$emo['key']}") @startMarker('output', "scontent-r1k11212131l11o2-{$emo['key']}"){{ $emo['label'] }}@endMarker('output', "scontent-r1k11212131l11o2-{$emo['key']}")</option>
+                                <select @class([$__VIEW_ID__ . '-scontent-r1k11212131', 'y360-select']) @attr(['name' => 'mood_type', 'style' => 'width:auto;', 'aria-label' => 'Sắc thái Blast'])>
+                                    @startMarker('reactive', 'scontent-r1k11212131l1', ['stateKey' => ['blastMoods'], 'type' => 'foreach'])
+                                    @foreach($blastMoods as $bm)
+<option @class([$__VIEW_ID__ . "-scontent-r1k11212131l11-{$bm['key']}"]) @attr(['value' => $bm['key']])>@startMarker('output', "scontent-r1k11212131l11o1-{$bm['key']}"){{ $bm['symbol'] }}@endMarker('output', "scontent-r1k11212131l11o1-{$bm['key']}") @startMarker('output', "scontent-r1k11212131l11o2-{$bm['key']}"){{ $bm['label'] }}@endMarker('output', "scontent-r1k11212131l11o2-{$bm['key']}")</option>
 @endforeach
 @endMarker('reactive', 'scontent-r1k11212131l1')
                                 </select>
-                                <input @class([$__VIEW_ID__ . '-scontent-r1k11212132', 'y360-input']) @attr(['name' => 'link', 'type' => 'url', 'style' => 'flex:1;min-width:180px;', 'placeholder' => trans('y360.blast.link_placeholder')])>
-                                <button @class([$__VIEW_ID__ . '-scontent-r1k11212133', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.blast.submit') }}</button>
+                                <select @class([$__VIEW_ID__ . '-scontent-r1k11212132', 'y360-select']) @attr(['name' => 'icon', 'style' => 'width:auto;'])>
+                                    @startMarker('reactive', 'scontent-r1k11212132l1', ['stateKey' => ['emoticons'], 'type' => 'foreach'])
+                                    @foreach($emoticons as $emo)
+<option @class([$__VIEW_ID__ . "-scontent-r1k11212132l11-{$emo['key']}"]) @attr(['value' => $emo['key']])>@startMarker('output', "scontent-r1k11212132l11o1-{$emo['key']}"){{ $emo['symbol'] }}@endMarker('output', "scontent-r1k11212132l11o1-{$emo['key']}") @startMarker('output', "scontent-r1k11212132l11o2-{$emo['key']}"){{ $emo['label'] }}@endMarker('output', "scontent-r1k11212132l11o2-{$emo['key']}")</option>
+@endforeach
+@endMarker('reactive', 'scontent-r1k11212132l1')
+                                </select>
+                                <input @class([$__VIEW_ID__ . '-scontent-r1k11212133', 'y360-input']) @attr(['name' => 'link', 'type' => 'url', 'style' => 'flex:1;min-width:180px;', 'placeholder' => trans('y360.blast.link_placeholder')])>
+                                <button @class([$__VIEW_ID__ . '-scontent-r1k11212134', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.blast.submit') }}</button>
                             </div>
                         </form>
                     </div>
@@ -104,7 +111,7 @@
                             @if($item['type'] === 'blast')
 <div @class([$__VIEW_ID__ . "-scontent-r1k11222l21r1k11-{$item['key']}", 'y360-blast-banner']) @attr(['style' => 'margin:6px 0 0;'])>
                                 <span @class([$__VIEW_ID__ . "-scontent-r1k11222l21r1k111-{$item['key']}", 'y360-blast-icon'])>@startMarker('output', "scontent-r1k11222l21r1k111o1-{$item['key']}"){{ $item['symbol'] }}@endMarker('output', "scontent-r1k11222l21r1k111o1-{$item['key']}")</span>
-                                <span @class([$__VIEW_ID__ . "-scontent-r1k11222l21r1k112-{$item['key']}"])>@startMarker('output', "scontent-r1k11222l21r1k112o1-{$item['key']}"){{ $item['content'] }}@endMarker('output', "scontent-r1k11222l21r1k112o1-{$item['key']}")</span>
+                                <span @class([$__VIEW_ID__ . "-scontent-r1k11222l21r1k112-{$item['key']}"])><span @class([$__VIEW_ID__ . "-scontent-r1k11222l21r1k1121-{$item['key']}", 'y360-badge'])>@startMarker('output', "scontent-r1k11222l21r1k1121o1-{$item['key']}"){{ $item['mood_symbol'] }}@endMarker('output', "scontent-r1k11222l21r1k1121o1-{$item['key']}") @startMarker('output', "scontent-r1k11222l21r1k1121o2-{$item['key']}"){{ $item['mood_label'] }}@endMarker('output', "scontent-r1k11222l21r1k1121o2-{$item['key']}")</span> @startMarker('output', "scontent-r1k11222l21r1k112o1-{$item['key']}"){{ $item['content'] }}@endMarker('output', "scontent-r1k11222l21r1k112o1-{$item['key']}")</span>
                             </div>
 @endif
 @endMarker('reactive', "scontent-r1k11222l21r1-{$item['key']}")

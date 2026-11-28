@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+
+class SecurityHeadersMiddleware
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $response = $next($request);
+
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+
+        $isHot = file_exists(public_path('hot'));
+        $hotScript = $isHot ? ' http://127.0.0.1:5173 http://localhost:5173' : '';
+        $hotConnect = $isHot ? ' http://127.0.0.1:5173 http://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5173' : '';
+
+        $csp = implode('; ', [
+            "default-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "frame-ancestors 'self'",
+            'frame-src \'self\' https://open.spotify.com https://w.soundcloud.com https://www.youtube-nocookie.com',
+            "img-src 'self' data: blob: https:",
+            "media-src 'self' blob:",
+            "font-src 'self' data:",
+            "style-src 'self' 'unsafe-inline'{$hotScript}",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$hotScript}",
+            "connect-src 'self'{$hotConnect}",
+        ]);
+
+        if (! $response->headers->has('Content-Security-Policy')) {
+            $response->headers->set('Content-Security-Policy', $csp);
+        }
+
+        return $response;
+    }
+}

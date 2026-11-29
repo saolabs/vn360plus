@@ -38,15 +38,12 @@
             @startMarker('reactive', 'scontent-1r2', ['stateKey' => ['isOwner'], 'type' => 'if'])
             @if($isOwner)
 <div @class([$__VIEW_ID__ . '-scontent-1r2k11', 'y360-layout-toolbar', 'platform-protected-island']) @attr(['id' => 'y360-layout-toolbar'])>
-                <strong @class([$__VIEW_ID__ . '-scontent-1r2k111'])>Chế độ Bố trí (Kéo &amp; Thả thanh tiêu đề module):</strong>
-                <select @class([$__VIEW_ID__ . '-scontent-1r2k112', 'y360-select']) @attr(['id' => 'y360-edit-preset-select', 'style' => 'width:auto;'])>
-                    @startMarker('reactive', 'scontent-1r2k112l1', ['stateKey' => ['layoutPresets'], 'type' => 'foreach'])
-                    @foreach($layoutPresets as $p)
-<option @class([$__VIEW_ID__ . "-scontent-1r2k112l11-{$p['key']}"]) @attr(['value' => $p['key']]) @selected($blog['layout_preset'] === $p['key'])>@startMarker('output', "scontent-1r2k112l11o1-{$p['key']}"){{ $p['label'] }}@endMarker('output', "scontent-1r2k112l11o1-{$p['key']}")</option>
-@endforeach
-@endMarker('reactive', 'scontent-1r2k112l1')
-                </select>
-                <button @class([$__VIEW_ID__ . '-scontent-1r2k113', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'button', 'id' => 'y360-layout-undo-local'])>↶ Hoàn tác bước vừa sửa</button>
+                <!-- Thanh công cụ và hộp thoại theo ảnh 360 Plus 2008; hộp thoại dùng popover của trình duyệt. -->
+                <strong @class([$__VIEW_ID__ . '-scontent-1r2k111', 'y360-dlg-title'])>Sửa cách bố trí trang</strong>
+                <button @class([$__VIEW_ID__ . '-scontent-1r2k112', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-layout'])>▦ Bố trí</button>
+                <button @class([$__VIEW_ID__ . '-scontent-1r2k113', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-theme'])>🎨 Theme</button>
+                <button @class([$__VIEW_ID__ . '-scontent-1r2k114', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-module'])>＋ Thêm module</button>
+                <button @class([$__VIEW_ID__ . '-scontent-1r2k115', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'button', 'id' => 'y360-layout-undo-local'])>↶ Hoàn tác bước vừa sửa</button>
                 @startMarker('reactive', 'scontent-1r2k11r1', ['stateKey' => ['canUndoLayout'], 'type' => 'if'])
                 @if($canUndoLayout)
 <form @class([$__VIEW_ID__ . '-scontent-1r2k11r1k11']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/layout/undo', 'style' => 'display:inline;'])>
@@ -55,26 +52,58 @@
                 </form>
 @endif
 @endMarker('reactive', 'scontent-1r2k11r1')
-                <button @class([$__VIEW_ID__ . '-scontent-1r2k114', 'y360-btn']) @attr(['type' => 'button', 'id' => 'y360-layout-save-btn'])>💾 {{ trans('y360.portal.save_layout') }}</button>
-                <span @class([$__VIEW_ID__ . '-scontent-1r2k115']) @attr(['id' => 'y360-layout-save-status', 'style' => 'font-size:12px;', 'role' => 'status'])></span>
-                <details @class([$__VIEW_ID__ . '-scontent-1r2k116', 'y360-add-module'])>
-                    <summary @class([$__VIEW_ID__ . '-scontent-1r2k1161', 'y360-btn', 'y360-btn-secondary'])>＋ Thêm module</summary>
-                    <form @class([$__VIEW_ID__ . '-scontent-1r2k1162']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/modules', 'data-layout-autosave' => true])>
-                        <input @class([$__VIEW_ID__ . '-scontent-1r2k11621']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
-                        <input @class([$__VIEW_ID__ . '-scontent-1r2k11622']) @attr(['type' => 'hidden', 'name' => 'return', 'value' => 'blog'])>
-                        <input @class([$__VIEW_ID__ . '-scontent-1r2k11623', 'y360-input']) @attr(['name' => 'title', 'required' => true, 'maxlength' => '80', 'placeholder' => 'Tên module', 'aria-label' => 'Tên module'])>
-                        <textarea @class([$__VIEW_ID__ . '-scontent-1r2k11624', 'y360-textarea']) @attr(['name' => 'content_text', 'rows' => '3', 'maxlength' => '10000', 'placeholder' => 'Nội dung', 'aria-label' => 'Nội dung module'])></textarea>
-                        <select @class([$__VIEW_ID__ . '-scontent-1r2k11625', 'y360-select']) @attr(['name' => 'zone', 'aria-label' => 'Vị trí'])>
-                            <option @class([$__VIEW_ID__ . '-scontent-1r2k116251']) @attr(['value' => 'col_right'])>Cột phải</option>
-                            <option @class([$__VIEW_ID__ . '-scontent-1r2k116252']) @attr(['value' => 'col_left'])>Cột trái</option>
-                            <option @class([$__VIEW_ID__ . '-scontent-1r2k116253']) @attr(['value' => 'col_main'])>Cột giữa</option>
-                            <option @class([$__VIEW_ID__ . '-scontent-1r2k116254']) @attr(['value' => 'top'])>Đầu trang</option>
-                            <option @class([$__VIEW_ID__ . '-scontent-1r2k116255']) @attr(['value' => 'bottom'])>Cuối trang</option>
-                        </select>
-                        <button @class([$__VIEW_ID__ . '-scontent-1r2k11626', 'y360-btn']) @attr(['type' => 'submit'])>Thêm vào trang</button>
+                <button @class([$__VIEW_ID__ . '-scontent-1r2k116', 'y360-btn']) @attr(['type' => 'button', 'id' => 'y360-layout-save-btn'])>💾 {{ trans('y360.portal.save_layout') }}</button>
+                <span @class([$__VIEW_ID__ . '-scontent-1r2k117']) @attr(['id' => 'y360-layout-save-status', 'style' => 'font-size:12px;', 'role' => 'status'])></span>
+                <small @class([$__VIEW_ID__ . '-scontent-1r2k118']) @attr(['style' => 'flex-basis:100%;'])>Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
+
+                <div @class([$__VIEW_ID__ . '-scontent-1r2k119', 'y360-dlg']) @attr(['id' => 'y360-dlg-layout', 'popover' => true])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k1191', 'y360-dlg-head'])><span @class([$__VIEW_ID__ . '-scontent-1r2k11911'])>Bố trí trang</span><button @class([$__VIEW_ID__ . '-scontent-1r2k11912']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-layout', 'popovertargetaction' => 'hide', 'aria-label' => 'Đóng'])>✕</button></div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k1192', 'y360-dlg-body'])>
+                        <div @class([$__VIEW_ID__ . '-scontent-1r2k11921', 'y360-presets']) @attr(['role' => 'radiogroup', 'aria-label' => 'Mẫu bố cục'])>
+                            @startMarker('reactive', 'scontent-1r2k11921l1', ['stateKey' => ['layoutPresets'], 'type' => 'foreach'])
+                            @foreach($layoutPresets as $p)
+<label @class([$__VIEW_ID__ . "-scontent-1r2k11921l11-{$p['key']}"])>
+                                <span @class([$__VIEW_ID__ . "-scontent-1r2k11921l111-{$p['key']}"])><input @class([$__VIEW_ID__ . "-scontent-1r2k11921l1111-{$p['key']}"]) @attr(['type' => 'radio', 'name' => 'y360-preset', 'value' => $p['key']]) @checked($blog['layout_preset'] === $p['key'])> @startMarker('output', "scontent-1r2k11921l111o1-{$p['key']}"){{ $p['label'] }}@endMarker('output', "scontent-1r2k11921l111o1-{$p['key']}")</span>
+                                <span @class([$__VIEW_ID__ . "-scontent-1r2k11921l112-{$p['key']}", 'y360-thumb', 'y360-thumb-'.($p['key'])]) @attr(['aria-hidden' => 'true'])><i @class([$__VIEW_ID__ . "-scontent-1r2k11921l1121-{$p['key']}"])></i><i @class([$__VIEW_ID__ . "-scontent-1r2k11921l1122-{$p['key']}"])></i><i @class([$__VIEW_ID__ . "-scontent-1r2k11921l1123-{$p['key']}"])></i></span>
+                            </label>
+@endforeach
+@endMarker('reactive', 'scontent-1r2k11921l1')
+                        </div>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k1193', 'y360-dlg-foot'])><span @class([$__VIEW_ID__ . '-scontent-1r2k11931'])>Chọn xong, bấm "Lưu bố cục" trên thanh công cụ.</span><button @class([$__VIEW_ID__ . '-scontent-1r2k11932']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-layout', 'popovertargetaction' => 'hide'])>Đóng</button></div>
+                </div>
+
+                <div @class([$__VIEW_ID__ . '-scontent-1r2k11e10_', 'y360-dlg']) @attr(['id' => 'y360-dlg-theme', 'popover' => true])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k11e10_1', 'y360-dlg-head'])><span @class([$__VIEW_ID__ . '-scontent-1r2k11e10_11'])>Sửa theme</span><button @class([$__VIEW_ID__ . '-scontent-1r2k11e10_12']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-theme', 'popovertargetaction' => 'hide', 'aria-label' => 'Đóng'])>✕</button></div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2', 'y360-dlg-body'])>
+                        <div @class([$__VIEW_ID__ . '-scontent-1r2k11e10_21', 'y360-theme-choices'])>
+                            <a @class([$__VIEW_ID__ . '-scontent-1r2k11e10_211']) @attr(['href' => '/kho-giao-dien'])><b @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2111']) @attr(['aria-hidden' => 'true'])>🖼️</b><strong @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2112'])>Chọn theme có sẵn</strong><span @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2113'])>Xem trước các mẫu trong kho giao diện trên chính blog của bạn. Người mới nên dùng cách này.</span></a>
+                            <a @class([$__VIEW_ID__ . '-scontent-1r2k11e10_212']) @attr(['href' => '/cai-dat-blog#tab-theme'])><b @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2121']) @attr(['aria-hidden' => 'true'])>🛠️</b><strong @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2122'])>Chế độ tự chỉnh sửa</strong><span @class([$__VIEW_ID__ . '-scontent-1r2k11e10_2123'])>Tạo kiểu riêng bằng cách chỉnh từng màu, ảnh nền, hoặc viết CSS.</span></a>
+                        </div>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k11e10_3', 'y360-dlg-foot'])><button @class([$__VIEW_ID__ . '-scontent-1r2k11e10_31']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-theme', 'popovertargetaction' => 'hide'])>Hủy</button></div>
+                </div>
+
+                <div @class([$__VIEW_ID__ . '-scontent-1r2k11e11_', 'y360-dlg']) @attr(['id' => 'y360-dlg-module', 'popover' => true])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1r2k11e11_1', 'y360-dlg-head'])><span @class([$__VIEW_ID__ . '-scontent-1r2k11e11_11'])>Thêm module</span><button @class([$__VIEW_ID__ . '-scontent-1r2k11e11_12']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-module', 'popovertargetaction' => 'hide', 'aria-label' => 'Đóng'])>✕</button></div>
+                    <form @class([$__VIEW_ID__ . '-scontent-1r2k11e11_2']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/modules', 'data-layout-autosave' => true])>
+                        <input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_21']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
+                        <input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_22']) @attr(['type' => 'hidden', 'name' => 'return', 'value' => 'blog'])>
+                        <div @class([$__VIEW_ID__ . '-scontent-1r2k11e11_23', 'y360-dlg-body'])>
+                            <input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_231', 'y360-input']) @attr(['name' => 'title', 'required' => true, 'maxlength' => '80', 'placeholder' => 'Tên module', 'aria-label' => 'Tên module'])>
+                            <textarea @class([$__VIEW_ID__ . '-scontent-1r2k11e11_232', 'y360-textarea']) @attr(['name' => 'content_text', 'rows' => '3', 'maxlength' => '10000', 'placeholder' => 'Nội dung', 'aria-label' => 'Nội dung module'])></textarea>
+                            <p @class([$__VIEW_ID__ . '-scontent-1r2k11e11_233'])>Chọn chỗ muốn đặt module:</p>
+                            <div @class([$__VIEW_ID__ . '-scontent-1r2k11e11_234', 'y360-zonemap']) @attr(['role' => 'radiogroup', 'aria-label' => 'Vị trí'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-1r2k11e11_2341', 'is-top'])><input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_23411']) @attr(['type' => 'radio', 'name' => 'zone', 'value' => 'top'])> Đầu trang</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-1r2k11e11_2342'])><input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_23421']) @attr(['type' => 'radio', 'name' => 'zone', 'value' => 'col_left'])> Cột trái</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-1r2k11e11_2343'])><input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_23431']) @attr(['type' => 'radio', 'name' => 'zone', 'value' => 'col_main'])> Cột giữa</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-1r2k11e11_2344'])><input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_23441']) @attr(['type' => 'radio', 'name' => 'zone', 'value' => 'col_right', 'checked' => true])> Cột phải</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-1r2k11e11_2345', 'is-bottom'])><input @class([$__VIEW_ID__ . '-scontent-1r2k11e11_23451']) @attr(['type' => 'radio', 'name' => 'zone', 'value' => 'bottom'])> Cuối trang</label>
+                            </div>
+                        </div>
+                        <div @class([$__VIEW_ID__ . '-scontent-1r2k11e11_24', 'y360-dlg-foot'])><button @class([$__VIEW_ID__ . '-scontent-1r2k11e11_241']) @attr(['type' => 'submit'])>Đồng ý</button><button @class([$__VIEW_ID__ . '-scontent-1r2k11e11_242']) @attr(['type' => 'button', 'popovertarget' => 'y360-dlg-module', 'popovertargetaction' => 'hide'])>Hủy</button></div>
                     </form>
-                </details>
-                <small @class([$__VIEW_ID__ . '-scontent-1r2k117']) @attr(['style' => 'flex-basis:100%;'])>Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
+                </div>
             </div>
 @endif
 @endMarker('reactive', 'scontent-1r2')

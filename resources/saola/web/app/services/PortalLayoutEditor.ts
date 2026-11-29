@@ -64,13 +64,13 @@ class PortalLayoutEditorManager {
             this.setEditMode(canvas, toggleBtn, !this.editMode);
         });
 
-        const presetSelect = document.getElementById('y360-edit-preset-select') as HTMLSelectElement | null;
-        if (presetSelect) {
-            presetSelect.addEventListener('change', () => {
+        const presets = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="y360-preset"]'));
+        presets.forEach((radio) => {
+            radio.addEventListener('change', () => {
                 this.pushSnapshot(canvas);
-                this.applyPresetReflow(canvas, presetSelect.value);
+                this.applyPresetReflow(canvas, radio.value);
             });
-        }
+        });
 
         const undoLocalBtn = document.getElementById('y360-layout-undo-local');
         if (undoLocalBtn) {
@@ -78,9 +78,9 @@ class PortalLayoutEditorManager {
                 const snap = this.undoStack.pop();
                 if (snap) {
                     this.restoreSnapshot(canvas, snap);
-                    if (presetSelect) {
-                        presetSelect.value = snap.preset;
-                    }
+                    presets.forEach((radio) => {
+                        radio.checked = radio.value === snap.preset;
+                    });
                 }
             });
         }

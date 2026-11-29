@@ -62,10 +62,11 @@
             </div>
 
             <div #if="isOwner" id="y360-layout-toolbar" class="y360-layout-toolbar platform-protected-island">
-                <strong>Chế độ Bố trí (Kéo &amp; Thả thanh tiêu đề module):</strong>
-                <select id="y360-edit-preset-select" class="y360-select" style="width:auto;">
-                    <option #foreach="layoutPresets as p" #key="p['key']" value="{{ p['key'] }}" @selected(blog['layout_preset'] === p['key'])>{{ p['label'] }}</option>
-                </select>
+                <!-- Thanh công cụ và hộp thoại theo ảnh 360 Plus 2008; hộp thoại dùng popover của trình duyệt. -->
+                <strong class="y360-dlg-title">Sửa cách bố trí trang</strong>
+                <button type="button" class="y360-btn y360-btn-secondary" popovertarget="y360-dlg-layout">▦ Bố trí</button>
+                <button type="button" class="y360-btn y360-btn-secondary" popovertarget="y360-dlg-theme">🎨 Theme</button>
+                <button type="button" class="y360-btn y360-btn-secondary" popovertarget="y360-dlg-module">＋ Thêm module</button>
                 <button type="button" id="y360-layout-undo-local" class="y360-btn y360-btn-secondary">↶ Hoàn tác bước vừa sửa</button>
                 <form #if="canUndoLayout" method="post" action="/cai-dat-blog/layout/undo" style="display:inline;">
                     <input type="hidden" name="_token" value="{{ csrfToken }}">
@@ -73,24 +74,52 @@
                 </form>
                 <button type="button" id="y360-layout-save-btn" class="y360-btn">💾 {{ trans('y360.portal.save_layout') }}</button>
                 <span id="y360-layout-save-status" style="font-size:12px;" role="status"></span>
-                <details class="y360-add-module">
-                    <summary class="y360-btn y360-btn-secondary">＋ Thêm module</summary>
+                <small style="flex-basis:100%;">Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
+
+                <div id="y360-dlg-layout" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Bố trí trang</span><button type="button" popovertarget="y360-dlg-layout" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <div class="y360-dlg-body">
+                        <div class="y360-presets" role="radiogroup" aria-label="Mẫu bố cục">
+                            <label #foreach="layoutPresets as p" #key="p['key']">
+                                <span><input type="radio" name="y360-preset" value="{{ p['key'] }}" @checked(blog['layout_preset'] === p['key'])> {{ p['label'] }}</span>
+                                <span class="y360-thumb y360-thumb-{{ p['key'] }}" aria-hidden="true"><i></i><i></i><i></i></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="y360-dlg-foot"><span>Chọn xong, bấm "Lưu bố cục" trên thanh công cụ.</span><button type="button" popovertarget="y360-dlg-layout" popovertargetaction="hide">Đóng</button></div>
+                </div>
+
+                <div id="y360-dlg-theme" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Sửa theme</span><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <div class="y360-dlg-body">
+                        <div class="y360-theme-choices">
+                            <a href="/kho-giao-dien"><b aria-hidden="true">🖼️</b><strong>Chọn theme có sẵn</strong><span>Xem trước các mẫu trong kho giao diện trên chính blog của bạn. Người mới nên dùng cách này.</span></a>
+                            <a href="/cai-dat-blog#tab-theme"><b aria-hidden="true">🛠️</b><strong>Chế độ tự chỉnh sửa</strong><span>Tạo kiểu riêng bằng cách chỉnh từng màu, ảnh nền, hoặc viết CSS.</span></a>
+                        </div>
+                    </div>
+                    <div class="y360-dlg-foot"><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide">Hủy</button></div>
+                </div>
+
+                <div id="y360-dlg-module" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Thêm module</span><button type="button" popovertarget="y360-dlg-module" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
                     <form method="post" action="/cai-dat-blog/modules" data-layout-autosave>
                         <input type="hidden" name="_token" value="{{ csrfToken }}">
                         <input type="hidden" name="return" value="blog">
-                        <input class="y360-input" name="title" required maxlength="80" placeholder="Tên module" aria-label="Tên module">
-                        <textarea class="y360-textarea" name="content_text" rows="3" maxlength="10000" placeholder="Nội dung" aria-label="Nội dung module"></textarea>
-                        <select class="y360-select" name="zone" aria-label="Vị trí">
-                            <option value="col_right">Cột phải</option>
-                            <option value="col_left">Cột trái</option>
-                            <option value="col_main">Cột giữa</option>
-                            <option value="top">Đầu trang</option>
-                            <option value="bottom">Cuối trang</option>
-                        </select>
-                        <button type="submit" class="y360-btn">Thêm vào trang</button>
+                        <div class="y360-dlg-body">
+                            <input class="y360-input" name="title" required maxlength="80" placeholder="Tên module" aria-label="Tên module">
+                            <textarea class="y360-textarea" name="content_text" rows="3" maxlength="10000" placeholder="Nội dung" aria-label="Nội dung module"></textarea>
+                            <p>Chọn chỗ muốn đặt module:</p>
+                            <div class="y360-zonemap" role="radiogroup" aria-label="Vị trí">
+                                <label class="is-top"><input type="radio" name="zone" value="top"> Đầu trang</label>
+                                <label><input type="radio" name="zone" value="col_left"> Cột trái</label>
+                                <label><input type="radio" name="zone" value="col_main"> Cột giữa</label>
+                                <label><input type="radio" name="zone" value="col_right" checked> Cột phải</label>
+                                <label class="is-bottom"><input type="radio" name="zone" value="bottom"> Cuối trang</label>
+                            </div>
+                        </div>
+                        <div class="y360-dlg-foot"><button type="submit">Đồng ý</button><button type="button" popovertarget="y360-dlg-module" popovertargetaction="hide">Hủy</button></div>
                     </form>
-                </details>
-                <small style="flex-basis:100%;">Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
+                </div>
             </div>
 
             <div id="yblogtitle" class="y360-blog-banner">

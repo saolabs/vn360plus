@@ -29,14 +29,9 @@
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.blog_settings.title') + ' — ' + __site['general']['website_name'])
     @block('content')
-        <div class="y360-settings-tabs">
-            <a class="y360-tab-link" href="/cai-dat">{{ trans('y360.blog_settings.tab_profile') }}</a>
-            <a class="y360-tab-link is-active" href="/cai-dat-blog">{{ trans('y360.blog_settings.tab_blog') }}</a>
-            <a #if="count(authUser) > 0" class="y360-tab-link" href="/{{ blogSettings['blog_slug'] }}?edit_layout=1">⚙ Kéo thả Bố trí trực tiếp</a>
-            <a #if="count(authUser) > 0" class="y360-tab-link" href="/{{ blogSettings['blog_slug'] }}/blog">{{ trans('y360.blog_settings.view_my_blog') }}</a>
-            <a #if="count(authUser) > 0" class="y360-tab-link" href="/{{ blogSettings['blog_slug'] }}">{{ trans('y360.blog_settings.view_my_360') }}</a>
-        </div>
-
+        <div class="y360-settings y360-classic y360-classic-green">
+        @include(__base__ + 'components.settings-nav', {username: authUser['username'] ?? '', home: blogSettings['blog_slug'] ?? '', current: 'blog'})
+        <div class="y360-settings-main">
         <section class="y360-box">
             <div class="y360-box-head">
                 <span>{{ trans('y360.blog_settings.title') }} — {{ trans('y360.portal.studio_title') }}</span>
@@ -448,5 +443,7 @@
                 </div>
             </div>
         </section>
+        </div>
+        </div>
     @endblock
 </template>

@@ -20,7 +20,7 @@ describe('PortalLayoutEditor', () => {
     beforeEach(() => {
         blogId += 1;
         document.body.innerHTML = `<div id="blog-canvas" data-blog-id="${blogId}">
-            <div id="y360-layout-toolbar"></div><button id="y360-portal-edit-toggle"></button>
+            <div id="y360-layout-toolbar"><input type="radio" name="y360-preset" value="2col_wide_narrow"></div><button id="y360-portal-edit-toggle"></button>
             <div data-portal-zone="col_left">${mod('a')}${mod('b')}</div>
             <div data-portal-zone="col_main">${mod('c')}</div>
         </div>`;
@@ -37,6 +37,11 @@ describe('PortalLayoutEditor', () => {
         expect(order('col_left')).toEqual(['a', 'b']);
         click('a', 'switch-col');
         expect(order('col_main')).toEqual(['c', 'a']);
+    });
+
+    it('applies the layout picked in the dialog', () => {
+        document.querySelector<HTMLInputElement>('input[name="y360-preset"]')!.click();
+        expect(document.getElementById('blog-canvas')!.dataset.layoutPreset).toBe('2col_wide_narrow');
     });
 
     it('drops a module in front of another one in a different column', () => {

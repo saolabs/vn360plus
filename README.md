@@ -226,3 +226,7 @@ php artisan y360:notice --delete=<id>          # xóa
 - **Lưu bút (Testimonials / Guestbook) & Thông báo:** Lời nhắn trên tường cá nhân và trung tâm thông báo khi có bình luận/lời mời kết bạn mới.
 - **Quản trị qua `saola/admin`:** Quản lý bài viết, bình luận, người dùng và bật/tắt Plus từ giao diện backoffice.
 - **Hạ tầng triển khai:** Tích hợp PostgreSQL, Redis và container dùng chung trong hệ sinh thái `saolabs`.
+
+## Triển khai
+
+`npm run deploy` đưa commit đã push lên máy chủ trong `.deploy.env` (mẫu: `.deploy.env.example`): chạy test, build, sao lưu, rsync, migrate, khởi động lại Reverb và kiểm tra. `.env` production chỉ nằm trên máy chủ.

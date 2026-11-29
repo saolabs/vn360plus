@@ -51,6 +51,7 @@
                         <span @class([$__VIEW_ID__ . '-scontent-12172'])>{{ trans('y360.auth.has_account') }} <a @class([$__VIEW_ID__ . '-scontent-121721']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a></span>
                     </div>
                 </form>
+                <p @class([$__VIEW_ID__ . '-scontent-122', 'y360-agree'])>Khi tạo tài khoản, bạn đồng ý với <a @class([$__VIEW_ID__ . '-scontent-1221']) @attr(['href' => '/dieu-khoan'])>Điều khoản dịch vụ</a> và <a @class([$__VIEW_ID__ . '-scontent-1222']) @attr(['href' => '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>.</p>
                 @startMarker('reactive', 'scontent-12r2', ['stateKey' => ['googleLogin'], 'type' => 'if'])
                 @if($googleLogin)
 <div @class([$__VIEW_ID__ . '-scontent-12r2k11'])>

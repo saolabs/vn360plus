@@ -137,6 +137,28 @@ class HomeController extends WebController
         ], 'community');
     }
 
+    public function terms(Request $request): View|JsonResponse
+    {
+        return $this->staticPage($request, 'terms');
+    }
+
+    public function privacy(Request $request): View|JsonResponse
+    {
+        return $this->staticPage($request, 'privacy');
+    }
+
+    private function staticPage(Request $request, string $view): View|JsonResponse
+    {
+        $viewer = $request->user();
+
+        return $this->responseModule([
+            'pageTheme' => $viewer ? $viewer->effectiveTheme() : 'classic',
+            'authUser' => $viewer?->toSummaryArray() ?? [],
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+        ], $view);
+    }
+
     public function notices(Request $request, NotificationService $notifications): View|JsonResponse
     {
         $viewer = $request->user();

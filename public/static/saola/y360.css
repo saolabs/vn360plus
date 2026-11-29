@@ -1412,3 +1412,10 @@ a:hover { text-decoration: underline; }
 .y360-remember { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .y360-remember label { margin: 0; font-weight: 400; }
 .y360-remember a { margin-left: auto; }
+
+/* Trang điều khoản và chính sách */
+.y360-legal { max-width: 760px; margin: 0 auto; }
+.y360-legal .y360-box-body { line-height: 1.65; }
+.y360-legal h2 { margin: 18px 0 6px; font-size: 14px; color: #2f5578; }
+.y360-agree { margin: 12px 0 0; font-size: 12px; color: #5b6b7a; }
+.y360-legal ul { list-style: disc; margin: 6px 0; padding-left: 22px; }

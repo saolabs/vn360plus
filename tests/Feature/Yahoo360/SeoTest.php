@@ -46,3 +46,9 @@ it('shows a logo uploaded in the admin to guests', function () {
     $this->get('/cong-dong')->assertOk()->assertSee('src="'.$url.'"', false);
     $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
 });
+
+it('publishes the terms and privacy pages and links them from the footer', function () {
+    $this->get('/cong-dong')->assertSee('href="/dieu-khoan"', false)->assertSee('href="/chinh-sach-bao-mat"', false);
+    $this->get('/dieu-khoan')->assertOk()->assertSee('Những điều không được làm');
+    $this->get('/chinh-sach-bao-mat')->assertOk()->assertSee('Đăng nhập bằng Google')->assertDontSee('noindex', false);
+});

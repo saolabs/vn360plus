@@ -87,8 +87,8 @@
                     </address>
                     <nav class="y360-footer-links" aria-label="Liên kết cuối trang">
                         <a #if="__site.general.about_url !== ''" href="{{ __site.general.about_url }}">Giới thiệu</a>
-                        <a #if="__site.general.privacy_policy_url !== ''" href="{{ __site.general.privacy_policy_url }}">Chính sách bảo mật</a>
-                        <a #if="__site.general.terms_url !== ''" href="{{ __site.general.terms_url }}">Điều khoản sử dụng</a>
+                        <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách bảo mật</a>
+                        <a href="{{ __site.general.terms_url !== '' ? __site.general.terms_url : '/dieu-khoan' }}">Điều khoản dịch vụ</a>
                         <a #if="__site.contact.facebook_url !== ''" href="{{ __site.contact.facebook_url }}" target="_blank" rel="noopener">Facebook</a>
                         <a #if="__site.contact.x_url !== ''" href="{{ __site.contact.x_url }}" target="_blank" rel="noopener">X</a>
                         <a #if="__site.contact.youtube_url !== ''" href="{{ __site.contact.youtube_url }}" target="_blank" rel="noopener">YouTube</a>

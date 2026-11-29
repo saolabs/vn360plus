@@ -49,6 +49,7 @@
                     @startMarker('component', 'scontent-12r2k11c1')
                     @include($__base__ . 'components.google-button', ['label'=> 'Đăng nhập bằng Google'])
                     @endMarker('component', 'scontent-12r2k11c1')
+                    <p @class([$__VIEW_ID__ . '-scontent-12r2k112', 'y360-agree'])>Khi tiếp tục bằng Google, bạn đồng ý với <a @class([$__VIEW_ID__ . '-scontent-12r2k1121']) @attr(['href' => '/dieu-khoan'])>Điều khoản dịch vụ</a> và <a @class([$__VIEW_ID__ . '-scontent-12r2k1122']) @attr(['href' => '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>.</p>
                 </div>
 @endif
 @endMarker('reactive', 'scontent-12r2')

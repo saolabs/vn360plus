@@ -52,6 +52,7 @@
                         <span>{{ trans('y360.auth.has_account') }} <a href="/dang-nhap">{{ trans('y360.nav.login') }}</a></span>
                     </div>
                 </form>
+                <p class="y360-agree">Khi tạo tài khoản, bạn đồng ý với <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
                 <div #if="googleLogin">
                     <div class="y360-or">hoặc</div>
                     @include(__base__ + 'components.google-button', {label: 'Đăng ký bằng Google'})

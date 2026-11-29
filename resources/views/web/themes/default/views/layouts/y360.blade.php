@@ -193,41 +193,33 @@
 <a @class([$__VIEW_ID__ . '-sshell-1311r1k11']) @attr(['href' => $__site->general->about_url])>Giới thiệu</a>
 @endif
 @endMarker('reactive', 'sshell-1311r1')
+                        <a @class([$__VIEW_ID__ . '-sshell-13111']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13112']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
                         @startMarker('reactive', 'sshell-1311r2', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->privacy_policy_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r2k11']) @attr(['href' => $__site->general->privacy_policy_url])>Chính sách bảo mật</a>
+                        @if($__site->contact->facebook_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1311r2k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
 @endif
 @endMarker('reactive', 'sshell-1311r2')
                         @startMarker('reactive', 'sshell-1311r3', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->terms_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r3k11']) @attr(['href' => $__site->general->terms_url])>Điều khoản sử dụng</a>
+                        @if($__site->contact->x_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1311r3k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
 @endif
 @endMarker('reactive', 'sshell-1311r3')
                         @startMarker('reactive', 'sshell-1311r4', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->facebook_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r4k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
+                        @if($__site->contact->youtube_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1311r4k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
 @endif
 @endMarker('reactive', 'sshell-1311r4')
                         @startMarker('reactive', 'sshell-1311r5', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->x_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r5k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
+                        @if($__site->contact->linkedin_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1311r5k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
 @endif
 @endMarker('reactive', 'sshell-1311r5')
                         @startMarker('reactive', 'sshell-1311r6', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->youtube_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r6k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
+                        @if($__site->contact->tiktok_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1311r6k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
 @endif
 @endMarker('reactive', 'sshell-1311r6')
-                        @startMarker('reactive', 'sshell-1311r7', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->linkedin_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r7k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
-@endif
-@endMarker('reactive', 'sshell-1311r7')
-                        @startMarker('reactive', 'sshell-1311r8', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->tiktok_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r8k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
-@endif
-@endMarker('reactive', 'sshell-1311r8')
                     </nav>
                 </div>
                 <div @class([$__VIEW_ID__ . '-sshell-132', 'y360-container', 'y360-footer-inner'])>

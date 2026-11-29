@@ -44,6 +44,7 @@
                 <div #if="googleLogin">
                     <div class="y360-or">hoặc</div>
                     @include(__base__ + 'components.google-button', {label: 'Đăng nhập bằng Google'})
+                    <p class="y360-agree">Khi tiếp tục bằng Google, bạn đồng ý với <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
                 </div>
             </div>
         </section>

@@ -229,4 +229,4 @@ php artisan y360:notice --delete=<id>          # xóa
 
 ## Triển khai
 
-`npm run deploy` đưa commit đã push lên máy chủ trong `.deploy.env` (mẫu: `.deploy.env.example`): chạy test, build, sao lưu, rsync, migrate, khởi động lại Reverb và kiểm tra. `.env` production chỉ nằm trên máy chủ.
+`npm run deploy` (script `scripts/deploy.sh` chỉ giữ trên máy người triển khai, không có trong git) đưa commit đã push lên máy chủ trong `.deploy.env` (mẫu: `.deploy.env.example`): chạy test, build, sao lưu, rsync, migrate, khởi động lại Reverb và kiểm tra. `.env` production chỉ nằm trên máy chủ.

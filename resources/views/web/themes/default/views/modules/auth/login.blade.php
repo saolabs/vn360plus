@@ -2,9 +2,9 @@
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldLogin =  '')
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
-    @section('meta:title', trans('y360.auth.login_title'))
+    @section('meta:title', trans('y360.auth.login_title') . ' — ' . $__site['general']['website_name'])
     @block('content')
         <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box']) @attr(['style' => 'max-width:460px;margin:16px auto;'])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])>
@@ -36,9 +36,10 @@
                         <input @class([$__VIEW_ID__ . '-scontent-12141']) @attr(['id' => 'remember-field', 'type' => 'checkbox', 'name' => 'remember', 'value' => '1'])>
                         <label @class([$__VIEW_ID__ . '-scontent-12142']) @attr(['for' => 'remember-field', 'style' => 'margin:0;font-weight:400;'])>{{ trans('y360.auth.remember') }}</label>
                     </div>
-                    <div @class([$__VIEW_ID__ . '-scontent-1215']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
-                        <button @class([$__VIEW_ID__ . '-scontent-12151', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_login') }}</button>
-                        <span @class([$__VIEW_ID__ . '-scontent-12152'])>{{ trans('y360.auth.no_account') }} <a @class([$__VIEW_ID__ . '-scontent-121521']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a></span>
+                    <p @class([$__VIEW_ID__ . '-scontent-1215'])><a @class([$__VIEW_ID__ . '-scontent-12151']) @attr(['href' => '/quen-mat-khau'])>Quên mật khẩu?</a></p>
+                    <div @class([$__VIEW_ID__ . '-scontent-1216']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
+                        <button @class([$__VIEW_ID__ . '-scontent-12161', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_login') }}</button>
+                        <span @class([$__VIEW_ID__ . '-scontent-12162'])>{{ trans('y360.auth.no_account') }} <a @class([$__VIEW_ID__ . '-scontent-121621']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a></span>
                     </div>
                 </form>
             </div>

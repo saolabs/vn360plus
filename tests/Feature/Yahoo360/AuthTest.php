@@ -18,7 +18,7 @@ test('guest can view login page SSR and register with valid username', function 
         'password_confirmation' => 'secret1234',
     ]);
 
-    $response->assertRedirect('/u/nguyen.an_90');
+    $response->assertRedirect('/nguyen.an_90');
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
         'username' => 'nguyen.an_90',

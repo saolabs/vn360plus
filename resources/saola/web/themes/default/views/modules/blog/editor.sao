@@ -10,7 +10,8 @@
     actionUrl: string = '/blog',
     folders: Record<string, any>[] = [],
     postData: Record<string, any> = {},
-    moods: Record<string, any>[] = []
+    moods: Record<string, any>[] = [],
+    quoteSource: Record<string, any> = {}
 )
 
 function getEditor(): HTMLElement | null {
@@ -78,9 +79,9 @@ function resumed() { initEditor(); }
 </script>
 
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
-    @section('meta:title', isEdit ? trans('y360.blog.edit_title') : trans('y360.blog.write_title'))
+    @section('meta:title', trans(isEdit ? 'y360.blog.edit_title' : 'y360.blog.write_title') + ' — ' + __site['general']['website_name'])
     @block('content')
         <section class="y360-box">
             <div class="y360-box-head">
@@ -95,6 +96,9 @@ function resumed() { initEditor(); }
                     <input type="hidden" name="_token" value="{{ csrfToken }}">
                     <input #if="isEdit" type="hidden" name="_method" value="PUT">
                     <input id="y360-content-input" type="hidden" name="content_html" value="{{ postData['content_html'] }}">
+                    <p #if="count(quoteSource) > 0" class="y360-quote-source">❝ Đang trích bài “{{ quoteSource['title'] }}” của {{ quoteSource['author'] }}. Viết thêm cảm nghĩ của bạn bên dưới.</p>
+                    <input #if="count(quoteSource) > 0" type="hidden" name="quoted_post_id" value="{{ quoteSource['id'] }}">
+                    <p class="y360-hint">Chèn video: dán link YouTube vào một đoạn văn riêng.</p>
                     <input id="y360-blocks-input" type="hidden" name="content_blocks" value="{{ postData['content_blocks_json'] }}">
                     <input id="y360-editor-mode-input" type="hidden" name="editor_mode" value="blocks">
 
@@ -106,7 +110,7 @@ function resumed() { initEditor(); }
                     <div id="y360-block-editor-root" class="y360-field">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
                             <label style="margin:0;">{{ trans('y360.blog.content_label') }}</label>
-                            <div style="display:flex;gap:6px;">
+                            <div style="display:flex;flex-wrap:wrap;gap:6px;">
                                 <button type="button" id="y360-mode-blocks-btn" class="y360-tab-link is-active">Soạn theo Khối (JSON AST)</button>
                                 <button type="button" id="y360-mode-html-btn" class="y360-tab-link">Trình HTML nâng cao</button>
                             </div>
@@ -160,6 +164,8 @@ function resumed() { initEditor(); }
                             <select id="post-visibility" class="y360-select" name="visibility">
                                 <option value="public" @selected(postData['visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
                                 <option value="friends" @selected(postData['visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                <option value="family" @selected(postData['visibility'] === 'family')>{{ trans('y360.blog.visibility_family') }}</option>
+                                <option value="close" @selected(postData['visibility'] === 'close')>{{ trans('y360.blog.visibility_close') }}</option>
                                 <option value="private" @selected(postData['visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
                             </select>
                         </div>
@@ -169,6 +175,10 @@ function resumed() { initEditor(); }
                                 <option value="" @selected(postData['mood'] === '')>-- Không chọn --</option>
                                 <option #foreach="moods as m" #key="m['key']" value="{{ m['key'] }}" @selected(postData['mood'] === m['key'])>{{ m['label'] }}</option>
                             </select>
+                        </div>
+                        <div class="y360-field">
+                            <label for="post-published">Hẹn giờ đăng (để trống: đăng ngay)</label>
+                            <input id="post-published" class="y360-input" name="published_at" type="datetime-local" value="{{ postData['published_at'] }}">
                         </div>
                         <div class="y360-field">
                             <label for="post-tags">{{ trans('y360.blog.tags_label') }}</label>

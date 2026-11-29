@@ -51,8 +51,8 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
                 'header_image_url' => $owner->headerImageUrl() ?? '',
                 'blog_title' => $blogSettings['blog_title'],
                 'blog_description' => $blogSettings['blog_description'],
-                'blog_url' => '/u/'.$owner->username.'/blog',
-                'rss_url' => '/u/'.$owner->username.'/rss',
+                'blog_url' => '/'.$owner->username.'/blog',
+                'rss_url' => '/'.$owner->username.'/rss',
             ],
             'blogSettings' => $blogSettings,
             'latestBlast' => $this->blastService->latestForUser($owner) ?? [],
@@ -79,6 +79,8 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
                 'display_name' => (string) old('display_name', $user->effectiveDisplayName()),
                 'tagline' => (string) old('tagline', (string) ($user->tagline ?? '')),
                 'about' => (string) old('about', (string) ($user->about ?? '')),
+                'intro_video' => (string) old('intro_video', (string) ($user->intro_video ?? '')),
+                'show_online' => (bool) old('show_online', $user->show_online ?? true),
                 'location' => (string) old('location', (string) ($user->location ?? '')),
                 'birthday' => (string) old('birthday', $user->birthday?->format('Y-m-d') ?? ''),
                 'gender' => (string) old('gender', (string) ($user->gender ?? '')),
@@ -105,6 +107,8 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             'display_name' => trim((string) $data['display_name']),
             'tagline' => isset($data['tagline']) ? trim((string) $data['tagline']) : null,
             'about' => isset($data['about']) ? trim((string) $data['about']) : null,
+            ...(array_key_exists('show_online', $data) ? ['show_online' => (bool) $data['show_online']] : []),
+            ...(array_key_exists('intro_video', $data) ? ['intro_video' => trim((string) $data['intro_video']) ?: null] : []),
             'location' => isset($data['location']) ? trim((string) $data['location']) : null,
             'birthday' => ! empty($data['birthday']) ? $data['birthday'] : null,
             'gender' => ! empty($data['gender']) ? (string) $data['gender'] : null,
@@ -217,26 +221,33 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             'blog_description' => isset($data['blog_description']) && trim((string) $data['blog_description']) !== '' ? trim((string) $data['blog_description']) : null,
             'blog_signature' => isset($data['blog_signature']) && trim((string) $data['blog_signature']) !== '' ? trim((string) $data['blog_signature']) : null,
             'theme' => $requestedTheme,
-            'blog_layout' => (string) $data['blog_layout'],
             'blog_font' => (string) $data['blog_font'],
             'blog_bg_pattern' => (string) $data['blog_bg_pattern'],
             'posts_per_page' => (int) $data['posts_per_page'],
             'default_visibility' => (string) $data['default_visibility'],
             'default_allow_comments' => (bool) ($data['default_allow_comments'] ?? false),
-            'blog_modules' => [
-                'show_blast' => (bool) ($data['show_blast'] ?? false),
-                'show_about' => (bool) ($data['show_about'] ?? false),
-                'show_friends' => (bool) ($data['show_friends'] ?? false),
-                'show_visitors' => (bool) ($data['show_visitors'] ?? false),
-                'show_lists' => (bool) ($data['show_lists'] ?? false),
-                'show_tags' => (bool) ($data['show_tags'] ?? false),
-                'show_custom_box' => (bool) ($data['show_custom_box'] ?? false),
-                'custom_box_title' => trim((string) ($data['custom_box_title'] ?? 'Góc chủ nhà')) ?: 'Góc chủ nhà',
-                'custom_box_content' => trim((string) ($data['custom_box_content'] ?? '')),
-                'music_title' => trim((string) ($data['music_title'] ?? '')),
-                'music_url' => trim((string) ($data['music_url'] ?? '')),
-            ],
         ];
+
+        // Bố cục và module do tab "Bố cục" / chế độ Bố trí quản lý; chỉ ghi khi form có gửi.
+        if (! empty($data['blog_layout'])) {
+            $payload['blog_layout'] = (string) $data['blog_layout'];
+        }
+        $legacy = [
+            'show_blast' => (bool) ($data['show_blast'] ?? false),
+            'show_about' => (bool) ($data['show_about'] ?? false),
+            'show_friends' => (bool) ($data['show_friends'] ?? false),
+            'show_visitors' => (bool) ($data['show_visitors'] ?? false),
+            'show_lists' => (bool) ($data['show_lists'] ?? false),
+            'show_tags' => (bool) ($data['show_tags'] ?? false),
+            'show_custom_box' => (bool) ($data['show_custom_box'] ?? false),
+            'custom_box_title' => trim((string) ($data['custom_box_title'] ?? 'Góc chủ nhà')) ?: 'Góc chủ nhà',
+            'custom_box_content' => trim((string) ($data['custom_box_content'] ?? '')),
+            'music_title' => trim((string) ($data['music_title'] ?? '')),
+            'music_url' => trim((string) ($data['music_url'] ?? '')),
+        ];
+        if (array_intersect_key($data, $legacy) !== []) {
+            $payload['blog_modules'] = $legacy;
+        }
 
         if (! empty($data['remove_header_image']) && $user->header_image_path) {
             Storage::disk('public')->delete($user->header_image_path);

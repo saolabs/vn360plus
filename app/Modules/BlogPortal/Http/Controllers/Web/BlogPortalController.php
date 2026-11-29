@@ -7,9 +7,17 @@ use App\Modules\BlogPortal\Models\BlogReport;
 use App\Modules\BlogPortal\Models\FavoriteBlog;
 use App\Modules\BlogPortal\Models\Folder;
 use App\Modules\BlogPortal\Models\GuestbookEntry;
+use App\Modules\Blog\Models\Post;
+use App\Modules\BlogPortal\Models\MediaAsset;
+use App\Modules\BlogPortal\Models\MediaComment;
+use App\Modules\BlogPortal\Services\AlbumAccess;
+use Illuminate\Validation\Rule;
 use App\Modules\BlogPortal\Services\BlogExportService;
 use App\Modules\BlogPortal\Services\BlogPortalService;
 use App\Modules\BlogPortal\Services\MediaAssetService;
+use App\Modules\BlogPortal\Services\ThemeGalleryService;
+use App\Modules\BlogPortal\Models\Blog;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 
 class BlogPortalController extends WebController
@@ -20,6 +28,7 @@ class BlogPortalController extends WebController
         private BlogPortalService $portal,
         private MediaAssetService $media,
         private BlogExportService $exporter,
+        private ThemeGalleryService $gallery,
     ) {
         parent::__construct();
     }
@@ -29,6 +38,13 @@ class BlogPortalController extends WebController
         $blog = $this->portal->resolveBySlugOrUsername($username);
         if (! $blog) {
             abort(404);
+        }
+
+        if ($preview = $this->gallery->previewing($request)) {
+            return response($this->portal->buildThemeCss($blog, $this->gallery->compile($preview, $blog)['css']), 200, [
+                'Content-Type' => 'text/css; charset=UTF-8',
+                'Cache-Control' => 'private, no-store',
+            ]);
         }
 
         $css = $this->portal->buildThemeCss($blog);
@@ -48,6 +64,82 @@ class BlogPortalController extends WebController
         ]);
     }
 
+    public function themeGallery(Request $request)
+    {
+        $viewer = $request->user();
+        $mine = $viewer ? '/'.$this->portal->ensureBlogForUser($viewer)->slug : '';
+        $sample = $this->portal->resolveBySlugOrUsername((string) config('yahoo360.sample_blog', 'demo'))
+            ?? Blog::query()->orderBy('id')->first();
+        $sampleUrl = $sample ? '/'.$sample->slug : $mine;
+
+        return $this->responseModule([
+            ...$this->pageShell($request),
+            'hasBlog' => $mine !== '',
+            'themes' => array_map(fn (array $t) => [
+                ...$t,
+                'bg' => $t['colors'][0] ?? '#ffffff',
+                'bar' => $t['colors'][1] ?? '#dddddd',
+                'link' => $t['colors'][2] ?? '#0000bb',
+                'sample_url' => $sampleUrl !== '' ? $sampleUrl.'?'.ThemeGalleryService::query($t['slug']) : '',
+                'mine_url' => $mine !== '' ? $mine.'?'.ThemeGalleryService::query($t['slug']) : '',
+            ], $this->gallery->all()),
+            'draftCss' => (string) $request->session()->get(ThemeGalleryService::SESSION_KEY, ''),
+        ], 'gallery');
+    }
+
+    public function previewDraft(Request $request)
+    {
+        $data = $request->validate(['css' => ['required', 'string', 'max:'.(int) config('yahoo360.max_custom_css_bytes', 32768)]]);
+        $request->session()->put(ThemeGalleryService::SESSION_KEY, $data['css']);
+
+        // `t` đổi mỗi lần để router phía client và trình duyệt không dùng lại trang xem thử cũ.
+        return redirect('/'.$this->portal->ensureBlogForUser($request->user())->slug.'?'.ThemeGalleryService::query(ThemeGalleryService::DRAFT).'&t='.time());
+    }
+
+    public function cssGuide(Request $request)
+    {
+        return $this->responseModule([
+            ...$this->pageShell($request),
+            'guideHtml' => $this->guideHtml(),
+        ], 'css-guide');
+    }
+
+    /** Tài liệu .md thành HTML, mỗi đoạn mã có nút Sao chép riêng. */
+    private function guideHtml(): string
+    {
+        $html = Str::markdown((string) file_get_contents(resource_path('docs/huong-dan-css.md')), ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        $n = 0;
+
+        return (string) preg_replace_callback('~<pre><code( class="language-(\w+)")?>(.*?)</code></pre>~s', function (array $m) use (&$n): string {
+            // Khối chữ minh họa cú pháp không cần nút; CSS và lời nhắn cho AI thì có.
+            if (($m[2] ?? '') === 'text' && ! str_contains($m[3], 'Đọc tài liệu')) {
+                return $m[0];
+            }
+            $id = 'doan-'.(++$n);
+
+            return '<div class="y360-code-block"><button type="button" class="y360-btn y360-btn-secondary" data-copy="#'.$id.'">Sao chép</button>'
+                .'<pre><code id="'.$id.'">'.$m[3].'</code></pre></div>';
+        }, $html);
+    }
+
+    public function cssGuideDownload()
+    {
+        return response()->download(resource_path('docs/huong-dan-css.md'), 'huong-dan-css-blog.md', ['Content-Type' => 'text/markdown; charset=UTF-8']);
+    }
+
+    /** Dữ liệu khung trang chung cho các trang không gắn với một blog. */
+    private function pageShell(Request $request): array
+    {
+        $viewer = $request->user();
+
+        return [
+            'pageTheme' => $viewer ? $viewer->effectiveTheme() : 'classic',
+            'authUser' => $viewer?->toSummaryArray() ?? [],
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+        ];
+    }
+
     public function guestbook(Request $request, string $username)
     {
         $blog = $this->portal->resolveBySlugOrUsername($username);
@@ -59,6 +151,99 @@ class BlogPortalController extends WebController
             $this->portal->guestbookPageData($blog, $request->user(), $request),
             'guestbook'
         );
+    }
+
+    public function album(Request $request, string $username)
+    {
+        $blog = $this->portal->resolveBySlugOrUsername($username);
+        if (! $blog) {
+            abort(404);
+        }
+
+        return $this->responseModule($this->portal->albumPageData($blog, $request->user(), $request), 'album');
+    }
+
+    public function photo(Request $request, string $username, int $id)
+    {
+        [$blog, $photo] = $this->visiblePhoto($request, $username, $id);
+
+        return $this->responseModule($this->portal->photoPageData($blog, $photo, $request->user(), $request), 'photo');
+    }
+
+    public function storePhotoComment(Request $request, string $username, int $id)
+    {
+        [$blog, $photo] = $this->visiblePhoto($request, $username, $id);
+        app(\App\Modules\Friends\Services\BlockService::class)->refuseIfBlocked($request->user(), (int) $blog->user_id);
+        $data = $request->validate(['content' => ['required', 'string', 'max:600']]);
+        $photo->comments()->create(['user_id' => $request->user()->getKey(), 'content' => trim($data['content'])]);
+        $this->portal->invalidateBlogCache($blog);
+
+        return redirect('/'.$blog->slug.'/album/'.$id)->with('status', 'Đã đăng bình luận ảnh.');
+    }
+
+    public function deletePhotoComment(Request $request, int $id)
+    {
+        $comment = MediaComment::query()->with('asset.blog')->findOrFail($id);
+        $blog = $comment->asset->blog;
+        $me = (int) $request->user()->getKey();
+        abort_unless($me === (int) $comment->user_id || $me === (int) $blog?->user_id, 403);
+        $comment->delete();
+        $this->portal->invalidateBlogCache($blog);
+
+        return redirect('/'.$blog->slug.'/album/'.$comment->media_asset_id)->with('status', 'Đã xóa bình luận ảnh.');
+    }
+
+    public function albumVisibility(Request $request, AlbumAccess $access)
+    {
+        $data = $request->validate([
+            'album' => ['required', 'string', 'max:80'],
+            'visibility' => ['required', Rule::in(Post::VISIBILITIES)],
+        ]);
+        $blog = $this->portal->ensureBlogForUser($request->user());
+        abort_unless($this->portal->visiblePhotos($blog, $request->user())->where('album', $data['album'])->exists(), 404);
+        $access->set($blog, $data['album'], $data['visibility']);
+        $this->portal->invalidateBlogCache($blog);
+
+        return redirect('/'.$blog->slug.'/album')->with('status', 'Đã đổi quyền xem album “'.$data['album'].'”.');
+    }
+
+    private function visiblePhoto(Request $request, string $username, int $id): array
+    {
+        $blog = $this->portal->resolveBySlugOrUsername($username);
+        abort_unless($blog, 404);
+
+        return [$blog, $this->portal->visiblePhotos($blog, $request->user())->findOrFail($id)];
+    }
+
+    public function storePhotos(Request $request)
+    {
+        $data = $request->validate([
+            'photos' => ['required', 'array', 'max:10'],
+            'photos.*' => ['file', 'image', 'max:5120'],
+            'album' => ['nullable', 'string', 'max:80'],
+            'caption' => ['nullable', 'string', 'max:200'],
+        ]);
+
+        $blog = $this->portal->ensureBlogForUser($request->user());
+        foreach ($request->file('photos') as $file) {
+            $this->media->storeUploadedMedia($request->user(), $blog, $file, 'photo')->update([
+                'album' => trim((string) ($data['album'] ?? '')) ?: 'Ảnh của tôi',
+                'caption' => trim((string) ($data['caption'] ?? '')) ?: null,
+            ]);
+        }
+        $this->portal->invalidateBlogCache($blog);
+
+        return redirect('/'.$blog->slug.'/album')->with('status', 'Đã tải ảnh lên album.');
+    }
+
+    public function deletePhoto(Request $request, int $id)
+    {
+        $blog = $this->portal->ensureBlogForUser($request->user());
+        $photo = MediaAsset::query()->where('blog_id', $blog->getKey())->where('kind', 'photo')->findOrFail($id);
+        $this->media->deleteAsset($photo);
+        $this->portal->invalidateBlogCache($blog);
+
+        return redirect('/'.$blog->slug.'/album')->with('status', 'Đã xóa ảnh.');
     }
 
     public function profileView(Request $request, string $username)
@@ -86,6 +271,8 @@ class BlogPortalController extends WebController
             'is_private' => ['nullable', 'boolean'],
         ]);
 
+        app(\App\Modules\Friends\Services\BlockService::class)->refuseIfBlocked($request->user(), (int) $blog->user_id);
+
         $entry = GuestbookEntry::query()->create([
             'blog_id' => $blog->getKey(),
             'author_id' => $request->user()->getKey(),
@@ -99,7 +286,7 @@ class BlogPortalController extends WebController
             return response()->json(['ok' => true, 'id' => $entry->getKey()], 201);
         }
 
-        return redirect('/u/'.$blog->slug.'/guestbook')->with('status', trans('y360.portal.guestbook_saved'));
+        return redirect('/'.$blog->slug.'/guestbook')->with('status', trans('y360.portal.guestbook_saved'));
     }
 
     public function deleteGuestbook(Request $request, int $id)
@@ -120,7 +307,7 @@ class BlogPortalController extends WebController
             $this->portal->invalidateBlogCache($blog);
         }
 
-        return redirect('/u/'.$slug.'/guestbook')->with('status', trans('y360.portal.guestbook_deleted'));
+        return redirect('/'.$slug.'/guestbook')->with('status', trans('y360.portal.guestbook_deleted'));
     }
 
     public function addFavorite(Request $request, string $username)
@@ -139,7 +326,7 @@ class BlogPortalController extends WebController
             $this->portal->invalidateBlogCache($viewerBlog);
         }
 
-        return redirect('/u/'.$target->slug)->with('status', trans('y360.portal.favorite_added'));
+        return redirect('/'.$target->slug)->with('status', trans('y360.portal.favorite_added'));
     }
 
     public function removeFavorite(Request $request, string $username)
@@ -156,7 +343,7 @@ class BlogPortalController extends WebController
             ->delete();
         $this->portal->invalidateBlogCache($viewerBlog);
 
-        return redirect('/u/'.$target->slug)->with('status', trans('y360.portal.favorite_removed'));
+        return redirect('/'.$target->slug)->with('status', trans('y360.portal.favorite_removed'));
     }
 
     public function reportBlog(Request $request, string $username)
@@ -183,7 +370,7 @@ class BlogPortalController extends WebController
             return response()->json(['ok' => true, 'message' => trans('y360.portal.report_sent')], 201);
         }
 
-        return redirect('/u/'.$blog->slug)->with('status', trans('y360.portal.report_sent'));
+        return redirect('/'.$blog->slug)->with('status', trans('y360.portal.report_sent'));
     }
 
     public function saveLayout(Request $request)
@@ -311,7 +498,7 @@ class BlogPortalController extends WebController
             return response()->json(['ok' => true, 'module_key' => $mod->module_key], 201);
         }
 
-        return redirect('/cai-dat-blog')->with('status', trans('y360.portal.custom_module_added'));
+        return redirect($this->moduleReturnUrl($request, $blog->slug))->with('status', trans('y360.portal.custom_module_added'));
     }
 
     public function updateModule(Request $request, string $moduleKey)
@@ -348,7 +535,13 @@ class BlogPortalController extends WebController
             return response()->json(['ok' => true]);
         }
 
-        return redirect('/cai-dat-blog')->with('status', trans('y360.portal.custom_module_deleted'));
+        return redirect($this->moduleReturnUrl($request, $blog->slug))->with('status', trans('y360.portal.custom_module_deleted'));
+    }
+
+    /** Thao tác từ chế độ Bố trí thì quay lại blog, còn lại quay về Blog Studio. */
+    private function moduleReturnUrl(Request $request, string $slug): string
+    {
+        return $request->input('return') === 'blog' ? '/'.$slug.'?edit_layout=1' : '/cai-dat-blog';
     }
 
     public function storeFolder(Request $request)

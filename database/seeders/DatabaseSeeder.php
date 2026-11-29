@@ -63,8 +63,8 @@ class DatabaseSeeder extends Seeder
                 'blog_description' => 'Nơi lưu giữ những mảnh ký ức Sài Gòn, cà phê sáng và những trang viết tay.',
                 'blog_signature' => '— Viết từ góc quán quen, Sài Gòn một chiều mưa —',
                 'blog_layout' => 'three-column',
-                'blog_font' => 'georgia',
-                'blog_bg_pattern' => 'paper',
+                'blog_font' => 'tahoma',
+                'blog_bg_pattern' => 'none',
                 'posts_per_page' => 10,
                 'default_visibility' => 'public',
                 'default_allow_comments' => true,
@@ -74,13 +74,13 @@ class DatabaseSeeder extends Seeder
         );
         $demo->forceFill([
             'is_plus' => true,
-            'theme' => 'plus-purple',
+            'theme' => 'classic',
             'blog_title' => 'Góc Nhật Ký Cuối Thu',
             'blog_description' => 'Nơi lưu giữ những mảnh ký ức Sài Gòn, cà phê sáng và những trang viết tay.',
             'blog_signature' => '— Viết từ góc quán quen, Sài Gòn một chiều mưa —',
             'blog_layout' => 'three-column',
-            'blog_font' => 'georgia',
-            'blog_bg_pattern' => 'paper',
+            'blog_font' => 'tahoma',
+            'blog_bg_pattern' => 'none',
             'posts_per_page' => 10,
             'default_visibility' => 'public',
             'default_allow_comments' => true,
@@ -144,14 +144,14 @@ class DatabaseSeeder extends Seeder
 
         // Áp dụng Design Tokens + Custom CSS sạch mẫu cho demo blog
         $portal->saveThemeAndCss($demoBlog, [
-            'base_preset_id' => 'plus-purple',
+            'base_preset_id' => 'classic',
             'is_plus' => true,
             'apply_preset_tokens' => true,
-            'blog_font' => 'georgia',
-            'blog_bg_pattern' => 'paper',
+            'blog_font' => 'tahoma',
+            'blog_bg_pattern' => 'none',
             'blog_cursor' => 'sparkle',
-            'module_backdrop_blur' => 4,
-            'raw_custom_css' => "body.blog_my .ycntmod {\n  border-radius: 6px;\n  box-shadow: 0 2px 6px rgba(91, 33, 182, 0.08);\n}\n#yblogtitle .mbd {\n  letter-spacing: 0.2px;\n}\n",
+            'module_backdrop_blur' => 0,
+            'raw_custom_css' => "body.blog_my .ycntmod {\n  border-radius: 3px;\n}\n#yblogtitle .mbd {\n  letter-spacing: 0.2px;\n}\n",
         ]);
 
         if ($demoBlog->folders()->count() === 0) {
@@ -309,5 +309,8 @@ class DatabaseSeeder extends Seeder
             'movies' => ['title' => 'Phim xem đi xem lại', 'items_text' => "In the Mood for Love\nSpirited Away\nMắt biếc"],
             'music' => ['title' => 'Nhạc hay nghe khuya', 'items_text' => "Nhạc Trịnh Công Sơn\nNgọt Band\nHà Anh Tuấn"],
         ]);
+
+        $this->call(DemoContentSeeder::class);
+        $this->call(CommunityDemoSeeder::class);
     }
 }

@@ -18,13 +18,18 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         apiPrefix: '', // System::context('api') owns the API prefix and route metadata.
     )
+    // Ứng dụng chat xin chữ ký kênh bằng Bearer token, không qua phiên web hay CSRF.
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['api', 'auth:sanctum']])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(prepend: [
             \App\Http\Middleware\SetLocaleFromUrl::class,
         ]);
         $middleware->web(append: [
             \App\Http\Middleware\SecurityHeadersMiddleware::class,
+            \App\Http\Middleware\SiteMaintenance::class,
+            \App\Http\Middleware\TouchLastSeen::class,
         ]);
+        $middleware->api(append: [\App\Http\Middleware\TouchLastSeen::class]);
         $middleware->prependToPriorityList(AuthenticatesRequests::class, AuthenticateSession::class);
         $middleware->alias([
             'admin' => AdminMiddleware::class,

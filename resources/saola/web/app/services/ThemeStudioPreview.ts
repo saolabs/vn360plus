@@ -11,6 +11,7 @@ export function initThemeStudio(): void {
                 p.style.display = p.dataset.studioPanel === tabKey ? '' : 'none';
             });
             try {
+                sessionStorage.setItem('y360-studio-tab', tabKey);
                 history.replaceState(null, '', `#tab-${tabKey}`);
             } catch {
                 // ignore
@@ -24,7 +25,14 @@ export function initThemeStudio(): void {
             });
         });
 
-        const hash = window.location.hash.replace(/^#tab-/, '');
+        // Lưu form xong server chuyển về không kèm #tab, nên nhớ tab vừa mở.
+        let remembered = '';
+        try {
+            remembered = sessionStorage.getItem('y360-studio-tab') || '';
+        } catch {
+            // ignore
+        }
+        const hash = window.location.hash.replace(/^#tab-/, '') || remembered;
         const valid = buttons.some((b) => b.dataset.studioTab === hash);
         activate(valid ? hash : 'identity');
     }

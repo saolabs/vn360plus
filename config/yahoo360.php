@@ -1,7 +1,11 @@
 <?php
 
 return [
+    // Blog nằm ngay gốc (/ten-blog) nên mọi đường dẫn hệ thống phải có tên ở đây
+    // (tests/Feature/Yahoo360/RootUrlTest.php kiểm tra điều này theo danh sách route).
     'reserved_usernames' => [
+        'cong-dong', 'thong-bao', 'blast-tra-loi', 'anh-binh-luan', 'nhom', 'nhom-chu-de', 'nhom-tra-loi', 'danh-gia', 'loi-gioi-thieu', 'quen-mat-khau', 'dat-lai-mat-khau', 'broadcasting', 'kho-giao-dien', 'huong-dan-css', '_saola', 'sanctum', 'saola', 'sw.js', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'robots.txt',
+        'sitemap.xml', 'index.php', 'landing.html', 'brand-preview.html', 'reload-dev.js', 'hot', 'build', 'vendor', 'docs',
         'admin', 'api', 'app', 'auth', 'ban-be', 'bao-cao', 'binh-luan', 'blast', 'blog',
         'cai-dat', 'cai-dat-blog', 'dang-ky', 'dang-nhap', 'dang-xuat', 'docs', 'feed', 'friends',
         'guestbook', 'home', 'login', 'logout', 'media', 'profile', 'register', 'rss', 'settings',
@@ -10,17 +14,17 @@ return [
 
     'themes' => [
         'classic' => [
-            'label' => 'Cổ điển (Yahoo! 360°)',
+            'label' => 'Mặc định (Yahoo! 360° Plus)',
             'plus' => false,
             'tokens' => [
-                'blog_bg_color' => '#eef2f9',
-                'module_surface_bg' => 'rgba(255, 255, 255, 0.96)',
+                'blog_bg_color' => '#ffffff',
+                'module_surface_bg' => '#ffffff',
                 'module_backdrop_blur' => '0px',
-                'module_title_color' => '#dde6f5',
-                'module_title_text_color' => '#1e3a8a',
-                'blog_text_color' => '#1f2937',
-                'blog_link_color' => '#1d4ed8',
-                'blog_border_color' => '#b9c9e4',
+                'module_title_color' => '#ffffff',
+                'module_title_text_color' => '#666666',
+                'blog_text_color' => '#555555',
+                'blog_link_color' => '#0000bb',
+                'blog_border_color' => '#cccccc',
             ],
         ],
         'plus-purple' => [
@@ -323,27 +327,27 @@ return [
         '2col_narrow_wide' => [
             'label' => '2 cột — Hẹp · Rộng (Yahoo! 360° cổ điển)',
             'columns' => ['col_left', 'col_main'],
-            'widths' => ['250px', '1fr'],
+            'widths' => ['150px', '1fr'],
         ],
         '2col_wide_narrow' => [
             'label' => '2 cột — Rộng · Hẹp',
             'columns' => ['col_main', 'col_right'],
-            'widths' => ['1fr', '250px'],
+            'widths' => ['1fr', '150px'],
         ],
         '3col_narrow_wide_narrow' => [
             'label' => '3 cột — Hẹp · Rộng · Hẹp (Yahoo! 360° Plus phổ biến)',
             'columns' => ['col_left', 'col_main', 'col_right'],
-            'widths' => ['225px', '1fr', '245px'],
+            'widths' => ['150px', '1fr', '150px'],
         ],
         '3col_narrow_narrow_wide' => [
             'label' => '3 cột — Hẹp · Hẹp · Rộng',
             'columns' => ['col_left', 'col_right', 'col_main'],
-            'widths' => ['215px', '215px', '1fr'],
+            'widths' => ['150px', '150px', '1fr'],
         ],
         '3col_wide_narrow_narrow' => [
             'label' => '3 cột — Rộng · Hẹp · Hẹp',
             'columns' => ['col_main', 'col_left', 'col_right'],
-            'widths' => ['1fr', '215px', '215px'],
+            'widths' => ['1fr', '150px', '150px'],
         ],
     ],
 
@@ -386,6 +390,18 @@ return [
             'label' => 'Trái tim hồng Pastel',
             'css' => "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 24 24'%3E%3Cpath fill='%23ec4899' stroke='%23ffffff' stroke-width='1.2' d='M12 21s-7-4.5-9.2-9C1.1 8.5 3.3 4.5 7 4.5c2.2 0 4 1.3 5 3 1-1.7 2.8-3 5-3 3.7 0 5.9 4 4.2 7.5C19 16.5 12 21 12 21z'/%3E%3C/svg%3E\") 4 4, auto",
         ],
+    ],
+
+    // Tiêu chí lên mục "Blogger nổi bật" trang Cộng đồng, xét các bài công khai trong `days` ngày gần nhất.
+    // Phải đạt đủ mọi mức; blog biên tập viên chọn tay thì không cần.
+    'featured' => [
+        'days' => 30,
+        'min_posts' => 2,          // viết đều
+        'min_commenters' => 3,     // lượt người khác (không tính tác giả) vào bình luận, đếm mỗi người một lần mỗi bài
+        'min_views' => 100,        // tổng lượt xem, tối đa `view_limit` mỗi bài để một bài đột biến không đủ
+        'view_limit' => 100,
+        'profile_complete' => true, // có ảnh đại diện và câu giới thiệu
+        'show' => 8,
     ],
 
     'blast_moods' => [

@@ -244,7 +244,8 @@ class UserModuleTest extends TestCase
         try {
             $user = new User;
             $user->setConnection('user_profile_test');
-            $user->fill(['name' => 'Other database', 'email' => 'other@example.com', 'password' => 'other-password'])->save();
+            // Cùng id với bản ghi bên kết nối mặc định (sequence PostgreSQL không đặt lại giữa các test).
+            $user->forceFill(['id' => $default->id])->fill(['name' => 'Other database', 'email' => 'other@example.com', 'password' => 'other-password'])->save();
             $this->assertSame($default->id, $user->id);
             $updated = app(UserServiceInterface::class)->updateProfile($user, ['name' => 'Other updated']);
             $this->assertSame($user, $updated);

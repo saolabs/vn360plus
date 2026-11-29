@@ -2,12 +2,15 @@
 
 namespace App\Modules\Auth\Http\Controllers\Web;
 
+use App\Support\SiteSettings;
 use App\Http\Controllers\WebController;
 use App\Modules\Auth\Http\Requests\LoginRequest;
 use App\Modules\Auth\Http\Requests\RegisterRequest;
 use App\Modules\Auth\Services\AuthServiceInterface;
+use App\Modules\User\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Password;
 
 class AuthController extends WebController
 {
@@ -80,11 +83,84 @@ class AuthController extends WebController
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 
-        return redirect('/u/'.$user->username)->with('status', 'Chào mừng bạn đến với Yahoo 360!');
+        return redirect('/'.$user->username)->with('status', 'Chào mừng bạn đến với '.SiteSettings::name().'!');
+    }
+
+    public function showForgot(Request $request)
+    {
+        return $this->responseModule($this->guestPage($request), 'forgot');
+    }
+
+    public function sendResetLink(Request $request)
+    {
+        $data = $request->validate(['email' => ['required', 'string', 'email', 'max:255']]);
+        Password::sendResetLink(['email' => strtolower($data['email'])]);
+
+        // Luôn trả cùng một câu: không để lộ email nào có tài khoản.
+        return redirect('/quen-mat-khau')->with('status', 'Nếu email này có tài khoản, thư đặt lại mật khẩu đã được gửi. Liên kết dùng được trong 60 phút.');
+    }
+
+    public function showReset(Request $request)
+    {
+        return $this->responseModule($this->guestPage($request) + [
+            'token' => (string) $request->query('token', ''),
+            'email' => (string) old('email', $request->query('email', '')),
+        ], 'reset');
+    }
+
+    public function resetPassword(Request $request)
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string'],
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+        ], $this->passwordMessages());
+        $data['email'] = strtolower($data['email']);
+        $status = Password::reset($data, fn (User $user, string $password) => $this->authService->setPassword($user, $password));
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return redirect()->back()->withInput($request->only('email'))
+                ->withErrors(['email' => 'Liên kết đặt lại mật khẩu không đúng hoặc đã hết hạn. Hãy yêu cầu thư mới.']);
+        }
+
+        return redirect('/dang-nhap')->with('status', 'Đã đặt mật khẩu mới. Mời bạn đăng nhập.');
+    }
+
+    public function changePassword(Request $request)
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'current_password:web'],
+            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
+        ], $this->passwordMessages());
+        $this->authService->setPassword($request->user(), $data['password'], $request->session()->getId());
+        $request->session()->regenerate();
+
+        return redirect('/cai-dat')->with('status', 'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.');
+    }
+
+    private function guestPage(Request $request): array
+    {
+        return [
+            'pageTheme' => 'classic',
+            'authUser' => $request->user()?->toSummaryArray() ?? [],
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+            'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+        ];
+    }
+
+    private function passwordMessages(): array
+    {
+        return [
+            'current_password.current_password' => 'Mật khẩu hiện tại không đúng.',
+            'password.min' => 'Mật khẩu mới phải có ít nhất 8 ký tự.',
+            'password.confirmed' => 'Mật khẩu nhập lại không khớp.',
+        ];
     }
 
     public function logout(Request $request)
     {
+        User::query()->whereKey($request->user()?->getKey())->toBase()->update(['last_seen_at' => null]);
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

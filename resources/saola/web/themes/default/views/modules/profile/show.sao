@@ -22,16 +22,20 @@
     calendar: Record<string, any> = {},
     recentComments: Record<string, any>[] = [],
     guestbookEntries: Record<string, any>[] = [],
+    photos: Record<string, any>[] = [],
+    moodStrip: Record<string, any>[] = [],
     favoriteBlogs: Record<string, any>[] = [],
     relationship: Record<string, any> = {},
+    ownerOnline: boolean = false,
     isFavorite: boolean = false,
-    isOwner: boolean = false
+    isOwner: boolean = false,
+    preview: Record<string, any> = {}
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice, blogCssUrl: blog['css_url'] })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
-    @section('meta:title', blogSettings['blog_title'] + ' — Yahoo 360')
+    @section('meta:title', blogSettings['blog_title'] + ' — ' + __site['general']['website_name'])
     @block('content')
         <div
             id="blog-canvas"
@@ -45,7 +49,19 @@
             data-audio-config="{{ json_encode(audioConfig) }}"
             data-is-owner="{{ isOwner ? '1' : '0' }}"
         >
-            <div #if="isOwner" id="y360-layout-toolbar" class="y360-layout-toolbar platform-protected-island" style="display:none;">
+            <div #if="count(preview) > 0" class="y360-preview-bar platform-protected-island" role="status">
+                <span><strong>Đang xem thử: {{ preview['name'] }}.</strong> Chỉ bạn thấy, chưa lưu gì vào blog.</span>
+                <button type="button" class="y360-btn" data-copy="#y360-preview-css">Sao chép CSS</button>
+                <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat-blog#tab-css">Mở trang soạn CSS</a>
+                <a class="y360-btn y360-btn-secondary" href="/kho-giao-dien">Kho giao diện</a>
+                <a class="y360-btn y360-btn-secondary" href="{{ blog['home_url'] }}">Thoát xem thử</a>
+                <ul #if="count(preview['warnings'] ?? []) > 0" class="y360-preview-warnings">
+                    <li #foreach="preview['warnings'] ?? [] as warning" #key="warning">{{ warning }}</li>
+                </ul>
+                <textarea id="y360-preview-css" hidden readonly aria-label="CSS đang xem thử">{{ preview['css'] }}</textarea>
+            </div>
+
+            <div #if="isOwner" id="y360-layout-toolbar" class="y360-layout-toolbar platform-protected-island">
                 <strong>Chế độ Bố trí (Kéo &amp; Thả thanh tiêu đề module):</strong>
                 <select id="y360-edit-preset-select" class="y360-select" style="width:auto;">
                     <option #foreach="layoutPresets as p" #key="p['key']" value="{{ p['key'] }}" @selected(blog['layout_preset'] === p['key'])>{{ p['label'] }}</option>
@@ -56,7 +72,25 @@
                     <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.portal.undo_layout') }}</button>
                 </form>
                 <button type="button" id="y360-layout-save-btn" class="y360-btn">💾 {{ trans('y360.portal.save_layout') }}</button>
-                <span id="y360-layout-save-status" style="font-size:12px;"></span>
+                <span id="y360-layout-save-status" style="font-size:12px;" role="status"></span>
+                <details class="y360-add-module">
+                    <summary class="y360-btn y360-btn-secondary">＋ Thêm module</summary>
+                    <form method="post" action="/cai-dat-blog/modules" data-layout-autosave>
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="return" value="blog">
+                        <input class="y360-input" name="title" required maxlength="80" placeholder="Tên module" aria-label="Tên module">
+                        <textarea class="y360-textarea" name="content_text" rows="3" maxlength="10000" placeholder="Nội dung" aria-label="Nội dung module"></textarea>
+                        <select class="y360-select" name="zone" aria-label="Vị trí">
+                            <option value="col_right">Cột phải</option>
+                            <option value="col_left">Cột trái</option>
+                            <option value="col_main">Cột giữa</option>
+                            <option value="top">Đầu trang</option>
+                            <option value="bottom">Cuối trang</option>
+                        </select>
+                        <button type="submit" class="y360-btn">Thêm vào trang</button>
+                    </form>
+                </details>
+                <small style="flex-basis:100%;">Module có sẵn: bấm "Gỡ" để bỏ khỏi trang, "Thêm lại" để hiện. Bấm "Lưu" để giữ vị trí và trạng thái.</small>
             </div>
 
             <div id="yblogtitle" class="y360-blog-banner">
@@ -78,11 +112,11 @@
                         <button #if="isOwner" type="button" id="y360-portal-edit-toggle" class="y360-btn y360-btn-secondary">⚙ {{ trans('y360.portal.edit_layout') }}</button>
                         <a #if="isOwner" class="y360-btn" href="/viet-bai">✍️ {{ trans('y360.nav.write') }}</a>
                         <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat-blog">🎨 Blog Studio</a>
-                        <form #if="!isOwner && count(authUser) > 0 && !isFavorite" method="post" action="/u/{{ blog['slug'] }}/yeu-thich" style="display:inline;">
+                        <form #if="!isOwner && count(authUser) > 0 && !isFavorite" method="post" action="/{{ blog['slug'] }}/yeu-thich" style="display:inline;">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
                             <button type="submit" class="y360-btn y360-btn-secondary">☆ {{ trans('y360.portal.add_favorite') }}</button>
                         </form>
-                        <form #if="!isOwner && count(authUser) > 0 && isFavorite" method="post" action="/u/{{ blog['slug'] }}/yeu-thich" style="display:inline;">
+                        <form #if="!isOwner && count(authUser) > 0 && isFavorite" method="post" action="/{{ blog['slug'] }}/yeu-thich" style="display:inline;">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
                             <input type="hidden" name="_method" value="DELETE">
                             <button type="submit" class="y360-btn y360-btn-secondary">{{ trans('y360.portal.remove_favorite') }}</button>
@@ -92,6 +126,7 @@
                 <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
                     <a class="is-active" href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
                     <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
                     <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
                     <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
@@ -99,39 +134,39 @@
 
             <div class="y360-portal-zone-top" data-portal-zone="top">
                 <div #foreach="zones['top'] as mod" #key="mod['module_key']">
-                    @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, csrfToken: csrfToken})
+                    @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
                 </div>
             </div>
 
             <div class="y360-portal-columns">
                 <div class="y360-portal-col y360-col-left" data-portal-zone="col_left">
                     <div #foreach="zones['col_left'] as mod" #key="mod['module_key']">
-                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, csrfToken: csrfToken})
+                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
                     </div>
                 </div>
 
                 <div class="y360-portal-col y360-col-main" data-portal-zone="col_main">
                     <div #foreach="zones['col_main'] as mod" #key="mod['module_key']">
-                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, csrfToken: csrfToken})
+                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
                     </div>
                 </div>
 
                 <div class="y360-portal-col y360-col-right" data-portal-zone="col_right">
                     <div #foreach="zones['col_right'] as mod" #key="mod['module_key']">
-                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, csrfToken: csrfToken})
+                        @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
                     </div>
                 </div>
             </div>
 
             <div class="y360-portal-zone-bottom" data-portal-zone="bottom">
                 <div #foreach="zones['bottom'] as mod" #key="mod['module_key']">
-                    @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, csrfToken: csrfToken})
+                    @include(__base__ + 'components.portal-module', {mod: mod, blog: blog, owner: owner, blogSettings: blogSettings, latestBlast: latestBlast, posts: posts, friends: friends, visitors: visitors, lists: lists, tags: tags, folders: folders, calendar: calendar, recentComments: recentComments, guestbookEntries: guestbookEntries, favoriteBlogs: favoriteBlogs, photos: photos, moodStrip: moodStrip, isFavorite: isFavorite, relationship: relationship, audioConfig: audioConfig, isOwner: isOwner, ownerOnline: ownerOnline, csrfToken: csrfToken})
                 </div>
             </div>
 
             <div class="y360-report-bar platform-protected-island">
-                <span>Không gian Blog cá nhân hóa · CSS cô lập bằng AST + @scope</span>
-                <form method="post" action="/u/{{ blog['slug'] }}/bao-cao" style="display:inline-flex;gap:6px;align-items:center;">
+                <span>{{ blogSettings['blog_title'] }} · Blog trên 360° Plus</span>
+                <form method="post" action="/{{ blog['slug'] }}/bao-cao" style="display:inline-flex;gap:6px;align-items:center;">
                     <input type="hidden" name="_token" value="{{ csrfToken }}">
                     <input type="hidden" name="reason" value="content_violation">
                     <button type="submit" class="y360-mini-btn">⚑ {{ trans('y360.portal.report_blog') }}</button>

@@ -28,7 +28,6 @@
 /storage/logs
 /storage/app/public
 /vendor
-vendor
 Homestead.json
 Homestead.yaml
 Thumbs.db
@@ -64,3 +63,6 @@ pnpm-debug.log*
 /dist/
 /dist-static/
 /.saola-dist-*/
+
+# Giao diện admin "material" (mẫu thương mại, không đưa lên repo công khai) — `saola:admin:sync` chép lại từ gói.
+/resources/saola/admin/themes/material/assets/vendor/

@@ -11,13 +11,18 @@
     friends: Record<string, any>[] = [],
     lists: Record<string, any>[] = [],
     favoriteBlogs: Record<string, any>[] = [],
-    isOwner: boolean = false
+    isOwner: boolean = false,
+    testimonials: Record<string, any>[] = [],
+    canWriteTestimonial: boolean = false,
+    reviews: Record<string, any>[] = [],
+    reviewsUrl: string = '',
+    formErrors: string[] = []
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice, blogCssUrl: blog['css_url'] })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
-    @section('meta:title', owner['display_name'] + ' — Hồ sơ Yahoo 360')
+    @section('meta:title', owner['display_name'] + ' — Hồ sơ — ' + __site['general']['website_name'])
     @block('content')
         <div
             id="blog-canvas"
@@ -39,6 +44,7 @@
                 <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
                     <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
                     <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
                     <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
                     <a class="is-active" href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
@@ -52,9 +58,10 @@
                             <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}" width="88" height="88">
                             <div>
                                 <h2 style="margin:0 0 4px;">{{ owner['display_name'] }}</h2>
-                                <div style="color:var(--y360-muted);">@{{ owner['username'] }}</div>
+                                <div style="color:var(--y360-muted);">{{ '@' + owner['username'] }}</div>
                             </div>
                         </div>
+                        <span #if="(owner['video_id'] ?? '') !== ''" class="y360-video"><iframe src="https://www.youtube-nocookie.com/embed/{{ owner['video_id'] }}" title="Video giới thiệu" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></span>
                         <p #if="owner['about'] !== ''" style="white-space:pre-line;">{{ owner['about'] }}</p>
                         <div #if="owner['location'] !== ''"><strong>{{ trans('y360.profile.location') }}:</strong> {{ owner['location'] }}</div>
                         <div #if="owner['birthday'] !== ''"><strong>{{ trans('y360.profile.birthday') }}:</strong> {{ owner['birthday'] }}</div>
@@ -82,6 +89,46 @@
                     </div>
                 </section>
             </div>
+
+            <section class="y360-box ycntmod">
+                <div class="y360-box-head rctop"><span>Lời giới thiệu từ bạn bè ({{ count(testimonials) }})</span></div>
+                <div class="y360-box-body mbd bd">
+                    <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                        <div #foreach="formErrors as err">{{ err }}</div>
+                    </div>
+                    <p #if="count(testimonials) === 0" style="color:var(--y360-muted);">Chưa có lời giới thiệu nào.</p>
+                    <div #foreach="testimonials as t" #key="t['id']" class="y360-activity">
+                        <a href="{{ t['url'] }}"><img src="{{ t['avatar'] }}" alt="{{ t['name'] }}"></a>
+                        <span style="flex:1;"><strong><a href="{{ t['url'] }}">{{ t['name'] }}</a></strong><span #if="t['pending']" class="y360-badge">Chờ duyệt</span> <span>{!! t['content_html'] !!}</span></span>
+                        <form #if="t['can_approve']" class="platform-protected-island" method="post" action="/loi-gioi-thieu/{{ t['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="PUT">
+                            <button type="submit" class="y360-mini-btn">Duyệt</button>
+                        </form>
+                        <form #if="t['can_delete']" class="platform-protected-island" method="post" action="/loi-gioi-thieu/{{ t['id'] }}">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <input type="hidden" name="_method" value="DELETE">
+                            <button type="submit" class="y360-mini-btn">Xóa</button>
+                        </form>
+                    </div>
+                    <form #if="canWriteTestimonial" method="post" action="/{{ blog['slug'] }}/loi-gioi-thieu" style="margin-top:10px;">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <div class="y360-field"><textarea class="y360-textarea" name="content" rows="3" maxlength="600" required aria-label="Lời giới thiệu" placeholder="Viết vài lời về {{ owner['display_name'] }}…"></textarea></div>
+                        <button type="submit" class="y360-btn">Gửi lời giới thiệu</button>
+                    </form>
+                </div>
+            </section>
+
+            <section #if="count(reviews) > 0" class="y360-box ycntmod">
+                <div class="y360-box-head rctop"><span>Đánh giá gần đây</span></div>
+                <div class="y360-box-body mbd bd">
+                    <div #foreach="reviews as r" #key="r['id']" class="y360-notice">
+                        <strong>{{ r['title'] }}</strong> <span class="y360-stars">{{ r['stars'] }}</span>
+                        <p>{!! r['content_html'] !!}</p>
+                    </div>
+                    <a href="{{ reviewsUrl }}">Xem tất cả →</a>
+                </div>
+            </section>
         </div>
     @endblock
 </template>

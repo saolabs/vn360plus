@@ -2,9 +2,9 @@
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldName =  '', $oldUsername =  '', $oldEmail =  '')
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
-    @section('meta:title', trans('y360.auth.register_title'))
+    @section('meta:title', trans('y360.auth.register_title') . ' — ' . $__site['general']['website_name'])
     @block('content')
         <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box']) @attr(['style' => 'max-width:500px;margin:16px auto;'])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])>

@@ -28,3 +28,13 @@ test('blog html sanitization strips script tags and onerror handlers while prese
     expect($post->content_html)->toContain('<strong>Chữ đậm</strong>');
     expect($post->content_html)->toContain('https://example.com/pic.jpg');
 });
+
+it('keeps words apart across block tags in excerpts', function () {
+    expect(app(\App\Modules\Blog\Services\HtmlSanitizer::class)->excerpt('<h3>Ngày ấy</h3><p>tán me.</p><p><b>Ch</b>ẳng<br>làm</p>'))
+        ->toBe('Ngày ấy tán me. Chẳng làm');
+});
+
+it('does not leave html entities in excerpts', function () {
+    expect(app(\App\Modules\Blog\Services\HtmlSanitizer::class)->excerpt('<p>có &lt;b&gt;thẻ&lt;/b&gt; &amp; dấu&nbsp;cách</p>'))
+        ->toBe('có <b>thẻ</b> & dấu cách');
+});

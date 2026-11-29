@@ -4,7 +4,9 @@ namespace App\Modules\Auth\Services;
 
 use App\Modules\User\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Saola\Core\Services\ModuleService;
 
@@ -24,6 +26,17 @@ class AuthService extends ModuleService implements AuthServiceInterface
         Auth::guard('web')->login($user);
 
         return $user;
+    }
+
+    /** Đặt mật khẩu mới và thu hồi mọi phiên, mã "ghi nhớ" và mã chat khác. */
+    public function setPassword(User $user, string $password, ?string $keepSessionId = null): void
+    {
+        $user->forceFill(['password' => $password, 'remember_token' => Str::random(60)])->save();
+        $user->tokens()->delete();
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $user->getKey())
+                ->when($keepSessionId, fn ($q) => $q->where('id', '!=', $keepSessionId))->delete();
+        }
     }
 
     public function attemptLogin(string $login, string $password, bool $remember, string $throttleKey): bool

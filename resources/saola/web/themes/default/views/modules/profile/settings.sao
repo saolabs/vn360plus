@@ -10,15 +10,15 @@
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.profile.settings_title'))
     @block('content')
         <div class="y360-settings-tabs">
             <a class="y360-tab-link is-active" href="/cai-dat">{{ trans('y360.blog_settings.tab_profile') }}</a>
             <a class="y360-tab-link" href="/cai-dat-blog">{{ trans('y360.blog_settings.tab_blog') }}</a>
-            <a #if="count(authUser) > 0" class="y360-tab-link" href="/u/{{ authUser['username'] }}/blog">{{ trans('y360.blog_settings.view_my_blog') }}</a>
-            <a #if="count(authUser) > 0" class="y360-tab-link" href="/u/{{ authUser['username'] }}">{{ trans('y360.blog_settings.view_my_360') }}</a>
+            <a #if="count(authUser) > 0" class="y360-tab-link" href="/{{ authUser['username'] }}/blog">{{ trans('y360.blog_settings.view_my_blog') }}</a>
+            <a #if="count(authUser) > 0" class="y360-tab-link" href="/{{ authUser['username'] }}">{{ trans('y360.blog_settings.view_my_360') }}</a>
         </div>
 
         <section class="y360-box">
@@ -67,6 +67,14 @@
                                 <input id="settings-tagline" class="y360-input" type="text" name="tagline" value="{{ profile['tagline'] }}" maxlength="160">
                             </div>
                             <div class="y360-field">
+                                <input type="hidden" name="show_online" value="0">
+                                <label style="display:inline-flex;align-items:center;gap:6px;font-weight:400;"><input type="checkbox" name="show_online" value="1" @checked(profile['show_online'])> Cho bạn bè thấy khi tôi đang trực tuyến</label>
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-video">Video giới thiệu (link YouTube, hiện ở trang hồ sơ)</label>
+                                <input id="settings-video" class="y360-input" type="url" name="intro_video" value="{{ profile['intro_video'] }}" maxlength="200" placeholder="https://www.youtube.com/watch?v=…">
+                            </div>
+                            <div class="y360-field">
                                 <label for="settings-about">{{ trans('y360.profile.about_me') }}</label>
                                 <textarea id="settings-about" class="y360-textarea" name="about" rows="4" maxlength="3000">{{ profile['about'] }}</textarea>
                             </div>
@@ -96,10 +104,10 @@
                                     <div class="y360-box-body">
                                         <div class="y360-field">
                                             <label>Tiêu đề ({{ list['type'] }})</label>
-                                            <input class="y360-input" type="text" name="lists[{{ list['type'] }}][title]" value="{{ list['title'] }}" maxlength="100">
+                                            <input class="y360-input" type="text" name="lists[{{ list['type'] }}][title]" aria-label="Tiêu đề danh sách {{ list['type'] }}" value="{{ list['title'] }}" maxlength="100">
                                         </div>
                                         <div class="y360-field" style="margin-bottom:0;">
-                                            <textarea class="y360-textarea" name="lists[{{ list['type'] }}][items_text]" rows="3" maxlength="2000">{{ list['items_text'] }}</textarea>
+                                            <textarea class="y360-textarea" name="lists[{{ list['type'] }}][items_text]" aria-label="Các mục trong danh sách {{ list['type'] }}, mỗi dòng một mục" rows="3" maxlength="2000">{{ list['items_text'] }}</textarea>
                                         </div>
                                     </div>
                                 </div>
@@ -110,6 +118,29 @@
                             </div>
                         </div>
                     </div>
+                </form>
+            </div>
+        </section>
+
+        <section class="y360-box" id="doi-mat-khau" style="max-width:460px;">
+            <div class="y360-box-head"><span>Đổi mật khẩu</span></div>
+            <div class="y360-box-body">
+                <form method="post" action="/cai-dat/mat-khau">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input type="hidden" name="_method" value="PUT">
+                    <div class="y360-field">
+                        <label for="pw-current">Mật khẩu hiện tại</label>
+                        <input id="pw-current" class="y360-input" type="password" name="current_password" required autocomplete="current-password">
+                    </div>
+                    <div class="y360-field">
+                        <label for="pw-new">Mật khẩu mới (ít nhất 8 ký tự)</label>
+                        <input id="pw-new" class="y360-input" type="password" name="password" required minlength="8" autocomplete="new-password">
+                    </div>
+                    <div class="y360-field">
+                        <label for="pw-new2">Nhập lại mật khẩu mới</label>
+                        <input id="pw-new2" class="y360-input" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="y360-btn">Đổi mật khẩu</button>
                 </form>
             </div>
         </section>

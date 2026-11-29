@@ -122,6 +122,7 @@ class CssAstSanitizer
         $ruleCount = 0;
         $keyframeRenames = [];
         $compiledBlocks = [];
+        $pageDecls = [];
 
         // Collect valid @keyframes names first so animation-name references stay scoped per blog.
         foreach ($ast as $node) {
@@ -208,6 +209,7 @@ class CssAstSanitizer
                 if ($rendered !== null) {
                     $compiledBlocks[] = $rendered;
                     $ruleCount++;
+                    $pageDecls = [...$pageDecls, ...$this->pageBackground($node, $keyframeRenames)];
                 }
             }
         }
@@ -226,12 +228,43 @@ class CssAstSanitizer
             .$body
             ."\n}";
 
+        // Như Yahoo 360 cũ, nền khai cho `body` phủ cả trang chứ không chỉ khung blog. Nằm ngoài @scope nhưng
+        // chỉ gồm thuộc tính nền: không thể ẩn, dời hay phủ khung của nền tảng; chân trang giữ nền sáng để đọc được.
+        if ($pageDecls !== []) {
+            $page = ".y360-shell:has(#blog-canvas[data-blog-id=\"{$blogId}\"])";
+            $fixed = array_filter($pageDecls, fn (string $d) => str_contains($d, 'url(') || str_contains($d, 'gradient(')) !== [];
+            // Ảnh nền cố định theo cửa sổ để phần trong và ngoài khung blog khớp liền nhau.
+            if ($fixed) {
+                $pageDecls[] = 'background-attachment: fixed;';
+                $scoped = "#blog-canvas[data-blog-id=\"{$blogId}\"] { background-attachment: fixed; }\n".$scoped;
+            }
+            $scoped = $page.' { '.implode(' ', $pageDecls)." }\n".$page." .y360-footer { background: rgba(255, 255, 255, 0.92); }\n".$scoped;
+        }
+
         return [
             'css' => $scoped,
             'hash' => hash('sha256', $scoped),
             'warnings' => array_values(array_unique($warnings)),
             'rule_count' => $ruleCount,
         ];
+    }
+
+    /**
+     * Khai báo nền của quy tắc chọn đúng `body`, `html` hoặc `:root` (không kèm gì thêm).
+     *
+     * @return list<string>
+     */
+    private function pageBackground(array $rule, array $keyframeRenames): array
+    {
+        $selectors = $this->splitTopLevelCommas(trim($this->decodeCssEscapes((string) ($rule['prelude'] ?? ''))));
+        if (array_filter($selectors, fn (string $s) => in_array(strtolower(trim($s)), ['body', 'html', ':root'], true)) === []) {
+            return [];
+        }
+        $background = array_values(array_filter($rule['declarations'] ?? [], fn (array $d) => in_array(strtolower(trim($d['prop'])),
+            ['background', 'background-color', 'background-image', 'background-repeat', 'background-size', 'background-position'], true)));
+        $ignored = []; // đã cảnh báo khi biên dịch quy tắc chính
+
+        return $this->sanitizeDeclarations($background, $keyframeRenames, $ignored);
     }
 
     /**

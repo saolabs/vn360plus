@@ -2,7 +2,7 @@
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $pageContext =  'guestbook', $blog =  [], $owner =  [], $blogSettings =  [], $audioConfig =  [], $guestbookEntries =  [], $isOwner =  false)
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.portal.guestbook_title') . ' — ' . $blogSettings['blog_title'])
     @block('content')
@@ -21,8 +21,9 @@
                 <nav @class([$__VIEW_ID__ . '-scontent-112', 'y360-blog-subnav']) @attr(['aria-label' => 'Điều hướng trong Blog'])>
                     <a @class([$__VIEW_ID__ . '-scontent-1121']) @attr(['href' => $blog['home_url']])>{{ trans('y360.portal.nav_home') }}</a>
                     <a @class([$__VIEW_ID__ . '-scontent-1122']) @attr(['href' => $blog['entries_url']])>{{ trans('y360.portal.nav_entries') }}</a>
-                    <a @class([$__VIEW_ID__ . '-scontent-1123', 'is-active']) @attr(['href' => $blog['guestbook_url']])>{{ trans('y360.portal.nav_guestbook') }}</a>
-                    <a @class([$__VIEW_ID__ . '-scontent-1124']) @attr(['href' => $blog['profile_url']])>{{ trans('y360.portal.nav_profile') }}</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1123']) @attr(['href' => ($blog['home_url']).'/album'])>Album ảnh</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1124', 'is-active']) @attr(['href' => $blog['guestbook_url']])>{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1125']) @attr(['href' => $blog['profile_url']])>{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
             </div>
 
@@ -45,7 +46,7 @@
 
                     @startMarker('reactive', 'scontent-122r2', ['stateKey' => ['authUser'], 'type' => 'if'])
                     @if(count($authUser) > 0)
-<form @class([$__VIEW_ID__ . '-scontent-122r2k11']) @attr(['method' => 'post', 'action' => '/u/'.($blog['slug']).'/guestbook', 'style' => 'margin-bottom:16px;'])>
+<form @class([$__VIEW_ID__ . '-scontent-122r2k11']) @attr(['method' => 'post', 'action' => '/'.($blog['slug']).'/guestbook', 'style' => 'margin-bottom:16px;'])>
                         <input @class([$__VIEW_ID__ . '-scontent-122r2k111']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                         <div @class([$__VIEW_ID__ . '-scontent-122r2k112', 'y360-field'])>
                             <textarea @class([$__VIEW_ID__ . '-scontent-122r2k1121', 'y360-textarea']) @attr(['name' => 'content', 'rows' => '3', 'maxlength' => '600', 'required' => true, 'placeholder' => trans('y360.portal.guestbook_placeholder')])></textarea>
@@ -98,7 +99,7 @@
 @endif
 @endMarker('reactive', "scontent-122l5121r1-{$entry['id']}")
                             </div>
-                            <p @class([$__VIEW_ID__ . "-scontent-122l5122-{$entry['id']}"]) @attr(['style' => 'margin:6px 0 0;white-space:pre-line;'])>@startMarker('output', "scontent-122l5122o1-{$entry['id']}"){{ $entry['content'] }}@endMarker('output', "scontent-122l5122o1-{$entry['id']}")</p>
+                            <p @class([$__VIEW_ID__ . "-scontent-122l5122-{$entry['id']}"]) @attr(['style' => 'margin:6px 0 0;white-space:pre-line;'])>@startMarker('output', "scontent-122l5122o1-{$entry['id']}"){!! $entry['content_html'] !!}@endMarker('output', "scontent-122l5122o1-{$entry['id']}")</p>
                         </div>
                     </div>
 @endforeach

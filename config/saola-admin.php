@@ -6,9 +6,9 @@ return [
         'enabled' => env('SAOLA_ADMIN_ENABLED', false),
         'prefix' => 'admin',
         'guard' => 'web',
-        'login_route' => null,
+        'login_route' => 'login',
         'ability' => 'access-admin',
-        'brand' => 'Saola Admin',
+        'brand' => '360° Plus Admin',
         'ui_catalog' => false, // Read-only Material component catalogue; normal panel authorization applies.
         'home_page' => 'users', // Menu key opened at /{prefix}; null = first menu the user may open.
         'theme' => 'classic', // Presentation source: resources/saola/admin/themes/{theme}/.
@@ -21,7 +21,7 @@ return [
         'email_attribute' => 'email',
         'avatar_attribute' => null,
         'subtitle_attribute' => null,
-        'profile_route' => 'web.users.profile',
+        'profile_route' => 'web.profile.settings',
         'settings_route' => null,
         'logout_route' => null, // Host POST/DELETE route. Never turn logout into a GET link.
     ],
@@ -48,8 +48,8 @@ return [
         'system_write_ability' => 'update-system-settings',
         'connection' => null,
         'table' => 'saola_settings',
-        'content_locales' => ['en', 'vi'],
-        'default_locale' => 'en',
+        'content_locales' => ['vi'],
+        'default_locale' => 'vi',
     ],
     'language' => [
         'connection' => null,

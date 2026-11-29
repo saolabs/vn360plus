@@ -5,6 +5,13 @@ use Illuminate\Support\Facades\Route;
 use Saola\Core\Support\SPA;
 use Saola\Core\System;
 
+// Địa chỉ cũ /u/ten-blog/... chuyển vĩnh viễn sang /ten-blog/...
+Route::get('/u/{path}', function (\Illuminate\Http\Request $request, string $path) {
+    $query = $request->getQueryString();
+
+    return redirect('/'.ltrim($path, '/').($query ? '?'.$query : ''), 301);
+})->where('path', '[A-Za-z0-9].*');
+
 SPA::active();
 SPA::resetRoutes();
 System::context('admin')?->pushLaravelRoute();

@@ -2,7 +2,7 @@
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $profile =  [], $themes =  [], $lists =  [])
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.profile.settings_title'))
     @block('content')
@@ -11,12 +11,12 @@
             <a @class([$__VIEW_ID__ . '-scontent-12', 'y360-tab-link']) @attr(['href' => '/cai-dat-blog'])>{{ trans('y360.blog_settings.tab_blog') }}</a>
             @startMarker('reactive', 'scontent-1r1', ['stateKey' => ['authUser'], 'type' => 'if'])
             @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-scontent-1r1k11', 'y360-tab-link']) @attr(['href' => '/u/'.($authUser['username']).'/blog'])>{{ trans('y360.blog_settings.view_my_blog') }}</a>
+<a @class([$__VIEW_ID__ . '-scontent-1r1k11', 'y360-tab-link']) @attr(['href' => '/'.($authUser['username']).'/blog'])>{{ trans('y360.blog_settings.view_my_blog') }}</a>
 @endif
 @endMarker('reactive', 'scontent-1r1')
             @startMarker('reactive', 'scontent-1r2', ['stateKey' => ['authUser'], 'type' => 'if'])
             @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-scontent-1r2k11', 'y360-tab-link']) @attr(['href' => '/u/'.($authUser['username'])])>{{ trans('y360.blog_settings.view_my_360') }}</a>
+<a @class([$__VIEW_ID__ . '-scontent-1r2k11', 'y360-tab-link']) @attr(['href' => '/'.($authUser['username'])])>{{ trans('y360.blog_settings.view_my_360') }}</a>
 @endif
 @endMarker('reactive', 'scontent-1r2')
         </div>
@@ -83,53 +83,84 @@
                                 <input @class([$__VIEW_ID__ . '-scontent-2213222', 'y360-input']) @attr(['id' => 'settings-tagline', 'type' => 'text', 'name' => 'tagline', 'value' => $profile['tagline'], 'maxlength' => '160'])>
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-221323', 'y360-field'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-2213231']) @attr(['for' => 'settings-about'])>@startMarker('output', 'scontent-2213231o1'){{ trans('y360.profile.about_me') }}@endMarker('output', 'scontent-2213231o1')</label>
-                                <textarea @class([$__VIEW_ID__ . '-scontent-2213232', 'y360-textarea']) @attr(['id' => 'settings-about', 'name' => 'about', 'rows' => '4', 'maxlength' => '3000'])>{{ $profile['about'] }}</textarea>
+                                <input @class([$__VIEW_ID__ . '-scontent-2213231']) @attr(['type' => 'hidden', 'name' => 'show_online', 'value' => '0'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-2213232']) @attr(['style' => 'display:inline-flex;align-items:center;gap:6px;font-weight:400;'])><input @class([$__VIEW_ID__ . '-scontent-22132321']) @attr(['type' => 'checkbox', 'name' => 'show_online', 'value' => '1']) @checked($profile['show_online'])> Cho bạn bè thấy khi tôi đang trực tuyến</label>
                             </div>
-                            <div @class([$__VIEW_ID__ . '-scontent-221324']) @attr(['style' => 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;'])>
-                                <div @class([$__VIEW_ID__ . '-scontent-2213241', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22132411']) @attr(['for' => 'settings-location'])>@startMarker('output', 'scontent-22132411o1'){{ trans('y360.profile.location') }}@endMarker('output', 'scontent-22132411o1')</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-22132412', 'y360-input']) @attr(['id' => 'settings-location', 'type' => 'text', 'name' => 'location', 'value' => $profile['location'], 'maxlength' => '100'])>
+                            <div @class([$__VIEW_ID__ . '-scontent-221324', 'y360-field'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-2213241']) @attr(['for' => 'settings-video'])>Video giới thiệu (link YouTube, hiện ở trang hồ sơ)</label>
+                                <input @class([$__VIEW_ID__ . '-scontent-2213242', 'y360-input']) @attr(['id' => 'settings-video', 'type' => 'url', 'name' => 'intro_video', 'value' => $profile['intro_video'], 'maxlength' => '200', 'placeholder' => 'https://www.youtube.com/watch?v=…'])>
+                            </div>
+                            <div @class([$__VIEW_ID__ . '-scontent-221325', 'y360-field'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-2213251']) @attr(['for' => 'settings-about'])>@startMarker('output', 'scontent-2213251o1'){{ trans('y360.profile.about_me') }}@endMarker('output', 'scontent-2213251o1')</label>
+                                <textarea @class([$__VIEW_ID__ . '-scontent-2213252', 'y360-textarea']) @attr(['id' => 'settings-about', 'name' => 'about', 'rows' => '4', 'maxlength' => '3000'])>{{ $profile['about'] }}</textarea>
+                            </div>
+                            <div @class([$__VIEW_ID__ . '-scontent-221326']) @attr(['style' => 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;'])>
+                                <div @class([$__VIEW_ID__ . '-scontent-2213261', 'y360-field'])>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22132611']) @attr(['for' => 'settings-location'])>@startMarker('output', 'scontent-22132611o1'){{ trans('y360.profile.location') }}@endMarker('output', 'scontent-22132611o1')</label>
+                                    <input @class([$__VIEW_ID__ . '-scontent-22132612', 'y360-input']) @attr(['id' => 'settings-location', 'type' => 'text', 'name' => 'location', 'value' => $profile['location'], 'maxlength' => '100'])>
                                 </div>
-                                <div @class([$__VIEW_ID__ . '-scontent-2213242', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22132421']) @attr(['for' => 'settings-birthday'])>@startMarker('output', 'scontent-22132421o1'){{ trans('y360.profile.birthday') }}@endMarker('output', 'scontent-22132421o1')</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-22132422', 'y360-input']) @attr(['id' => 'settings-birthday', 'type' => 'date', 'name' => 'birthday', 'value' => $profile['birthday']])>
+                                <div @class([$__VIEW_ID__ . '-scontent-2213262', 'y360-field'])>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22132621']) @attr(['for' => 'settings-birthday'])>@startMarker('output', 'scontent-22132621o1'){{ trans('y360.profile.birthday') }}@endMarker('output', 'scontent-22132621o1')</label>
+                                    <input @class([$__VIEW_ID__ . '-scontent-22132622', 'y360-input']) @attr(['id' => 'settings-birthday', 'type' => 'date', 'name' => 'birthday', 'value' => $profile['birthday']])>
                                 </div>
-                                <div @class([$__VIEW_ID__ . '-scontent-2213243', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22132431']) @attr(['for' => 'settings-gender'])>@startMarker('output', 'scontent-22132431o1'){{ trans('y360.profile.gender') }}@endMarker('output', 'scontent-22132431o1')</label>
-                                    <select @class([$__VIEW_ID__ . '-scontent-22132432', 'y360-select']) @attr(['id' => 'settings-gender', 'name' => 'gender'])>
-                                        <option @class([$__VIEW_ID__ . '-scontent-221324321']) @attr(['value' => '']) @selected($profile['gender'] === '')>-- Chọn --</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-221324322']) @attr(['value' => 'nam']) @selected($profile['gender'] === 'nam')>Nam</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-221324323']) @attr(['value' => 'nu']) @selected($profile['gender'] === 'nu')>Nữ</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-221324324']) @attr(['value' => 'khac']) @selected($profile['gender'] === 'khac')>Khác</option>
+                                <div @class([$__VIEW_ID__ . '-scontent-2213263', 'y360-field'])>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22132631']) @attr(['for' => 'settings-gender'])>@startMarker('output', 'scontent-22132631o1'){{ trans('y360.profile.gender') }}@endMarker('output', 'scontent-22132631o1')</label>
+                                    <select @class([$__VIEW_ID__ . '-scontent-22132632', 'y360-select']) @attr(['id' => 'settings-gender', 'name' => 'gender'])>
+                                        <option @class([$__VIEW_ID__ . '-scontent-221326321']) @attr(['value' => '']) @selected($profile['gender'] === '')>-- Chọn --</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-221326322']) @attr(['value' => 'nam']) @selected($profile['gender'] === 'nam')>Nam</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-221326323']) @attr(['value' => 'nu']) @selected($profile['gender'] === 'nu')>Nữ</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-221326324']) @attr(['value' => 'khac']) @selected($profile['gender'] === 'khac')>Khác</option>
                                     </select>
                                 </div>
                             </div>
 
-                            <h3 @class([$__VIEW_ID__ . '-scontent-221325']) @attr(['style' => 'margin:14px 0 8px;'])>@startMarker('output', 'scontent-221325o1'){{ trans('y360.profile.lists') }}@endMarker('output', 'scontent-221325o1') (mỗi dòng 1 mục)</h3>
-                            <div @class([$__VIEW_ID__ . '-scontent-221326']) @attr(['style' => 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;'])>
-                                @startMarker('reactive', 'scontent-221326l1', ['stateKey' => ['lists'], 'type' => 'foreach'])
+                            <h3 @class([$__VIEW_ID__ . '-scontent-221327']) @attr(['style' => 'margin:14px 0 8px;'])>@startMarker('output', 'scontent-221327o1'){{ trans('y360.profile.lists') }}@endMarker('output', 'scontent-221327o1') (mỗi dòng 1 mục)</h3>
+                            <div @class([$__VIEW_ID__ . '-scontent-221328']) @attr(['style' => 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;'])>
+                                @startMarker('reactive', 'scontent-221328l1', ['stateKey' => ['lists'], 'type' => 'foreach'])
                                 @foreach($lists as $list)
-<div @class([$__VIEW_ID__ . "-scontent-221326l11-{$list['type']}", 'y360-box']) @attr(['style' => 'margin-bottom:0;'])>
-                                    <div @class([$__VIEW_ID__ . "-scontent-221326l111-{$list['type']}", 'y360-box-body'])>
-                                        <div @class([$__VIEW_ID__ . "-scontent-221326l1111-{$list['type']}", 'y360-field'])>
-                                            <label @class([$__VIEW_ID__ . "-scontent-221326l11111-{$list['type']}"])>Tiêu đề (@startMarker('output', "scontent-221326l11111o1-{$list['type']}"){{ $list['type'] }}@endMarker('output', "scontent-221326l11111o1-{$list['type']}"))</label>
-                                            <input @class([$__VIEW_ID__ . "-scontent-221326l11112-{$list['type']}", 'y360-input']) @attr(['type' => 'text', 'name' => 'lists['.($list['type']).'][title]', 'value' => $list['title'], 'maxlength' => '100'])>
+<div @class([$__VIEW_ID__ . "-scontent-221328l11-{$list['type']}", 'y360-box']) @attr(['style' => 'margin-bottom:0;'])>
+                                    <div @class([$__VIEW_ID__ . "-scontent-221328l111-{$list['type']}", 'y360-box-body'])>
+                                        <div @class([$__VIEW_ID__ . "-scontent-221328l1111-{$list['type']}", 'y360-field'])>
+                                            <label @class([$__VIEW_ID__ . "-scontent-221328l11111-{$list['type']}"])>Tiêu đề (@startMarker('output', "scontent-221328l11111o1-{$list['type']}"){{ $list['type'] }}@endMarker('output', "scontent-221328l11111o1-{$list['type']}"))</label>
+                                            <input @class([$__VIEW_ID__ . "-scontent-221328l11112-{$list['type']}", 'y360-input']) @attr(['type' => 'text', 'name' => 'lists['.($list['type']).'][title]', 'aria-label' => 'Tiêu đề danh sách '.($list['type']), 'value' => $list['title'], 'maxlength' => '100'])>
                                         </div>
-                                        <div @class([$__VIEW_ID__ . "-scontent-221326l1112-{$list['type']}", 'y360-field']) @attr(['style' => 'margin-bottom:0;'])>
-                                            <textarea @class([$__VIEW_ID__ . "-scontent-221326l11121-{$list['type']}", 'y360-textarea']) @attr(['name' => 'lists['.($list['type']).'][items_text]', 'rows' => '3', 'maxlength' => '2000'])>{{ $list['items_text'] }}</textarea>
+                                        <div @class([$__VIEW_ID__ . "-scontent-221328l1112-{$list['type']}", 'y360-field']) @attr(['style' => 'margin-bottom:0;'])>
+                                            <textarea @class([$__VIEW_ID__ . "-scontent-221328l11121-{$list['type']}", 'y360-textarea']) @attr(['name' => 'lists['.($list['type']).'][items_text]', 'aria-label' => 'Các mục trong danh sách '.($list['type']).', mỗi dòng một mục', 'rows' => '3', 'maxlength' => '2000'])>{{ $list['items_text'] }}</textarea>
                                         </div>
                                     </div>
                                 </div>
 @endforeach
-@endMarker('reactive', 'scontent-221326l1')
+@endMarker('reactive', 'scontent-221328l1')
                             </div>
 
-                            <div @class([$__VIEW_ID__ . '-scontent-221327']) @attr(['style' => 'margin-top:16px;'])>
-                                <button @class([$__VIEW_ID__ . '-scontent-2213271', 'y360-btn']) @attr(['type' => 'submit'])>@startMarker('output', 'scontent-2213271o1'){{ trans('y360.profile.save_settings') }}@endMarker('output', 'scontent-2213271o1')</button>
+                            <div @class([$__VIEW_ID__ . '-scontent-221329']) @attr(['style' => 'margin-top:16px;'])>
+                                <button @class([$__VIEW_ID__ . '-scontent-2213291', 'y360-btn']) @attr(['type' => 'submit'])>@startMarker('output', 'scontent-2213291o1'){{ trans('y360.profile.save_settings') }}@endMarker('output', 'scontent-2213291o1')</button>
                             </div>
                         </div>
                     </div>
+                </form>
+            </div>
+        </section>
+
+        <section @class([$__VIEW_ID__ . '-scontent-3', 'y360-box']) @attr(['id' => 'doi-mat-khau', 'style' => 'max-width:460px;'])>
+            <div @class([$__VIEW_ID__ . '-scontent-31', 'y360-box-head'])><span @class([$__VIEW_ID__ . '-scontent-311'])>Đổi mật khẩu</span></div>
+            <div @class([$__VIEW_ID__ . '-scontent-32', 'y360-box-body'])>
+                <form @class([$__VIEW_ID__ . '-scontent-321']) @attr(['method' => 'post', 'action' => '/cai-dat/mat-khau'])>
+                    <input @class([$__VIEW_ID__ . '-scontent-3211']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
+                    <input @class([$__VIEW_ID__ . '-scontent-3212']) @attr(['type' => 'hidden', 'name' => '_method', 'value' => 'PUT'])>
+                    <div @class([$__VIEW_ID__ . '-scontent-3213', 'y360-field'])>
+                        <label @class([$__VIEW_ID__ . '-scontent-32131']) @attr(['for' => 'pw-current'])>Mật khẩu hiện tại</label>
+                        <input @class([$__VIEW_ID__ . '-scontent-32132', 'y360-input']) @attr(['id' => 'pw-current', 'type' => 'password', 'name' => 'current_password', 'required' => true, 'autocomplete' => 'current-password'])>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-3214', 'y360-field'])>
+                        <label @class([$__VIEW_ID__ . '-scontent-32141']) @attr(['for' => 'pw-new'])>Mật khẩu mới (ít nhất 8 ký tự)</label>
+                        <input @class([$__VIEW_ID__ . '-scontent-32142', 'y360-input']) @attr(['id' => 'pw-new', 'type' => 'password', 'name' => 'password', 'required' => true, 'minlength' => '8', 'autocomplete' => 'new-password'])>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-scontent-3215', 'y360-field'])>
+                        <label @class([$__VIEW_ID__ . '-scontent-32151']) @attr(['for' => 'pw-new2'])>Nhập lại mật khẩu mới</label>
+                        <input @class([$__VIEW_ID__ . '-scontent-32152', 'y360-input']) @attr(['id' => 'pw-new2', 'type' => 'password', 'name' => 'password_confirmation', 'required' => true, 'minlength' => '8', 'autocomplete' => 'new-password'])>
+                    </div>
+                    <button @class([$__VIEW_ID__ . '-scontent-3216', 'y360-btn']) @attr(['type' => 'submit'])>Đổi mật khẩu</button>
                 </form>
             </div>
         </section>

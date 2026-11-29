@@ -14,7 +14,7 @@
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice, blogCssUrl: blog['css_url'] })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.portal.guestbook_title') + ' — ' + blogSettings['blog_title'])
     @block('content')
@@ -38,6 +38,7 @@
                 <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
                     <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
                     <a href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
                     <a class="is-active" href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
                     <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
@@ -52,7 +53,7 @@
                         <div #foreach="formErrors as err">{{ err }}</div>
                     </div>
 
-                    <form #if="count(authUser) > 0" method="post" action="/u/{{ blog['slug'] }}/guestbook" style="margin-bottom:16px;">
+                    <form #if="count(authUser) > 0" method="post" action="/{{ blog['slug'] }}/guestbook" style="margin-bottom:16px;">
                         <input type="hidden" name="_token" value="{{ csrfToken }}">
                         <div class="y360-field">
                             <textarea class="y360-textarea" name="content" rows="3" maxlength="600" required placeholder="{{ trans('y360.portal.guestbook_placeholder') }}"></textarea>
@@ -85,7 +86,7 @@
                                     <button type="submit" class="y360-btn y360-btn-secondary">Xóa</button>
                                 </form>
                             </div>
-                            <p style="margin:6px 0 0;white-space:pre-line;">{{ entry['content'] }}</p>
+                            <p style="margin:6px 0 0;white-space:pre-line;">{!! entry['content_html'] !!}</p>
                         </div>
                     </div>
                 </div>

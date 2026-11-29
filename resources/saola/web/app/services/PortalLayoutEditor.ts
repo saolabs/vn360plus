@@ -20,6 +20,12 @@ function getCsrfToken(): string {
     return meta?.content || '';
 }
 
+// View bọc mỗi module trong một <div> riêng, nên di chuyển phải chuyển cả khối bọc (con trực tiếp của vùng).
+function unitOf(mod: HTMLElement): HTMLElement {
+    const parent = mod.parentElement;
+    return parent && !parent.hasAttribute('data-portal-zone') ? parent : mod;
+}
+
 class PortalLayoutEditorManager {
     private editMode = false;
     private undoStack: LayoutSnapshot[] = [];
@@ -46,14 +52,16 @@ class PortalLayoutEditorManager {
             return;
         }
         toggleBtn.dataset.bound = '1';
+        // Trang mới (điều hướng SPA) luôn bắt đầu ở chế độ xem.
+        this.editMode = false;
 
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('edit_layout') === '1') {
-            this.setEditMode(canvas, toolbar, toggleBtn, true);
+            this.setEditMode(canvas, toggleBtn, true);
         }
 
         toggleBtn.addEventListener('click', () => {
-            this.setEditMode(canvas, toolbar, toggleBtn, !this.editMode);
+            this.setEditMode(canvas, toggleBtn, !this.editMode);
         });
 
         const presetSelect = document.getElementById('y360-edit-preset-select') as HTMLSelectElement | null;
@@ -86,12 +94,12 @@ class PortalLayoutEditorManager {
 
         this.bindZoneDropTargets(canvas);
         this.bindModuleControls(canvas);
+        this.bindAutosaveForms(canvas);
     }
 
-    private setEditMode(canvas: HTMLElement, toolbar: HTMLElement, toggleBtn: HTMLElement, active: boolean): void {
+    private setEditMode(canvas: HTMLElement, toggleBtn: HTMLElement, active: boolean): void {
         this.editMode = active;
         canvas.classList.toggle('y360-edit-mode', active);
-        toolbar.style.display = active ? 'flex' : 'none';
         toggleBtn.textContent = active ? '✕ Thoát Bố trí' : '⚙ Bố trí';
 
         canvas.querySelectorAll<HTMLElement>('.y360-portal-module').forEach((modEl) => {
@@ -134,7 +142,7 @@ class PortalLayoutEditorManager {
 
         if (!cols.includes('col_right') && rightEl && leftEl) {
             Array.from(rightEl.querySelectorAll<HTMLElement>('.y360-portal-module')).forEach((m) => {
-                leftEl.appendChild(m);
+                leftEl.appendChild(unitOf(m));
             });
             rightEl.style.display = 'none';
         } else if (rightEl) {
@@ -143,7 +151,7 @@ class PortalLayoutEditorManager {
 
         if (!cols.includes('col_left') && leftEl && rightEl) {
             Array.from(leftEl.querySelectorAll<HTMLElement>('.y360-portal-module')).forEach((m) => {
-                rightEl.appendChild(m);
+                rightEl.appendChild(unitOf(m));
             });
             leftEl.style.display = 'none';
         } else if (leftEl) {
@@ -158,7 +166,7 @@ class PortalLayoutEditorManager {
             if (!container) return;
             (snap.zones[zone] || []).forEach((key) => {
                 const mod = canvas.querySelector<HTMLElement>(`.y360-portal-module[data-module-key="${key}"]`);
-                if (mod) container.appendChild(mod);
+                if (mod) container.appendChild(unitOf(mod));
             });
         });
     }
@@ -201,18 +209,20 @@ class PortalLayoutEditorManager {
             const toggleVisBtn = mod.querySelector<HTMLButtonElement>('[data-mod-action="toggle-visible"]');
 
             upBtn?.addEventListener('click', () => {
-                const prev = mod.previousElementSibling;
-                if (prev && mod.parentElement) {
+                const unit = unitOf(mod);
+                const prev = unit.previousElementSibling;
+                if (prev) {
                     this.pushSnapshot(canvas);
-                    mod.parentElement.insertBefore(mod, prev);
+                    prev.before(unit);
                 }
             });
 
             downBtn?.addEventListener('click', () => {
-                const next = mod.nextElementSibling;
-                if (next && mod.parentElement) {
+                const unit = unitOf(mod);
+                const next = unit.nextElementSibling;
+                if (next) {
                     this.pushSnapshot(canvas);
-                    mod.parentElement.insertBefore(next, mod);
+                    next.after(unit);
                 }
             });
 
@@ -224,7 +234,7 @@ class PortalLayoutEditorManager {
                 const nextContainer = canvas.querySelector<HTMLElement>(`[data-portal-zone="${nextZone}"]`);
                 if (nextContainer) {
                     this.pushSnapshot(canvas);
-                    nextContainer.appendChild(mod);
+                    nextContainer.appendChild(unitOf(mod));
                 }
             });
 
@@ -239,7 +249,23 @@ class PortalLayoutEditorManager {
                 const visible = mod.dataset.isVisible !== '0';
                 mod.dataset.isVisible = visible ? '0' : '1';
                 mod.classList.toggle('is-module-hidden', visible);
-                toggleVisBtn.textContent = visible ? 'Hiện lại' : 'Ẩn khối';
+                toggleVisBtn.textContent = visible ? 'Thêm lại' : 'Gỡ';
+            });
+        });
+    }
+
+    // Thêm/xóa module tải lại trang, nên lưu bố cục đang sửa trước khi gửi form.
+    private bindAutosaveForms(canvas: HTMLElement): void {
+        canvas.querySelectorAll<HTMLFormElement>('form[data-layout-autosave]').forEach((form) => {
+            if (form.dataset.bound === '1') return;
+            form.dataset.bound = '1';
+            form.addEventListener('submit', (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) return;
+                void this.persistLayout(canvas).then((saved) => {
+                    if (saved) form.submit();
+                });
             });
         });
     }
@@ -269,9 +295,9 @@ class PortalLayoutEditorManager {
 
                 const afterEl = this.findDropAfterElement(zoneEl, ev.clientY);
                 if (afterEl) {
-                    zoneEl.insertBefore(dragged, afterEl);
+                    unitOf(afterEl).before(unitOf(dragged));
                 } else {
-                    zoneEl.appendChild(dragged);
+                    zoneEl.appendChild(unitOf(dragged));
                 }
             });
         });
@@ -314,7 +340,7 @@ class PortalLayoutEditorManager {
         }
     }
 
-    private async persistLayout(canvas: HTMLElement): Promise<void> {
+    private async persistLayout(canvas: HTMLElement): Promise<boolean> {
         const statusEl = document.getElementById('y360-layout-save-status');
         const snap = this.collectSnapshot(canvas);
         const modulesMeta: Record<string, { hide_title: boolean; is_visible: boolean }> = {};
@@ -348,8 +374,10 @@ class PortalLayoutEditorManager {
                 throw new Error(`HTTP ${res.status}`);
             }
             if (statusEl) statusEl.textContent = '✓ Đã lưu bố cục thành công!';
+            return true;
         } catch {
             if (statusEl) statusEl.textContent = '✗ Lỗi khi lưu bố cục.';
+            return false;
         }
     }
 }

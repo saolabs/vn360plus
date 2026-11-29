@@ -13,9 +13,13 @@
     calendar: Record<string, any> = {},
     recentComments: Record<string, any>[] = [],
     guestbookEntries: Record<string, any>[] = [],
+    photos: Record<string, any>[] = [],
+    moodStrip: Record<string, any>[] = [],
+    isFavorite: boolean = false,
     favoriteBlogs: Record<string, any>[] = [],
     relationship: Record<string, any> = {},
     audioConfig: Record<string, any> = {},
+    ownerOnline: boolean = false,
     isOwner: boolean = false,
     csrfToken: string = ''
 )
@@ -30,8 +34,8 @@
         data-is-visible="{{ mod['is_visible'] ? '1' : '0' }}"
     >
         <div class="y360-box-head rctop">
-            <span class="y360-mod-drag-handle" title="Kéo thanh tiêu đề để sắp xếp">
-                <span class="y360-drag-grip">⋮⋮</span>
+            <span class="y360-mod-drag-handle" title="{{ isOwner ? 'Kéo thanh tiêu đề để sắp xếp' : '' }}">
+                <span #if="isOwner" class="y360-drag-grip">⋮⋮</span>
                 <span class="y360-mod-title-text">{{ mod['title'] }}</span>
             </span>
             <div #if="isOwner" class="y360-mod-edit-controls platform-protected-island">
@@ -39,7 +43,14 @@
                 <button type="button" class="y360-mini-btn" data-mod-action="down" title="Xuống">↓</button>
                 <button type="button" class="y360-mini-btn" data-mod-action="switch-col" title="Chuyển cột">⇄</button>
                 <button type="button" class="y360-mini-btn" data-mod-action="toggle-title">{{ mod['hide_title'] ? 'Hiện tiêu đề' : 'Ẩn tiêu đề' }}</button>
-                <button type="button" class="y360-mini-btn" data-mod-action="toggle-visible">{{ mod['is_visible'] ? 'Ẩn khối' : 'Hiện lại' }}</button>
+                <button type="button" class="y360-mini-btn" data-mod-action="toggle-visible">{{ mod['is_visible'] ? 'Gỡ' : 'Thêm lại' }}</button>
+                <a #if="mod['module_type'] === 'custom_rich'" class="y360-mini-btn" href="/cai-dat-blog#tab-layout">Sửa</a>
+                <form #if="mod['module_type'] === 'custom_rich'" method="post" action="/cai-dat-blog/modules/{{ mod['module_key'] }}" data-layout-autosave data-confirm="Xóa hẳn module này?">
+                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <input type="hidden" name="return" value="blog">
+                    <button type="submit" class="y360-mini-btn">Xóa</button>
+                </form>
             </div>
         </div>
 
@@ -57,17 +68,30 @@
             </div>
 
             <div #if="mod['module_type'] === 'profile'">
-                <div style="display:flex;gap:12px;align-items:center;">
-                    <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}" width="88" height="88">
-                    <div>
-                        <h2 style="margin:0 0 4px;font-size:16px;">{{ owner['display_name'] }}</h2>
-                        <div style="color:var(--y360-muted);">@{{ owner['username'] }}</div>
-                        <span #if="owner['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
-                        <p #if="owner['tagline'] !== ''" style="margin:6px 0 0;font-style:italic;">{{ owner['tagline'] }}</p>
-                    </div>
+                <div class="y360-profile-card">
+                    <a class="y360-gbtn" href="{{ blog['home_url'] }}">🏠 Trang chủ</a>
+                    <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}" width="130" height="130">
+                    <a class="y360-nick" href="{{ blog['profile_url'] }}">{{ owner['display_name'] }}</a>
+                    <div class="y360-muted">{{ '@' + owner['username'] }}</div>
+                    <div #if="ownerOnline" class="y360-online">Đang trực tuyến</div>
+                    <span #if="owner['is_plus']" class="y360-badge">{{ trans('y360.profile.plus_badge') }}</span>
+                    <p #if="owner['tagline'] !== ''" style="margin:6px 0 0;font-style:italic;">{{ owner['tagline'] }}</p>
                 </div>
-                <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-                    <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat">{{ trans('y360.nav.settings') }}</a>
+                <div class="y360-profile-actions">
+                    <a #if="isOwner" class="y360-btn y360-btn-secondary" href="/cai-dat">Sửa hồ sơ</a>
+                    <form #if="relationship['status'] !== 'guest' && relationship['status'] !== 'self' && !isFavorite" method="post" action="/{{ blog['slug'] }}/yeu-thich">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="y360-btn y360-btn-secondary">Blog ưa thích</button>
+                    </form>
+                    <form #if="relationship['status'] === 'blocked'" method="post" action="/ban-be/{{ owner['username'] }}/chan">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="DELETE">
+                        <button type="submit" class="y360-btn y360-btn-secondary">Bỏ chặn</button>
+                    </form>
+                    <form #if="relationship['status'] !== 'guest' && relationship['status'] !== 'self' && relationship['status'] !== 'blocked'" method="post" action="/ban-be/{{ owner['username'] }}/chan">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <button type="submit" class="y360-btn y360-btn-secondary">Chặn</button>
+                    </form>
                     <form #if="relationship['status'] === 'none'" method="post" action="/ban-be/{{ owner['username'] }}">
                         <input type="hidden" name="_token" value="{{ csrfToken }}">
                         <button type="submit" class="y360-btn">{{ trans('y360.profile.add_friend') }}</button>
@@ -97,14 +121,27 @@
             </div>
 
             <div #if="mod['module_type'] === 'calendar'">
-                <div style="font-weight:700;margin-bottom:6px;display:flex;justify-content:space-between;">
-                    <span>{{ calendar['month_label'] }}</span>
-                    <a href="{{ blog['entries_url'] }}?month={{ calendar['month_param'] }}">Xem tháng</a>
+                <div class="y360-cal-head">
+                    <a href="{{ blog['entries_url'] }}?month={{ calendar['month_param'] }}">{{ calendar['month_label'] }}</a>
                 </div>
-                <div style="font-size:12px;color:var(--y360-muted);">
-                    Hôm nay: ngày {{ calendar['today'] }} · Ngày có bài:
-                    <span #if="count(calendar['active_days']) === 0">chưa có</span>
-                    <span #foreach="calendar['active_days'] as d" class="y360-badge" style="margin-right:4px;">{{ d }}</span>
+                <div class="y360-cal">
+                    <b>S</b><b>M</b><b>T</b><b>W</b><b>T</b><b>F</b><b>S</b>
+                    <span #foreach="calendar['cells'] as c" #key="c['key']" class="{{ c['has'] ? 'has-post' : '' }}">{{ c['day'] }}</span>
+                </div>
+            </div>
+
+            <div #if="mod['module_type'] === 'latest'">
+                <p #if="count(posts) === 0" style="margin:0;">Chưa có bài.</p>
+                <ul class="y360-bullets">
+                    <li #foreach="posts as p" #key="p['id']"><a href="{{ p['url'] }}">{{ p['title'] }}</a></li>
+                </ul>
+            </div>
+
+            <div #if="mod['module_type'] === 'moods'">
+                <p #if="count(moodStrip) === 0" style="margin:0;color:var(--y360-muted);">Chưa có tâm trạng nào.</p>
+                <p #if="count(moodStrip) > 0" style="margin:0 0 8px;">Các bài gần đây (cũ → mới)</p>
+                <div class="y360-moods">
+                    <a #foreach="moodStrip as md" #key="md['id']" href="{{ md['url'] }}" title="{{ md['mood'] }} · {{ md['published_label'] }}" aria-label="{{ md['mood'] }}: {{ md['title'] }}">{{ md['mood_icon'] }}</a>
                 </div>
             </div>
 
@@ -159,10 +196,11 @@
                     <div>
                         <div>
                             <span class="y360-badge">{{ latestBlast['mood_symbol'] }} {{ latestBlast['mood_label'] }}</span>
-                            <span>{{ latestBlast['content'] }}</span>
+                            <span>{!! latestBlast['content_html'] !!}</span>
                         </div>
-                        <div style="font-size:11px;color:var(--y360-muted);margin-top:4px;">
-                            {{ latestBlast['created_label'] }}
+                        <div style="font-size:12px;color:var(--y360-muted);margin-top:4px;">
+                            {{ latestBlast['created_label'] }} ·
+                            <a href="{{ latestBlast['url'] }}">Trả lời ({{ latestBlast['reply_count'] }})</a>
                             <span #if="latestBlast['link'] !== ''"> · <a href="{{ latestBlast['link'] }}" target="_blank" rel="noopener noreferrer">{{ latestBlast['link'] }}</a></span>
                         </div>
                     </div>
@@ -170,25 +208,32 @@
             </div>
 
             <div #if="mod['module_type'] === 'entries'">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.profile.view_all_posts') }}</a>
-                    <a href="{{ blog['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
-                </div>
+                <form class="y360-entry-search" method="get" action="{{ blog['entries_url'] }}">
+                    <input type="search" name="q" aria-label="Tìm bài viết">
+                    <button type="submit" class="y360-gbtn">Tìm</button>
+                </form>
                 <p #if="count(posts) === 0">{{ trans('y360.profile.no_posts') }}</p>
-                <article #foreach="posts as post" #key="post['id']" class="y360-post-card {{ post['is_highlighted'] ? 'is-highlighted' : '' }}">
-                    <h3 style="margin:0 0 4px;">
+                <article #foreach="posts as post" #key="post['id']" class="y360-post-card y360-entry {{ post['is_highlighted'] ? 'is-highlighted' : '' }}">
+                    <h3>
+                        <span #if="post['mood_icon'] !== ''" class="y360-entry-mood" title="{{ post['mood'] }}">{{ post['mood_icon'] }}</span>
                         <span #if="post['is_highlighted']" class="y360-highlight-star" title="{{ trans('y360.portal.highlighted_badge') }}">★</span>
                         <a href="{{ post['url'] }}">{{ post['title'] }}</a>
                     </h3>
-                    <div class="y360-post-meta">
-                        <span>{{ post['published_label'] }}</span>
-                        <span class="y360-badge">{{ post['visibility_label'] }}</span>
-                        <span #if="post['folder_name'] !== ''" class="y360-badge">📁 {{ post['folder_name'] }}</span>
-                        <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
-                        <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
+                    <div class="y360-entry-meta">
+                        <span>Đăng ngày: {{ post['published_label'] }}</span>
+                        <span #if="post['folder_name'] !== ''">Thư mục: <a href="{{ blog['entries_url'] }}?folder={{ post['folder_slug'] }}">{{ post['folder_name'] }}</a></span>
                     </div>
-                    <p style="margin:0;">{{ post['excerpt'] }}</p>
+                    <p>{{ post['excerpt'] }}</p>
+                    <div class="y360-entry-foot">
+                        <span>{{ post['visibility_label'] }}</span> |
+                        <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span> |
+                        <a href="{{ post['url'] }}#comments">Lời bình ({{ post['comment_count'] }})</a>
+                    </div>
                 </article>
+                <div class="y360-pagebar">
+                    <a href="{{ blog['entries_url'] }}">{{ trans('y360.profile.view_all_posts') }}</a>
+                    <a href="{{ blog['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
+                </div>
             </div>
 
             <div #if="mod['module_type'] === 'music'" class="y360-music-box">
@@ -220,7 +265,7 @@
                 <p #if="count(guestbookEntries) === 0" style="margin:0 0 8px;color:var(--y360-muted);">Chưa có lưu bút nào.</p>
                 <div #foreach="guestbookEntries as gb" #key="gb['id']" style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px dashed var(--y360-border);">
                     <div><strong><a href="{{ gb['author_url'] }}">{{ gb['author_name'] }}</a></strong> <small style="color:var(--y360-muted);">{{ gb['created_label'] }}</small></div>
-                    <div style="font-size:12px;white-space:pre-line;">{{ gb['content'] }}</div>
+                    <div style="font-size:12px;white-space:pre-line;">{!! gb['content_html'] !!}</div>
                 </div>
                 <a href="{{ blog['guestbook_url'] }}" class="y360-btn y360-btn-secondary">Mở Sổ lưu bút →</a>
             </div>
@@ -254,10 +299,24 @@
                 </ul>
             </div>
 
+            <div #if="mod['module_type'] === 'photos'">
+                <p #if="count(photos) === 0" style="margin:0 0 8px;color:var(--y360-muted);">Album chưa có ảnh.</p>
+                <div class="y360-photo-thumbs">
+                    <a #foreach="photos as ph" #key="ph['id']" href="{{ ph['page_url'] }}">
+                        <img src="{{ ph['url'] }}" alt="{{ ph['caption'] !== '' ? ph['caption'] : ph['album'] }}" loading="lazy">
+                    </a>
+                </div>
+                <a href="{{ blog['home_url'] }}/album">Xem album →</a>
+            </div>
+
             <div #if="mod['module_type'] === 'counter'">
                 <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
                     <span>{{ trans('y360.portal.pageviews') }}:</span>
                     <strong>{{ blog['pageview_count'] }}</strong>
+                </div>
+                <div #foreach="blog['stats'] ?? [] as st" #key="st['key']" style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                    <span>{{ st['label'] }}:</span>
+                    <strong>{{ st['value'] }}</strong>
                 </div>
                 <div style="display:flex;justify-content:space-between;">
                     <span>{{ trans('y360.portal.online_now') }}:</span>

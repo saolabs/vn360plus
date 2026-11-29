@@ -2,6 +2,7 @@
 
 namespace App\Modules\BlogPortal\Services;
 
+use App\Support\SiteSettings;
 use App\Modules\Blast\Services\BlastServiceInterface;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Services\PostServiceInterface;
@@ -13,14 +14,19 @@ use App\Modules\BlogPortal\Models\FavoriteBlog;
 use App\Modules\BlogPortal\Models\Folder;
 use App\Modules\BlogPortal\Models\GuestbookEntry;
 use App\Modules\BlogPortal\Models\LayoutRevision;
+use App\Modules\BlogPortal\Models\MediaAsset;
+use App\Modules\BlogPortal\Models\Testimonial;
+use App\Modules\Reviews\Models\Review;
 use App\Modules\Comments\Models\Comment;
 use App\Modules\Friends\Services\FriendServiceInterface;
 use App\Modules\Lists\Services\UserListServiceInterface;
 use App\Modules\User\Models\User;
 use App\Modules\Visitors\Services\VisitorServiceInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -178,6 +184,11 @@ class BlogPortalService
         Cache::forget("y360:blog:modules:{$blog->getKey()}");
     }
 
+    public function invalidateUserBlog(int $userId): void
+    {
+        Blog::query()->where('user_id', $userId)->get()->each(fn (Blog $blog) => $this->invalidateBlogCache($blog));
+    }
+
     public function cacheVersion(Blog $blog): int
     {
         return (int) Cache::get('y360:blog:v:'.$blog->getKey(), 1);
@@ -189,16 +200,21 @@ class BlogPortalService
         $hash = substr((string) ($theme?->css_hash ?: sha1((string) ($theme?->updated_at ?? ''))), 0, 12);
         $ver = $this->cacheVersion($blog);
 
-        return '/u/'.$blog->slug.'/theme.css?v='.$ver.'-'.$hash;
+        return '/'.$blog->slug.'/theme.css?v='.$ver.'-'.$hash;
     }
 
     public function recordPageviewAndOnline(Blog $blog, Request $request, ?User $viewer): array
     {
         if ($request->hasSession()) {
+            // Mỗi phiên tính một lượt cho mỗi blog mỗi ngày.
             $seen = (array) $request->session()->get('y360_viewed_blogs', []);
-            if (! in_array($blog->getKey(), $seen, true)) {
+            $mark = $blog->getKey().'@'.today()->toDateString();
+            if (! in_array($mark, $seen, true)) {
                 $blog->increment('pageview_count');
-                $seen[] = $blog->getKey();
+                $day = ['blog_id' => $blog->getKey(), 'day' => today()->toDateString()];
+                DB::table('blog_daily_stats')->insertOrIgnore($day + ['views' => 0]);
+                DB::table('blog_daily_stats')->where($day)->increment('views');
+                $seen[] = $mark;
                 $request->session()->put('y360_viewed_blogs', $seen);
                 $blog->refresh();
             }
@@ -218,16 +234,32 @@ class BlogPortalService
         ];
     }
 
+    /** @return list<array{key: string, label: string, value: int}> */
+    private function blogStats(Blog $blog, ?User $viewer): array
+    {
+        $views = fn ($day) => (int) DB::table('blog_daily_stats')->where('blog_id', $blog->getKey())->where('day', $day->toDateString())->value('views');
+        $posts = Post::query()->where('user_id', $blog->user_id)->visibleTo($viewer);
+
+        return array_map(fn (array $row) => ['key' => $row[0], 'label' => $row[1], 'value' => $row[2]], [
+            ['today', 'Hôm nay', $views(today())],
+            ['yesterday', 'Hôm qua', $views(today()->subDay())],
+            ['posts', 'Bài viết', (clone $posts)->count()],
+            ['comments', 'Lời bình', Comment::query()->whereIn('post_id', (clone $posts)->select('id'))->count()],
+            ['photos', 'Hình ảnh', $this->visiblePhotos($blog, $viewer)->count()],
+        ]);
+    }
+
     /**
      * Xây dựng Design Tokens (tầng 1) + Sanitized Custom CSS với AST Prefixing + @scope (tầng 2).
      */
-    public function buildThemeCss(Blog $blog): string
+    public function buildThemeCss(Blog $blog, ?string $previewCss = null): string
     {
         $blog->loadMissing(['user', 'activeTheme']);
-        $theme = $blog->activeTheme;
+        // Xem thử: thay cả màu đã chọn lẫn CSS riêng bằng nền mặc định cộng CSS xem thử.
+        $theme = $previewCss === null ? $blog->activeTheme : null;
         $user = $blog->user;
 
-        $baseId = (string) ($theme?->base_preset_id ?? $user->effectiveTheme());
+        $baseId = $previewCss === null ? (string) ($theme?->base_preset_id ?? $user->effectiveTheme()) : 'classic';
         $tokens = array_merge(
             $this->defaultTokensForTheme($baseId),
             is_array($theme?->design_tokens) ? $theme->design_tokens : []
@@ -283,7 +315,7 @@ class BlogPortalService
             ."  --blog-cursor: {$cursorCss};\n"
             ."}\n";
 
-        $sanitizedCustom = (string) ($theme?->sanitized_css ?? '');
+        $sanitizedCustom = $previewCss ?? (string) ($theme?->sanitized_css ?? '');
         if ($sanitizedCustom !== '') {
             $css .= "\n".$sanitizedCustom."\n";
         }
@@ -292,7 +324,7 @@ class BlogPortalService
     }
 
     /**
-     * Dựng toàn bộ dữ liệu Portal đa cột + module cho trang chủ Blog 360° Plus (/u/{slug}).
+     * Dựng toàn bộ dữ liệu Portal đa cột + module cho trang chủ Blog 360° Plus (/{slug}).
      */
     public function portalHomeData(Blog $blog, ?User $viewer, Request $request): array
     {
@@ -404,11 +436,12 @@ class BlogPortalService
                 'css_url' => $this->themeCssUrl($blog),
                 'pageview_count' => $metrics['pageview_count'],
                 'online_count' => $metrics['online_count'],
-                'home_url' => '/u/'.$blog->slug,
-                'entries_url' => '/u/'.$blog->slug.'/blog',
-                'guestbook_url' => '/u/'.$blog->slug.'/guestbook',
-                'profile_url' => '/u/'.$blog->slug.'/profile',
-                'rss_url' => '/u/'.$blog->slug.'/rss',
+                'stats' => $this->blogStats($blog, $viewer),
+                'home_url' => '/'.$blog->slug,
+                'entries_url' => '/'.$blog->slug.'/blog',
+                'guestbook_url' => '/'.$blog->slug.'/guestbook',
+                'profile_url' => '/'.$blog->slug.'/profile',
+                'rss_url' => '/'.$blog->slug.'/rss',
                 'banner_width' => $bannerWidth ?? 960,
                 'banner_height' => $bannerHeight ?? 200,
             ],
@@ -420,14 +453,15 @@ class BlogPortalService
             'owner' => [
                 ...$owner->toSummaryArray(),
                 'about' => (string) ($owner->about ?? ''),
+                'video_id' => \App\Modules\Blog\Services\VideoEmbed::id($owner->intro_video),
                 'location' => (string) ($owner->location ?? ''),
                 'birthday' => $owner->birthday?->format('d/m/Y') ?? '',
                 'gender' => $genderLabel,
                 'header_image_url' => $owner->headerImageUrl() ?? '',
                 'blog_title' => $blogSettings['blog_title'],
                 'blog_description' => $blogSettings['blog_description'],
-                'blog_url' => '/u/'.$blog->slug.'/blog',
-                'rss_url' => '/u/'.$blog->slug.'/rss',
+                'blog_url' => '/'.$blog->slug.'/blog',
+                'rss_url' => '/'.$blog->slug.'/rss',
             ],
             'blogSettings' => $blogSettings,
             'latestBlast' => $latestBlast,
@@ -441,7 +475,11 @@ class BlogPortalService
             'recentComments' => $recentComments,
             'guestbookEntries' => $guestbook,
             'favoriteBlogs' => $favorites,
-            'relationship' => $this->friendService->relationshipStatus($viewer, $owner),
+            'photos' => array_slice($this->albumPhotos($blog, $viewer), 0, 6),
+            // Dải tâm trạng: cũ → mới, lấy từ các bài đang hiển thị.
+            'moodStrip' => array_values(array_reverse(array_filter($recentPosts, fn (array $p) => $p['mood_icon'] !== ''))),
+            'relationship' => $relationship = $this->friendService->relationshipStatus($viewer, $owner),
+            'ownerOnline' => $relationship['status'] === 'accepted' && $owner->isOnline(),
             'isFavorite' => $isFavorite,
             'isOwner' => $isOwner,
         ];
@@ -469,10 +507,10 @@ class BlogPortalService
                 'css_url' => $this->themeCssUrl($blog),
                 'pageview_count' => $metrics['pageview_count'],
                 'online_count' => $metrics['online_count'],
-                'home_url' => '/u/'.$blog->slug,
-                'entries_url' => '/u/'.$blog->slug.'/blog',
-                'guestbook_url' => '/u/'.$blog->slug.'/guestbook',
-                'profile_url' => '/u/'.$blog->slug.'/profile',
+                'home_url' => '/'.$blog->slug,
+                'entries_url' => '/'.$blog->slug.'/blog',
+                'guestbook_url' => '/'.$blog->slug.'/guestbook',
+                'profile_url' => '/'.$blog->slug.'/profile',
             ],
             'owner' => $owner->toSummaryArray(),
             'blogSettings' => $this->effectiveBlogSummary($blog, $owner),
@@ -482,10 +520,135 @@ class BlogPortalService
         ];
     }
 
+    /** Ảnh người xem được thấy trong blog, theo quyền của từng album. */
+    public function visiblePhotos(Blog $blog, ?User $viewer): Builder
+    {
+        $hidden = app(AlbumAccess::class)->hidden($blog, $viewer);
+
+        return MediaAsset::query()
+            ->where('blog_id', $blog->getKey())
+            ->where('kind', 'photo')
+            ->when($hidden !== [], fn ($q) => $q->where(fn ($w) => $w->whereNull('album')->orWhereNotIn('album', $hidden)));
+    }
+
+    /**
+     * Mới nhất trước.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function albumPhotos(Blog $blog, ?User $viewer, ?string $album = null): array
+    {
+        return $this->visiblePhotos($blog, $viewer)
+            ->when($album !== null && $album !== '', fn ($q) => $q->where('album', $album))
+            ->withCount('comments')
+            ->latest('id')
+            ->limit(200)
+            ->get()
+            ->map(fn (MediaAsset $a) => [
+                'id' => (int) $a->getKey(),
+                'url' => $a->url(),
+                'page_url' => '/'.$blog->slug.'/album/'.$a->getKey(),
+                'comment_count' => (int) $a->comments_count,
+                'album' => (string) $a->album,
+                'caption' => (string) $a->caption,
+                'width' => (int) $a->width,
+                'height' => (int) $a->height,
+            ])
+            ->values()
+            ->all();
+    }
+
+    public function albumPageData(Blog $blog, ?User $viewer, Request $request): array
+    {
+        $base = $this->guestbookPageData($blog, $viewer, $request);
+        unset($base['guestbookEntries']);
+        $active = trim((string) $request->query('album', ''));
+        $settings = app(AlbumAccess::class)->settings($blog);
+
+        return [
+            ...$base,
+            'pageContext' => 'album',
+            'activeAlbum' => $active,
+            'albums' => $this->visiblePhotos($blog, $viewer)->whereNotNull('album')->distinct()->orderBy('album')->pluck('album')
+                ->map(fn ($name) => [
+                    'name' => (string) $name,
+                    'url' => '/'.$blog->slug.'/album?album='.rawurlencode((string) $name),
+                    'visibility' => $settings[$name] ?? 'public',
+                ])
+                ->all(),
+            'photos' => $this->albumPhotos($blog, $viewer, $active),
+        ];
+    }
+
+    public function photoPageData(Blog $blog, MediaAsset $photo, ?User $viewer, Request $request): array
+    {
+        $base = $this->guestbookPageData($blog, $viewer, $request);
+        unset($base['guestbookEntries']);
+        $me = (int) $viewer?->getKey();
+        $blocks = app(\App\Modules\Friends\Services\BlockService::class);
+        $hidden = $viewer ? $blocks->hiddenIds($viewer) : [];
+        $album = fn () => $this->visiblePhotos($blog, $viewer)->where('album', $photo->album);
+        $next = $album()->where('id', '<', $photo->getKey())->max('id');
+        $prev = $album()->where('id', '>', $photo->getKey())->min('id');
+        $url = fn ($id) => $id ? '/'.$blog->slug.'/album/'.$id : '';
+
+        return [
+            ...$base,
+            'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+            'pageContext' => 'album',
+            'photo' => [
+                'id' => (int) $photo->getKey(),
+                'url' => $photo->url(),
+                'caption' => (string) $photo->caption,
+                'album' => (string) $photo->album,
+                'album_url' => '/'.$blog->slug.'/album?album='.rawurlencode((string) $photo->album),
+                'prev_url' => $url($prev),
+                'next_url' => $url($next),
+            ],
+            'photoComments' => $photo->comments()->with('user')->get()
+                ->reject(fn ($c) => in_array((int) $c->user_id, $hidden, true))
+                ->map(fn ($c) => [
+                    'id' => (int) $c->getKey(),
+                    'content' => (string) $c->content,
+                    'content_html' => \App\Support\Emoticons::text($c->content),
+                    'name' => (string) $c->user?->effectiveDisplayName(),
+                    'url' => '/'.$c->user?->username,
+                    'avatar' => (string) $c->user?->smallAvatarUrl(),
+                    'time_label' => SiteSettings::date($c->created_at, true),
+                    'can_delete' => $me !== 0 && ($me === (int) $c->user_id || $me === (int) $blog->user_id),
+                ])->values()->all(),
+            'canComment' => $viewer !== null && ! $blocks->between($me, (int) $blog->user_id),
+        ];
+    }
+
     public function profileSubPageData(Blog $blog, ?User $viewer, Request $request): array
     {
         $base = $this->portalHomeData($blog, $viewer, $request);
         $base['pageContext'] = 'profile';
+        $owner = $blog->user;
+        $me = (int) $viewer?->getKey();
+        $isOwner = $me === (int) $owner->getKey();
+        $hidden = $viewer ? app(\App\Modules\Friends\Services\BlockService::class)->hiddenIds($viewer) : [];
+        // Lời chưa duyệt chỉ chủ hồ sơ và người viết thấy.
+        $base['testimonials'] = Testimonial::query()->with('author')->where('subject_id', $owner->getKey())
+            ->whereNotIn('author_id', $hidden)
+            ->when(! $isOwner, fn ($q) => $q->where(fn ($w) => $w->whereNotNull('approved_at')->orWhere('author_id', $me)))
+            ->latest('id')->limit(50)->get()
+            ->map(fn (Testimonial $t) => [
+                'id' => (int) $t->getKey(),
+                'content' => (string) $t->content,
+                'content_html' => \App\Support\Emoticons::text($t->content),
+                'pending' => $t->approved_at === null,
+                'name' => $t->author->effectiveDisplayName(),
+                'url' => '/'.$t->author->username,
+                'avatar' => $t->author->smallAvatarUrl(),
+                'can_approve' => $isOwner && $t->approved_at === null,
+                'can_delete' => $isOwner || $me === (int) $t->author_id,
+            ])->values()->all();
+        $base['canWriteTestimonial'] = ($base['relationship']['status'] ?? '') === 'accepted';
+        $base['reviews'] = Review::query()->with('user')->where('user_id', $owner->getKey())->latest('id')->limit(5)->get()
+            ->map(fn (Review $r) => $r->toCard())->values()->all();
+        $base['reviewsUrl'] = '/danh-gia?cua='.$owner->username;
 
         return $base;
     }
@@ -590,7 +753,7 @@ class BlogPortalService
                 'music_url' => (string) old('music_url', $summary['music_url']),
             ],
             'blogId' => (int) $blog->getKey(),
-            'designTokens' => $tokens,
+            'designTokens' => [...$tokens, 'blur_px' => (int) ($tokens['module_backdrop_blur'] ?? 0)],
             'rawCustomCss' => (string) old('raw_custom_css', (string) ($theme?->raw_custom_css ?? '')),
             'sanitizedCssPreview' => (string) ($theme?->sanitized_css ?? ''),
             'audioConfig' => $audio,
@@ -614,9 +777,9 @@ class BlogPortalService
     public function syncFromLegacyBlogSettings(User $user, array $data): Blog
     {
         $blog = $this->ensureBlogForUser($user);
-        $preset = isset($data['layout_preset'])
-            ? $this->layoutSchema->resolvePreset((string) $data['layout_preset'])
-            : $this->layoutSchema->resolvePreset((string) ($data['blog_layout'] ?? $blog->layout_preset));
+        $preset = $this->layoutSchema->resolvePreset(
+            (string) ($data['layout_preset'] ?? $data['blog_layout'] ?? $blog->layout_preset)
+        );
 
         $validKeys = $blog->modules()->pluck('module_key')->all();
         $schema = $this->layoutSchema->switchPreset(
@@ -662,7 +825,8 @@ class BlogPortalService
             'lists' => (bool) ($data['show_lists'] ?? false),
             'tags' => (bool) ($data['show_tags'] ?? false),
         ];
-        foreach ($toggleMap as $type => $visible) {
+        $hasToggles = array_intersect_key($data, array_flip(['show_blast', 'show_about', 'show_friends', 'show_visitors', 'show_lists', 'show_tags'])) !== [];
+        foreach ($hasToggles ? $toggleMap : [] as $type => $visible) {
             BlogModule::query()
                 ->where('blog_id', $blog->getKey())
                 ->where('module_type', $type)
@@ -675,7 +839,9 @@ class BlogPortalService
         $customTitle = trim((string) ($data['custom_box_title'] ?? 'Góc chủ nhà')) ?: 'Góc chủ nhà';
         $customMod = $blog->modules()->where('module_key', 'custom_1')->first();
 
-        if ($showCustom || $customMod) {
+        $hasCustomBox = array_key_exists('show_custom_box', $data) || array_key_exists('custom_box_content', $data);
+
+        if ($hasCustomBox && ($showCustom || $customMod)) {
             $doc = $this->blocks->fromLegacyText($customContent);
             if ($customMod) {
                 $customMod->update([
@@ -712,9 +878,11 @@ class BlogPortalService
 
         // Sync theme tokens preset
         if ($blog->activeTheme) {
+            // Đổi theme nền thì lấy bảng màu mới; giữ nguyên theme thì giữ màu đã chỉnh.
+            $themeChanged = $blog->activeTheme->base_preset_id !== $user->effectiveTheme();
             $tokens = array_merge(
                 $this->defaultTokensForTheme($user->effectiveTheme()),
-                is_array($blog->activeTheme->design_tokens) ? $blog->activeTheme->design_tokens : [],
+                ! $themeChanged && is_array($blog->activeTheme->design_tokens) ? $blog->activeTheme->design_tokens : [],
                 [
                     'blog_font' => (string) ($user->blog_font ?: 'tahoma'),
                     'blog_bg_pattern' => (string) ($user->blog_bg_pattern ?: 'none'),
@@ -844,7 +1012,7 @@ class BlogPortalService
         $presetDefaults = $this->defaultTokensForTheme($baseTheme);
 
         // Nếu đổi theme nền và không gửi token màu riêng thì áp dụng bộ token của theme mới
-        $resetColors = ! empty($data['apply_preset_tokens']);
+        $resetColors = ! empty($data['apply_preset_tokens']) || $theme->base_preset_id !== $baseTheme;
         $tokens = $resetColors ? $presetDefaults : array_merge($presetDefaults, $existingTokens);
 
         foreach ([
@@ -856,7 +1024,9 @@ class BlogPortalService
             'blog_link_color',
             'blog_border_color',
         ] as $colorKey) {
-            if (! empty($data[$colorKey])) {
+            // Khi đổi theme, ô màu chưa sửa vẫn mang màu theme cũ: bỏ qua, chỉ nhận màu người dùng đổi.
+            $untouched = $resetColors && strcasecmp((string) ($data[$colorKey] ?? ''), (string) ($existingTokens[$colorKey] ?? '')) === 0;
+            if (! $untouched && ! empty($data[$colorKey])) {
                 $tokens[$colorKey] = $this->sanitizeCssValue((string) $data[$colorKey], (string) ($presetDefaults[$colorKey] ?? '#ffffff'));
             }
         }
@@ -1198,7 +1368,7 @@ class BlogPortalService
             'slug' => (string) $f->slug,
             'description' => (string) ($f->description ?? ''),
             'count' => (int) ($counts[$f->getKey()] ?? 0),
-            'url' => '/u/'.$blog->slug.'/blog?folder='.$f->slug,
+            'url' => '/'.$blog->slug.'/blog?folder='.$f->slug,
         ])->values()->all();
     }
 
@@ -1218,6 +1388,12 @@ class BlogPortalService
             ->values()
             ->all();
 
+        // Lưới lịch bắt đầu từ Chủ nhật như bản gốc.
+        $cells = [];
+        for ($i = -$start->dayOfWeek + 1; $i <= $end->day; $i++) {
+            $cells[] = ['key' => 'c'.$i, 'day' => $i > 0 ? (string) $i : '', 'has' => in_array($i, $daysWithPosts, true)];
+        }
+
         return [
             'month_label' => 'Tháng '.$now->format('m/Y'),
             'month_param' => $now->format('Y-m'),
@@ -1225,6 +1401,7 @@ class BlogPortalService
             'start_weekday' => (int) $start->dayOfWeekIso, // 1=Mon..7=Sun
             'today' => (int) $now->day,
             'active_days' => $daysWithPosts,
+            'cells' => $cells,
         ];
     }
 
@@ -1248,10 +1425,10 @@ class BlogPortalService
             ->map(fn (Comment $c) => [
                 'id' => (int) $c->getKey(),
                 'author_name' => $c->user?->effectiveDisplayName() ?? '',
-                'author_url' => $c->user ? '/u/'.$c->user->username : '/',
+                'author_url' => $c->user ? '/'.$c->user->username : '/',
                 'excerpt' => Str::limit((string) $c->content, 70),
                 'post_title' => (string) ($c->post?->title ?? ''),
-                'post_url' => $c->post ? $c->post->url() : '/u/'.$owner->username.'/blog',
+                'post_url' => $c->post ? $c->post->url() : '/'.$owner->username.'/blog',
                 'created_label' => $c->created_at?->diffForHumans() ?? '',
             ])
             ->values()
@@ -1278,12 +1455,13 @@ class BlogPortalService
             ->map(fn (GuestbookEntry $entry) => [
                 'id' => (int) $entry->getKey(),
                 'content' => (string) $entry->content,
+                'content_html' => \App\Support\Emoticons::text($entry->content),
                 'is_private' => (bool) $entry->is_private,
                 'author_name' => $entry->author?->effectiveDisplayName() ?? '',
                 'author_username' => (string) ($entry->author?->username ?? ''),
-                'author_avatar' => $entry->author?->avatarUrl() ?? '/static/saola/brand/default-avatar.svg',
-                'author_url' => $entry->author ? '/u/'.$entry->author->username : '/',
-                'created_label' => $entry->created_at?->format('d/m/Y H:i') ?? '',
+                'author_avatar' => $entry->author?->smallAvatarUrl() ?? '/static/saola/brand/default-avatar-small.svg',
+                'author_url' => $entry->author ? '/'.$entry->author->username : '/',
+                'created_label' => SiteSettings::date($entry->created_at, true),
                 'can_delete' => $isOwner || ($viewer !== null && (int) $viewer->getKey() === (int) $entry->author_id),
             ])
             ->values()
@@ -1303,7 +1481,7 @@ class BlogPortalService
                 'title' => (string) $f->targetBlog->title,
                 'owner_name' => $f->targetBlog->user?->effectiveDisplayName() ?? $f->targetBlog->slug,
                 'avatar_url' => $f->targetBlog->user?->avatarUrl() ?? '/static/saola/brand/default-avatar.svg',
-                'url' => '/u/'.$f->targetBlog->slug,
+                'url' => '/'.$f->targetBlog->slug,
                 'note' => (string) ($f->note ?? ''),
             ])
             ->values()

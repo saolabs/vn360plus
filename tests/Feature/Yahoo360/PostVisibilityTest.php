@@ -43,7 +43,7 @@ test('post visibility matrix holds across show, blog list, profile, and rss', fu
     $this->get($pub->url())->assertOk()->assertSee('Bài Công Khai 360');
     $this->get($fri->url())->assertNotFound();
     $this->get($pri->url())->assertNotFound();
-    $this->get('/u/chu_blog/blog')
+    $this->get('/chu_blog/blog')
         ->assertOk()
         ->assertSee('Bài Công Khai 360')
         ->assertDontSee('Bài Bạn Bè 360')
@@ -54,7 +54,7 @@ test('post visibility matrix holds across show, blog list, profile, and rss', fu
     $this->get($pub->url())->assertOk();
     $this->get($fri->url())->assertNotFound();
     $this->get($pri->url())->assertNotFound();
-    $this->get('/u/chu_blog/blog')
+    $this->get('/chu_blog/blog')
         ->assertOk()
         ->assertSee('Bài Công Khai 360')
         ->assertDontSee('Bài Bạn Bè 360')
@@ -65,7 +65,7 @@ test('post visibility matrix holds across show, blog list, profile, and rss', fu
     $this->get($pub->url())->assertOk();
     $this->get($fri->url())->assertOk()->assertSee('Bài Bạn Bè 360');
     $this->get($pri->url())->assertNotFound();
-    $this->get('/u/chu_blog/blog')
+    $this->get('/chu_blog/blog')
         ->assertOk()
         ->assertSee('Bài Công Khai 360')
         ->assertSee('Bài Bạn Bè 360')
@@ -76,14 +76,14 @@ test('post visibility matrix holds across show, blog list, profile, and rss', fu
     $this->get($pub->url())->assertOk();
     $this->get($fri->url())->assertOk();
     $this->get($pri->url())->assertOk()->assertSee('Bài Riêng Tư 360');
-    $this->get('/u/chu_blog/blog')
+    $this->get('/chu_blog/blog')
         ->assertOk()
         ->assertSee('Bài Công Khai 360')
         ->assertSee('Bài Bạn Bè 360')
         ->assertSee('Bài Riêng Tư 360');
 
     // RSS always emits public posts only, even when owner is authenticated
-    $rss = $this->get('/u/chu_blog/rss')->assertOk();
+    $rss = $this->get('/chu_blog/rss')->assertOk();
     expect($rss->headers->get('Content-Type'))->toContain('application/rss+xml');
     $xml = simplexml_load_string($rss->getContent());
     expect($xml)->not->toBeFalse();
@@ -109,7 +109,7 @@ test('blog tag filter shows only matching visible posts', function () {
     ]);
 
     $this->actingAs($owner)
-        ->get('/u/tag_owner/blog?tag=du-lich')
+        ->get('/tag_owner/blog?tag=du-lich')
         ->assertOk()
         ->assertSee('Bài Du Lịch 360')
         ->assertDontSee('Bài Tâm Sự 360');
@@ -137,7 +137,7 @@ test('parameterized profile and blog show routes return valid SPA JSON component
         'visibility' => Post::VISIBILITY_PUBLIC,
     ]);
 
-    $this->get('/u/spa_user', ['X-Sao-Response' => 'json'])
+    $this->get('/spa_user', ['X-Sao-Response' => 'json'])
         ->assertOk()
         ->assertJsonPath('view', 'web.themes.default.views.modules.profile.show');
 

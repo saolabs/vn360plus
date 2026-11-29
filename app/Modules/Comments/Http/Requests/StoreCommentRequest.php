@@ -15,6 +15,7 @@ class StoreCommentRequest extends FormRequest
     {
         return [
             'content' => ['required', 'string', 'max:2000'],
+            'parent_id' => ['nullable', 'integer'],
         ];
     }
 }

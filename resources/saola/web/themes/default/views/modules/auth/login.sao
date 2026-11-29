@@ -8,9 +8,9 @@
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
-    @section('meta:title', trans('y360.auth.login_title'))
+    @section('meta:title', trans('y360.auth.login_title') + ' — ' + __site['general']['website_name'])
     @block('content')
         <section class="y360-box" style="max-width:460px;margin:16px auto;">
             <div class="y360-box-head">
@@ -34,6 +34,7 @@
                         <input id="remember-field" type="checkbox" name="remember" value="1">
                         <label for="remember-field" style="margin:0;font-weight:400;">{{ trans('y360.auth.remember') }}</label>
                     </div>
+                    <p><a href="/quen-mat-khau">Quên mật khẩu?</a></p>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                         <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_login') }}</button>
                         <span>{{ trans('y360.auth.no_account') }} <a href="/dang-ky">{{ trans('y360.nav.register') }}</a></span>

@@ -4,7 +4,7 @@ return [
     // Same locale-first seed convention as Composer packages. Keys come from
     // returned arrays, not the file name; Laravel validation/auth stay separate.
     'i18n' => [
-        'source_files' => ['saola'],
+        'source_files' => ['saola', 'admin'],
         'demo_enabled' => env('SAOLA_LANGUAGE_DEMO', false),
         // Visibility allowlist; it does not impose a context/module key schema.
         'client_scopes' => [

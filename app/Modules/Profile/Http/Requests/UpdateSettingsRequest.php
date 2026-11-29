@@ -2,6 +2,7 @@
 
 namespace App\Modules\Profile\Http\Requests;
 
+use App\Modules\Blog\Services\VideoEmbed;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -26,6 +27,12 @@ class UpdateSettingsRequest extends FormRequest
             'display_name' => ['required', 'string', 'max:80'],
             'tagline' => ['nullable', 'string', 'max:160'],
             'about' => ['nullable', 'string', 'max:3000'],
+            'show_online' => ['sometimes', 'boolean'],
+            'intro_video' => ['nullable', 'string', 'max:200', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (VideoEmbed::id((string) $value) === '') {
+                    $fail('Video giới thiệu phải là liên kết YouTube.');
+                }
+            }],
             'location' => ['nullable', 'string', 'max:100'],
             'birthday' => ['nullable', 'date', 'before:today'],
             'gender' => ['nullable', Rule::in(['nam', 'nu', 'khac'])],

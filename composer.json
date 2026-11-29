@@ -1,6 +1,6 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "saolabs/yahoo-360",
+    "name": "saolabs/vn360plus",
     "type": "project",
     "description": "Yahoo 360 - Personal blog and social space built on Saola Framework",
     "keywords": [
@@ -16,8 +16,10 @@
         "php": "^8.3",
         "laravel/framework": "^13.0",
         "laravel/octane": "^2.12",
+        "laravel/reverb": "^1.14",
         "laravel/sanctum": "^4.1",
         "laravel/tinker": "^3.0",
+        "mews/purifier": "^3.4",
         "saola/admin": "0.1.0-alpha.16",
         "saola/compiler": "^3.10.0",
         "saola/core": "^2.13.1",

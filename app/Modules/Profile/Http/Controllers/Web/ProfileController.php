@@ -4,6 +4,7 @@ namespace App\Modules\Profile\Http\Controllers\Web;
 
 use App\Http\Controllers\WebController;
 use App\Modules\BlogPortal\Services\BlogPortalService;
+use App\Modules\BlogPortal\Services\ThemeGalleryService;
 use App\Modules\Profile\Http\Requests\UpdateBlogSettingsRequest;
 use App\Modules\Profile\Http\Requests\UpdateSettingsRequest;
 use App\Modules\Profile\Services\ProfileServiceInterface;
@@ -16,6 +17,7 @@ class ProfileController extends WebController
     public function __construct(
         private ProfileServiceInterface $profileService,
         private BlogPortalService $portal,
+        private ThemeGalleryService $gallery,
     ) {
         parent::__construct();
     }
@@ -27,10 +29,18 @@ class ProfileController extends WebController
             abort(404);
         }
 
-        return $this->responseModule(
-            $this->portal->portalHomeData($blog, $request->user(), $request),
-            'show'
-        );
+        $data = $this->portal->portalHomeData($blog, $request->user(), $request);
+        if ($preview = $this->gallery->previewing($request)) {
+            $data['pageTheme'] = 'classic';
+            $data['blog']['css_url'] = '/'.$blog->slug.'/theme.css?'.ThemeGalleryService::query($preview['slug']).'&t='.crc32($preview['css']);
+            $data['preview'] = [
+                'name' => $preview['name'],
+                'css' => $preview['css'],
+                'warnings' => array_slice($this->gallery->compile($preview, $blog)['warnings'], 0, 8),
+            ];
+        }
+
+        return $this->responseModule($data, 'show');
     }
 
     public function settings(Request $request)
@@ -49,14 +59,7 @@ class ProfileController extends WebController
             $request->file('avatar'),
             $request->file('header_image')
         );
-        $this->portal->syncFromLegacyBlogSettings($updated, [
-            'show_blast' => true,
-            'show_about' => true,
-            'show_friends' => true,
-            'show_visitors' => true,
-            'show_lists' => true,
-            'show_tags' => true,
-        ]);
+        $this->portal->syncFromLegacyBlogSettings($updated, []);
 
         return redirect('/cai-dat')->with('status', trans('y360.profile.settings_saved'));
     }

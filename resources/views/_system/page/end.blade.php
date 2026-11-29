@@ -56,5 +56,6 @@
 
     @include($__system__.'partials.scripts')
 
+    {!! ($__context__ ?? '') === 'web' ? (\App\Support\SiteSettings::values('embed-code')['bottom'] ?? '') : '' !!}
 </body>
 </html>

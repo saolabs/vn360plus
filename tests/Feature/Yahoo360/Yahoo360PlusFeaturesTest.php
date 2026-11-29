@@ -21,32 +21,32 @@ test('blast supports 6 mood types and guestbook supports public, private, and de
         'mood_type' => 'yell',
     ])->assertRedirect();
 
-    $this->get('/u/gb_owner')
+    $this->get('/gb_owner')
         ->assertOk()
         ->assertSee('Hét lớn')
         ->assertSee('Hét thật to cho cả 360 nghe!');
 
     $this->actingAs($guest);
-    $this->post('/u/gb_owner/guestbook', [
+    $this->post('/gb_owner/guestbook', [
         'content' => 'Lưu bút công khai ghé thăm nhà',
         'is_private' => '0',
-    ])->assertRedirect('/u/gb_owner/guestbook');
+    ])->assertRedirect('/gb_owner/guestbook');
 
-    $this->post('/u/gb_owner/guestbook', [
+    $this->post('/gb_owner/guestbook', [
         'content' => 'Lời nhắn bí mật chỉ chủ blog thấy',
         'is_private' => '1',
-    ])->assertRedirect('/u/gb_owner/guestbook');
+    ])->assertRedirect('/gb_owner/guestbook');
 
     // Other visitor sees public only
     $this->actingAs($other);
-    $this->get('/u/gb_owner/guestbook')
+    $this->get('/gb_owner/guestbook')
         ->assertOk()
         ->assertSee('Lưu bút công khai ghé thăm nhà')
         ->assertDontSee('Lời nhắn bí mật chỉ chủ blog thấy');
 
     // Owner sees both
     $this->actingAs($owner);
-    $this->get('/u/gb_owner/guestbook')
+    $this->get('/gb_owner/guestbook')
         ->assertOk()
         ->assertSee('Lời nhắn bí mật chỉ chủ blog thấy');
 });
@@ -78,7 +78,7 @@ test('folders CRUD, filtering, highlighted posts, JSON AST XSS escaping, and blo
         ]),
     ])->assertRedirect();
 
-    $this->get('/u/ast_blogger/blog?folder=cong-nghe-2026')
+    $this->get('/ast_blogger/blog?folder=cong-nghe-2026')
         ->assertOk()
         ->assertSee('Kiến trúc JSON AST & Highlight')
         ->assertSee('y360-highlight-star', false);
@@ -95,7 +95,7 @@ test('folders CRUD, filtering, highlighted posts, JSON AST XSS escaping, and blo
         ->toContain("object-src 'none'")
         ->toContain('https://www.youtube-nocookie.com');
 
-    $this->postJson('/u/ast_blogger/bao-cao', [
+    $this->postJson('/ast_blogger/bao-cao', [
         'reason' => 'spam',
         'details' => 'Kiểm thử báo cáo vi phạm',
     ])->assertCreated();

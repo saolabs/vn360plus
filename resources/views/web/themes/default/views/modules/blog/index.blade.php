@@ -2,9 +2,9 @@
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $pageContext =  'blog', $blog =  [], $audioConfig =  [], $author =  [], $blogSettings =  [], $isOwner =  false, $latestBlast =  [], $authorTags =  [], $folders =  [], $recentVisitors =  [], $posts =  [], $activeTag =  '', $activeFolder =  '', $activeMonth =  '', $activeQuery =  '', $currentPage =  1, $lastPage =  1, $prevUrl =  '', $nextUrl =  '')
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
     @section('html:lang', 'vi')
-    @section('meta:title', $blogSettings['blog_title'] . ' — Yahoo 360')
+    @section('meta:title', $blogSettings['blog_title'] . ' — ' . $__site['general']['website_name'])
     @block('content')
         <div @class([$__VIEW_ID__ . '-scontent-1', 'y360-blog-canvas', 'y360-font-'.($blogSettings['blog_font']), 'y360-pattern-'.($blogSettings['blog_bg_pattern']), 'y360-preset-'.($blog['layout_preset']), 'y360-layout-'.($blogSettings['blog_layout'])]) @attr(['id' => 'blog-canvas', 'data-blog-id' => $blog['id'], 'data-blog-slug' => $blog['slug'], 'data-blog-title' => $blogSettings['blog_title'], 'data-page-context' => $pageContext, 'data-theme-css-url' => $blog['css_url'], 'data-audio-config' => json_encode($audioConfig)])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-blog-banner']) @attr(['id' => 'yblogtitle'])>
@@ -38,8 +38,9 @@
                 <nav @class([$__VIEW_ID__ . '-scontent-112', 'y360-blog-subnav']) @attr(['aria-label' => 'Điều hướng trong Blog'])>
                     <a @class([$__VIEW_ID__ . '-scontent-1121']) @attr(['href' => $blog['home_url']])>{{ trans('y360.portal.nav_home') }}</a>
                     <a @class([$__VIEW_ID__ . '-scontent-1122', 'is-active']) @attr(['href' => $blog['entries_url']])>{{ trans('y360.portal.nav_entries') }}</a>
-                    <a @class([$__VIEW_ID__ . '-scontent-1123']) @attr(['href' => $blog['guestbook_url']])>{{ trans('y360.portal.nav_guestbook') }}</a>
-                    <a @class([$__VIEW_ID__ . '-scontent-1124']) @attr(['href' => $blog['profile_url']])>{{ trans('y360.portal.nav_profile') }}</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1123']) @attr(['href' => ($blog['home_url']).'/album'])>Album ảnh</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1124']) @attr(['href' => $blog['guestbook_url']])>{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1125']) @attr(['href' => $blog['profile_url']])>{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
             </div>
 
@@ -48,13 +49,13 @@
                     <section @class([$__VIEW_ID__ . '-scontent-1211', 'y360-box', 'ycntmod'])>
                         <div @class([$__VIEW_ID__ . '-scontent-12111', 'y360-box-head', 'rctop'])>
                             <span @class([$__VIEW_ID__ . '-scontent-121111'])>@startMarker('output', 'scontent-121111o1'){{ $author['display_name'] }}@endMarker('output', 'scontent-121111o1')</span>
-                            <a @class([$__VIEW_ID__ . '-scontent-121112']) @attr(['style' => 'color:#fde047;', 'href' => $blog['rss_url']])>{{ trans('y360.profile.rss_feed') }}</a>
+                            <a @class([$__VIEW_ID__ . '-scontent-121112']) @attr(['href' => $blog['rss_url']])>{{ trans('y360.profile.rss_feed') }}</a>
                         </div>
                         <div @class([$__VIEW_ID__ . '-scontent-12112', 'y360-box-body', 'mbd', 'bd']) @attr(['style' => 'display:flex;gap:10px;align-items:center;'])>
                             <img @class([$__VIEW_ID__ . '-scontent-121121', 'y360-avatar-sm']) @attr(['src' => $author['avatar_url'], 'alt' => ''])>
                             <div @class([$__VIEW_ID__ . '-scontent-121122'])>
                                 <div @class([$__VIEW_ID__ . '-scontent-1211221'])><a @class([$__VIEW_ID__ . '-scontent-12112211']) @attr(['href' => $blog['home_url']])><strong @class([$__VIEW_ID__ . '-scontent-121122111'])>@startMarker('output', 'scontent-121122111o1'){{ $author['display_name'] }}@endMarker('output', 'scontent-121122111o1')</strong></a></div>
-                                <div @class([$__VIEW_ID__ . '-scontent-1211222']) @attr(['style' => 'color:var(--y360-muted);'])>@@startMarker('output', 'scontent-1211222o1'){{ $author['username'] }}@endMarker('output', 'scontent-1211222o1')</div>
+                                <div @class([$__VIEW_ID__ . '-scontent-1211222']) @attr(['style' => 'color:var(--y360-muted);'])>@startMarker('output', 'scontent-1211222o1'){{ '@' . $author['username'] }}@endMarker('output', 'scontent-1211222o1')</div>
                             </div>
                         </div>
                     </section>
@@ -102,7 +103,7 @@
                         <span @class([$__VIEW_ID__ . '-scontent-122r1k111', 'y360-blast-icon'])>@startMarker('output', 'scontent-122r1k111o1'){{ $latestBlast['symbol'] }}@endMarker('output', 'scontent-122r1k111o1')</span>
                         <div @class([$__VIEW_ID__ . '-scontent-122r1k112'])>
                             <span @class([$__VIEW_ID__ . '-scontent-122r1k1121', 'y360-badge'])>@startMarker('output', 'scontent-122r1k1121o1'){{ $latestBlast['mood_symbol'] }}@endMarker('output', 'scontent-122r1k1121o1') @startMarker('output', 'scontent-122r1k1121o2'){{ $latestBlast['mood_label'] }}@endMarker('output', 'scontent-122r1k1121o2')</span>
-                            <span @class([$__VIEW_ID__ . '-scontent-122r1k1122'])>@startMarker('output', 'scontent-122r1k1122o1'){{ $latestBlast['content'] }}@endMarker('output', 'scontent-122r1k1122o1')</span>
+                            <span @class([$__VIEW_ID__ . '-scontent-122r1k1122'])>@startMarker('output', 'scontent-122r1k1122o1'){!! $latestBlast['content_html'] !!}@endMarker('output', 'scontent-122r1k1122o1')</span>
                         </div>
                     </div>
 @endif

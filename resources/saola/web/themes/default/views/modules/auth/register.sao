@@ -10,9 +10,9 @@
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
-    @section('meta:title', trans('y360.auth.register_title'))
+    @section('meta:title', trans('y360.auth.register_title') + ' — ' + __site['general']['website_name'])
     @block('content')
         <section class="y360-box" style="max-width:500px;margin:16px auto;">
             <div class="y360-box-head">

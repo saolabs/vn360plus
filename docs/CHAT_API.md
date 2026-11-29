@@ -1,0 +1,70 @@
+# API chat của vn360plus (cho Buzz! Messenger)
+
+Chat chỉ giữa hai tài khoản **đang là bạn bè**. Mọi yêu cầu và phản hồi là JSON, gửi kèm `Accept: application/json`. Kết quả nằm trong khóa `data`.
+
+## Trạng thái
+
+| Phần | Trạng thái |
+|---|---|
+| Đăng nhập, bạn bè, lịch sử, gửi tin, BUZZ, đã đọc | Đã có |
+| Socket đẩy tin | Đã có (Laravel Reverb). Nếu máy chủ tắt socket, `GET /api/chat/me` trả `socket: null`: lấy tin mới bằng `?after=<id>` |
+
+## Xác thực
+
+`POST /api/chat/token`
+
+```json
+{ "login": "username hoặc email", "password": "…", "device": "Buzz! trên MacBook" }
+```
+
+Trả `201`: `data.token`, `data.expires_at` (90 ngày), `data.me`. Gửi mã ở mọi yêu cầu sau: `Authorization: Bearer <token>`. Đăng nhập lại với cùng `device` sẽ thu hồi mã cũ. Sai quá 5 lần trong một phút bị chặn (422). Ứng dụng chỉ lưu mã, không lưu mật khẩu.
+
+`DELETE /api/chat/token` — đăng xuất thiết bị này.
+
+## Đường dẫn
+
+| Method | Đường dẫn | Việc |
+|---|---|---|
+| GET | `/api/chat/me` | Thông tin của mình, tên kênh và cấu hình socket |
+| GET | `/api/chat/friends` | Bạn bè, `online` (hoạt động trong 5 phút), `unread`, `last_message`; người vừa nhắn đứng trước |
+| GET | `/api/chat/friends/{username}/messages` | 50 tin mới nhất. `?before=<id>` lấy cũ hơn, `?after=<id>` lấy mới hơn |
+| POST | `/api/chat/friends/{username}/messages` | Gửi tin |
+| POST | `/api/chat/friends/{username}/read` | `{ "up_to": 123 }` đánh dấu đã đọc |
+
+Gửi tin:
+
+```json
+{ "type": "text", "body": "Chào bạn :D", "client_id": "uuid-do-app-sinh" }
+```
+
+`type` là `text` (mặc định, `body` tối đa 2000 ký tự) hoặc `buzz` (không cần `body`). Gửi lại cùng `client_id` trả đúng tin cũ, không tạo tin trùng.
+
+Một tin:
+
+```json
+{ "id": 12, "from": "demo", "to": "hoa", "type": "text", "body": "…", "client_id": "…", "sent_at": "2026-11-28T10:00:00+07:00", "read_at": null }
+```
+
+`body` là chữ thuần: ứng dụng tự thoát khi hiển thị.
+
+## Socket
+
+Giao thức Pusher (Laravel Reverb). Dùng `pusher-js` hoặc WebSocket thuần.
+
+1. `GET /api/chat/me` → `data.socket` (`key`, `host`, `port`, `scheme`, `auth_endpoint`) và `data.channel`.
+2. Mở `ws://<host>:<port>/app/<key>?protocol=7&client=buzz&version=1` (`wss` khi `scheme` là `https`). Sự kiện đầu `pusher:connection_established`, trong `data` (chuỗi JSON) có `socket_id`.
+3. Xin chữ ký: `POST <auth_endpoint>` với header `Authorization: Bearer <token>`, thân `{ "socket_id": "…", "channel_name": "private-chat.<id>" }` → `{ "auth": "…" }`. Chỉ ký được kênh của chính mình (403 cho kênh người khác).
+4. Gửi `{ "event": "pusher:subscribe", "data": { "channel": "private-chat.<id>", "auth": "…" } }`, chờ `pusher_internal:subscription_succeeded`.
+5. Nhận `message.sent`; `data` là chuỗi JSON `{ "message": { … } }`. Người gửi cũng nhận, để các thiết bị khác của họ đồng bộ: nhận diện bằng `id` hoặc `client_id`.
+6. Trả `pusher:pong` khi nhận `pusher:ping`; im lặng quá `activity_timeout` giây thì tự gửi `pusher:ping`.
+7. Mất kết nối: nối lại, ký lại, rồi gọi `?after=<id cuối>` cho từng bạn để lấy tin bị lỡ.
+
+## Lỗi
+
+| Mã | Nghĩa |
+|---|---|
+| 401 | Thiếu hoặc sai mã |
+| 403 | Mã không có quyền chat |
+| 404 | Không phải bạn bè (hoặc không có người này) |
+| 422 | Dữ liệu không hợp lệ, hoặc đăng nhập sai |
+| 429 | Gửi quá nhanh |

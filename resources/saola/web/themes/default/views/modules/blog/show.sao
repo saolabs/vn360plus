@@ -11,12 +11,14 @@
     blogSettings: Record<string, any> = {},
     post: Record<string, any> = {},
     comments: Record<string, any>[] = [],
+    quoted: Record<string, any> = {},
+    quoteUrl: string = '',
     canManage: boolean = false,
     canComment: boolean = false
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice, blogCssUrl: blog['css_url'] })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
     @section('meta:title', post['title'] + ' — ' + blogSettings['blog_title'])
     @block('content')
@@ -41,6 +43,7 @@
                 <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
                     <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
                     <a class="is-active" href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
                     <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
                     <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
@@ -60,6 +63,7 @@
                         <span>Tác giả: <a href="{{ blog['home_url'] }}">{{ author['display_name'] }}</a></span>
                         <span>{{ post['published_label'] }}</span>
                         <span class="y360-badge">{{ post['visibility_label'] }}</span>
+                        <span #if="post['is_scheduled']" class="y360-badge">⏰ Đang hẹn giờ</span>
                         <span #if="(post['folder_name'] ?? '') !== ''" class="y360-badge">📁 {{ post['folder_name'] }}</span>
                         <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
                         <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
@@ -78,6 +82,13 @@
                     <div class="y360-prose">
                         {!! post['content_html'] !!}
                     </div>
+
+                    <p #if="count(quoted) > 0" class="y360-quote-source">
+                        ❝
+                        <span #if="quoted['url'] !== ''">Trích từ bài <a href="{{ quoted['url'] }}">{{ quoted['title'] }}</a> của {{ quoted['author'] }}</span>
+                        <span #if="quoted['url'] === ''">Bài được trích dẫn không còn xem được.</span>
+                    </p>
+                    <p #if="quoteUrl !== ''" class="platform-protected-island"><a class="y360-btn y360-btn-secondary" href="{{ quoteUrl }}">❝ Trích dẫn về blog</a></p>
 
                     <div #if="blogSettings['blog_signature'] !== ''" class="y360-signature">
                         {{ blogSettings['blog_signature'] }}
@@ -98,7 +109,7 @@
                         <div #foreach="formErrors as err">{{ err }}</div>
                     </div>
 
-                    <div #foreach="comments as comment" #key="comment['id']" class="y360-post-card" style="display:flex;gap:10px;align-items:flex-start;">
+                    <div #foreach="comments as comment" #key="comment['id']" class="y360-post-card {{ comment['is_reply'] ? 'y360-comment-reply' : '' }}" style="display:flex;gap:10px;align-items:flex-start;">
                         <img class="y360-avatar-sm" src="{{ comment['author_avatar'] }}" alt="">
                         <div style="flex:1;">
                             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -112,7 +123,16 @@
                                     <button type="submit" class="y360-btn y360-btn-secondary">Xóa</button>
                                 </form>
                             </div>
-                            <p style="margin:6px 0 0;white-space:pre-line;">{{ comment['content'] }}</p>
+                            <p style="margin:6px 0 0;white-space:pre-line;">{!! comment['content_html'] !!}</p>
+                            <details #if="canComment && !comment['is_reply']" style="margin-top:6px;">
+                                <summary style="cursor:pointer;font-size:12px;">Trả lời</summary>
+                                <form method="post" action="/blog/{{ post['id'] }}/binh-luan" style="margin-top:6px;">
+                                    <input type="hidden" name="_token" value="{{ csrfToken }}">
+                                    <input type="hidden" name="parent_id" value="{{ comment['id'] }}">
+                                    <textarea class="y360-textarea" name="content" rows="2" maxlength="2000" required aria-label="Nội dung trả lời"></textarea>
+                                    <button type="submit" class="y360-btn">Gửi trả lời</button>
+                                </form>
+                            </details>
                         </div>
                     </div>
 

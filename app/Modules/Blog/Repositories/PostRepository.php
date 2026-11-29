@@ -34,6 +34,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
     {
         return $this->query()
             ->with(['user', 'tags', 'folder'])
+            ->withCount('comments')
             ->where('user_id', $author->getKey())
             ->visibleTo($viewer)
             ->orderByDesc('is_highlighted')
@@ -71,7 +72,7 @@ class PostRepository extends BaseRepository implements PostRepositoryInterface
         if (! empty($filters['q'])) {
             $term = '%'.str_replace(['%', '_'], ['\\%', '\\_'], (string) $filters['q']).'%';
             $query->where(function ($q) use ($term): void {
-                $q->where('title', 'like', $term)->orWhere('excerpt', 'like', $term);
+                $q->whereLike('title', $term)->orWhereLike('excerpt', $term);
             });
         }
 

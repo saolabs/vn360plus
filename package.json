@@ -1,6 +1,6 @@
 {
     "$schema": "https://json.schemastore.org/package.json",
-    "name": "yahoo-360",
+    "name": "vn360plus",
     "private": true,
     "type": "module",
     "scripts": {
@@ -12,7 +12,8 @@
         "dev": "npm run dev:web",
         "dev:container": "npm run dev:web",
         "dev:server": "php artisan serve --host=${DEV_HOST:-127.0.0.1} --port=${DEV_PORT:-8080} --no-reload",
-        "dev:web": "VITE_CONTEXT=web concurrently -k -n server,vite -c yellow,cyan \"npm:dev:server\" \"vite\"",
+        "dev:socket": "php artisan reverb:start",
+        "dev:web": "VITE_CONTEXT=web concurrently -k -n server,vite,socket -c yellow,cyan,magenta \"npm:dev:server\" \"vite\" \"npm:dev:socket\"",
         "dev:admin": "VITE_CONTEXT=admin concurrently -k -n server,vite -c yellow,cyan \"npm:dev:server\" \"vite\"",
         "dev:mobile": "VITE_CONTEXT=mobile concurrently -k -n server,vite -c yellow,cyan \"npm:dev:server\" \"vite\"",
         "build:views": "sao-compile all",

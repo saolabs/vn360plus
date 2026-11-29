@@ -6,6 +6,7 @@ use App\Http\Controllers\WebController;
 use App\Modules\Blog\Services\PostServiceInterface;
 use App\Modules\Comments\Http\Requests\StoreCommentRequest;
 use App\Modules\Comments\Services\CommentServiceInterface;
+use App\Modules\Friends\Services\BlockService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -33,7 +34,9 @@ class CommentController extends WebController
             abort(403, trans('y360.blog.comment_disabled'));
         }
 
-        $this->commentService->addComment($post, $actor, $request->validated('content'));
+        app(BlockService::class)->refuseIfBlocked($actor, (int) $post->user_id);
+
+        $this->commentService->addComment($post, $actor, $request->validated('content'), (int) $request->validated('parent_id') ?: null);
 
         return redirect($post->url().'#comments')->with('status', 'Đã đăng bình luận!');
     }

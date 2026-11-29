@@ -6,6 +6,7 @@ use App\Modules\Friends\Models\Friendship;
 use App\Modules\Friends\Repositories\FriendshipRepositoryInterface;
 use App\Modules\User\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Saola\Core\Services\ModuleService;
 
 class FriendService extends ModuleService implements FriendServiceInterface
@@ -37,6 +38,14 @@ class FriendService extends ModuleService implements FriendServiceInterface
         }
         if ($viewer->is($target)) {
             return ['status' => 'self', 'friendship_id' => 0];
+        }
+
+        $blocks = app(BlockService::class);
+        if ($blocks->hasBlocked((int) $viewer->getKey(), (int) $target->getKey())) {
+            return ['status' => 'blocked', 'friendship_id' => 0];
+        }
+        if ($blocks->hasBlocked((int) $target->getKey(), (int) $viewer->getKey())) {
+            return ['status' => 'blocked_by', 'friendship_id' => 0];
         }
 
         $friendship = $this->repo->findBetween((int) $viewer->getKey(), (int) $target->getKey());
@@ -78,6 +87,7 @@ class FriendService extends ModuleService implements FriendServiceInterface
             if ($friend) {
                 $items[] = [
                     'friendship_id' => (int) $row->getKey(),
+                    'online' => $friend->isOnline(),
                     ...$friend->toSummaryArray(),
                 ];
             }
@@ -102,7 +112,7 @@ class FriendService extends ModuleService implements FriendServiceInterface
                 'username' => (string) $friendship->requester->username,
                 'display_name' => $friendship->requester->effectiveDisplayName(),
                 'avatar_url' => $friendship->requester->avatarUrl(),
-                'profile_url' => '/u/'.$friendship->requester->username,
+                'profile_url' => '/'.$friendship->requester->username,
             ])
             ->values()
             ->all();
@@ -116,7 +126,7 @@ class FriendService extends ModuleService implements FriendServiceInterface
                 'username' => (string) $friendship->addressee->username,
                 'display_name' => $friendship->addressee->effectiveDisplayName(),
                 'avatar_url' => $friendship->addressee->avatarUrl(),
-                'profile_url' => '/u/'.$friendship->addressee->username,
+                'profile_url' => '/'.$friendship->addressee->username,
             ])
             ->values()
             ->all();
@@ -127,6 +137,7 @@ class FriendService extends ModuleService implements FriendServiceInterface
         if ($requester->is($addressee)) {
             abort(422, 'Không thể tự kết bạn với chính mình.');
         }
+        app(BlockService::class)->refuseIfBlocked($requester, $addressee);
 
         $existing = $this->repo->findBetween((int) $requester->getKey(), (int) $addressee->getKey());
         if ($existing) {
@@ -159,7 +170,10 @@ class FriendService extends ModuleService implements FriendServiceInterface
     {
         $actorId = (int) $actor->getKey();
         abort_unless((int) $friendship->requester_id === $actorId || (int) $friendship->addressee_id === $actorId, 403);
+        [$a, $b] = [(int) $friendship->requester_id, (int) $friendship->addressee_id];
         $friendship->delete();
+        DB::table('friend_circles')->where(fn ($q) => $q->where('user_id', $a)->where('friend_id', $b))
+            ->orWhere(fn ($q) => $q->where('user_id', $b)->where('friend_id', $a))->delete();
     }
 
     public function findFriendship(int $id): ?Friendship

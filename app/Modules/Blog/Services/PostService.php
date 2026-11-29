@@ -2,6 +2,8 @@
 
 namespace App\Modules\Blog\Services;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Models\Tag;
 use App\Modules\Blog\Repositories\PostRepositoryInterface;
@@ -33,6 +35,7 @@ class PostService extends ModuleService implements PostServiceInterface
         /** @var Post $post */
         $post = $this->repo->create([
             'user_id' => $author->getKey(),
+            'quoted_post_id' => $data['quoted_post_id'] ?? null,
             'folder_id' => $folderId,
             'title' => trim((string) $data['title']),
             'slug' => substr($slug, 0, 200),
@@ -44,7 +47,7 @@ class PostService extends ModuleService implements PostServiceInterface
             'allow_comments' => (bool) ($data['allow_comments'] ?? true),
             'is_highlighted' => (bool) ($data['is_highlighted'] ?? false),
             'view_count' => 0,
-            'published_at' => now(),
+            'published_at' => ($data['published_at'] ?? null) ?: now(),
         ]);
 
         $this->syncTags($post, (string) ($data['tags'] ?? ''));
@@ -61,6 +64,7 @@ class PostService extends ModuleService implements PostServiceInterface
         $slug = Str::slug((string) $data['title']) ?: 'bai-viet';
 
         $post->update([
+            'published_at' => ($data['published_at'] ?? null) ?: $post->published_at,
             'folder_id' => $folderId,
             'title' => trim((string) $data['title']),
             'slug' => substr($slug, 0, 200),
@@ -187,5 +191,23 @@ class PostService extends ModuleService implements PostServiceInterface
             ->first();
 
         return $folder ? (int) $folder->getKey() : null;
+    }
+
+    // ── Khu quản trị ────────────────────────────────────────────────────────
+
+    /** Bài riêng tư là nhật ký của tác giả: không hiện trong kiểm duyệt. */
+    public function adminQuery(Request $request): Builder
+    {
+        return Post::query()->where('visibility', '!=', Post::VISIBILITY_PRIVATE);
+    }
+
+    public function adminVisibility(Post $post, Request $request): string
+    {
+        return $post->visibilityLabel();
+    }
+
+    public function adminAuthor(Post $post, Request $request): string
+    {
+        return (string) ($post->user?->username ?? '');
     }
 }

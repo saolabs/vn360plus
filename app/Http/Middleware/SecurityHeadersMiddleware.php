@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class SecurityHeadersMiddleware
@@ -10,6 +11,13 @@ class SecurityHeadersMiddleware
     public function handle(Request $request, Closure $next)
     {
         $response = $next($request);
+
+        // Một URL trả cả trang HTML lẫn JSON cho điều hướng SPA: thiếu hai dòng này, nút Back dựng lại
+        // JSON nằm trong cache thành một "trang" toàn chữ.
+        $response->setVary(['X-Sao-Response', 'X-One-Response', 'X-Saola-Client', 'X-Saola-View-Revision', 'Accept'], false);
+        if ($response instanceof JsonResponse) {
+            $response->headers->set('Cache-Control', 'private, no-store');
+        }
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');

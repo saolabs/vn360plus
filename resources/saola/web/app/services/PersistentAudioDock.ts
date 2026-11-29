@@ -73,6 +73,14 @@ class PersistentAudioDockManager {
         dock.appendChild(body);
         document.body.appendChild(dock);
 
+        // Khung trang rộng tối đa ~1400px; hai lề không đủ chỗ thì thu gọn sẵn để không che nội dung.
+        // (YouTube vẫn tự mở vì chính sách yêu cầu khung phát phải hiển thị.)
+        if (window.innerWidth < 1900) {
+            this.minimized = true;
+            dock.classList.add('is-minimized');
+            toggleBtn.textContent = '+';
+        }
+
         this.root = dock;
         this.bodyEl = body;
         return dock;

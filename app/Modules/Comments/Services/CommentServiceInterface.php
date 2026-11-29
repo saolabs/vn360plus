@@ -8,7 +8,7 @@ use App\Modules\User\Models\User;
 
 interface CommentServiceInterface
 {
-    public function addComment(Post $post, User $author, string $content): Comment;
+    public function addComment(Post $post, User $author, string $content, ?int $parentId = null): Comment;
 
     public function findComment(int $id): ?Comment;
 

@@ -2,12 +2,17 @@
 
 namespace App\Modules\Home\Http\Controllers\Web;
 
+use App\Support\SiteSettings;
 use App\Http\Controllers\WebController;
 use App\Modules\Blast\Models\Blast;
 use App\Modules\Blast\Services\BlastServiceInterface;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Services\PostServiceInterface;
 use App\Modules\Friends\Services\FriendServiceInterface;
+use App\Modules\BlogPortal\Services\ThemeGalleryService;
+use App\Modules\Home\Services\CommunityService;
+use App\Modules\Home\Services\DashboardService;
+use App\Modules\Home\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -21,6 +26,9 @@ class HomeController extends WebController
         private PostServiceInterface $postService,
         private BlastServiceInterface $blastService,
         private FriendServiceInterface $friendService,
+        private CommunityService $communityService,
+        private DashboardService $dashboardService,
+        private ThemeGalleryService $themeGallery,
     ) {
         parent::__construct();
     }
@@ -47,12 +55,13 @@ class HomeController extends WebController
                     'timestamp' => ($post->published_at ?? $post->created_at)?->getTimestamp() ?? 0,
                     'time_label' => ($post->published_at ?? $post->created_at)?->diffForHumans() ?? '',
                     'author_name' => $post->user?->effectiveDisplayName() ?? '',
-                    'author_url' => $post->user ? '/u/'.$post->user->username : '/',
+                    'author_url' => $post->user ? '/'.$post->user->username : '/',
                     'title' => (string) $post->title,
                     'excerpt' => (string) $post->excerpt,
                     'url' => $post->url(),
                     'symbol' => '',
                     'content' => '',
+                    'content_html' => '',
                 ]);
 
             $blasts = $this->blastService->recentForUsers($feedUserIds, 30)
@@ -66,21 +75,24 @@ class HomeController extends WebController
                         'timestamp' => $blast->created_at?->getTimestamp() ?? 0,
                         'time_label' => $blast->created_at?->diffForHumans() ?? '',
                         'author_name' => $blast->user?->effectiveDisplayName() ?? '',
-                        'author_url' => $blast->user ? '/u/'.$blast->user->username : '/',
+                        'author_url' => $blast->user ? '/'.$blast->user->username : '/',
                         'title' => '',
                         'excerpt' => '',
                         'url' => $blast->link ? (string) $blast->link : '',
+                        'reply_url' => '/blast/'.$blast->getKey(),
+                        'reply_count' => $blast->replies()->count(),
                         'symbol' => $blast->symbol(),
                         'mood_type' => $mood['type'],
                         'mood_label' => $mood['label'],
                         'mood_symbol' => $mood['symbol'],
                         'content' => (string) $blast->content,
+                        'content_html' => \App\Support\Emoticons::text($blast->content),
                     ];
                 });
 
             $merged = $posts->concat($blasts)->sortByDesc('timestamp')->values();
             $page = max(1, (int) $request->query('page', 1));
-            $perPage = 15;
+            $perPage = SiteSettings::itemsPerPage(15);
             $paginator = new LengthAwarePaginator(
                 $merged->forPage($page, $perPage)->values(),
                 $merged->count(),
@@ -96,7 +108,9 @@ class HomeController extends WebController
 
             return $this->responseModule([
                 ...$base,
-                'publicPosts' => [],
+                'showDashboard' => true,
+                'showWelcome' => false,
+                ...$this->dashboardService->forMember($viewer),
                 'latestBlast' => $this->blastService->latestForUser($viewer) ?? [],
                 'emoticons' => $this->blastService->emoticonOptions(),
                 'blastMoods' => $blastMoods,
@@ -104,19 +118,62 @@ class HomeController extends WebController
                 'prevUrl' => $paginator->previousPageUrl() ?? '',
                 'nextUrl' => $paginator->nextPageUrl() ?? '',
                 'pendingRequests' => $this->friendService->pendingIncoming($viewer),
-            ], 'landing');
+            ], 'community');
         }
+
+        // Khách: trang giới thiệu. Dùng chung view với Cộng đồng vì router client chọn view theo URL.
+        $page = $this->communityService->pageData();
 
         return $this->responseModule([
             ...$base,
-            'publicPosts' => $this->postService->latestPublicPosts(12),
-            'latestBlast' => [],
-            'emoticons' => [],
-            'blastMoods' => [],
-            'feedItems' => [],
-            'prevUrl' => '',
-            'nextUrl' => '',
-            'pendingRequests' => [],
-        ], 'landing');
+            'showDashboard' => false,
+            'showWelcome' => true,
+            'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 6),
+            'latestPosts' => array_slice($page['latestPosts'], 0, 4),
+            'themeSamples' => collect($this->themeGallery->all())->take(6)
+                ->map(fn (array $t) => ['slug' => $t['slug'], 'name' => $t['name']])->all(),
+        ], 'community');
+    }
+
+    public function notices(Request $request, NotificationService $notifications): View|JsonResponse
+    {
+        $viewer = $request->user();
+        // Lấy danh sách trước rồi mới đánh dấu đã xem, để mục mới còn được tô.
+        $notices = $notifications->recent($viewer, 40);
+        $notifications->markSeen($viewer);
+
+        return $this->responseModule([
+            'pageTheme' => $viewer->effectiveTheme(),
+            'authUser' => $viewer->toSummaryArray(),
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+            'notices' => $notices,
+        ], 'notices');
+    }
+
+    public function community(Request $request): View|JsonResponse
+    {
+        $viewer = $request->user();
+        $query = mb_substr(trim((string) $request->query('q', '')), 0, 80);
+        $type = (string) $request->query('type', 'post');
+        $type = isset(CommunityService::SEARCH_TYPES[$type]) ? $type : 'post';
+        $types = [];
+        foreach (CommunityService::SEARCH_TYPES as $key => $label) {
+            $types[] = ['key' => $key, 'label' => $label];
+        }
+
+        return $this->responseModule([
+            'pageTheme' => $viewer ? $viewer->effectiveTheme() : 'classic',
+            'authUser' => $viewer?->toSummaryArray() ?? [],
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+            'showDashboard' => false,
+            'showWelcome' => false,
+            'searchQuery' => $query,
+            'searchType' => $type,
+            'searchTypes' => $types,
+            'results' => $query !== '' ? $this->communityService->search($query, $type) : [],
+            ...$this->communityService->pageData(),
+        ], 'community');
     }
 }

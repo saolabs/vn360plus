@@ -65,13 +65,13 @@ Tài liệu tổng hợp lịch sử, kiến trúc tính năng và cơ chế tư
 
 | Tính năng gốc (Yahoo! 360° / 360° Plus) | Ánh xạ trong ứng dụng Saola | Phân loại |
 |---|---|---|
-| Tài khoản Yahoo! ID & trang `/u/{username}` | Đăng ký/đăng nhập session (`Auth`), trang cá nhân `/u/{username}`, đổi avatar & thông tin cá nhân | **MVP** |
+| Tài khoản Yahoo! ID & trang `/{username}` | Đăng ký/đăng nhập session (`Auth`), trang cá nhân `/{username}`, đổi avatar & thông tin cá nhân | **MVP** |
 | **Blast** (status ngắn + emoticon + link) | Module `Blast` (`blasts`), biểu mẫu cập nhật nhanh trên Trang chủ & hiển thị đầu trang 360° | **MVP** |
 | **Blog** (soạn thảo rich-text, mood, tags, RSS) | Module `Blog` (`posts`, `tags`, `post_tag`), trình soạn thảo contenteditable + lọc HTML server-side (`HTMLPurifier`), RSS 2.0 | **MVP** |
 | Phân quyền bài viết (Public / Friends / Private) | `PostPolicy` & scope `visibleTo(?User $viewer)` nhất quán trên profile, danh sách blog, feed và RSS | **MVP** |
 | Bình luận bài viết (Comments) | Module `Comments` (`comments`), tắt/bật theo bài, chống spam bằng rate limit, chủ bài/tác giả xóa | **MVP** |
 | Bạn bè (gửi lời mời, chấp nhận, hủy, lưới bạn bè) | Module `Friends` (`friendships`), lưới 12 bạn bè trên trang 360° và trang `/ban-be` | **MVP** |
-| Khách ghé thăm gần đây (Recent Visitors) | Module `Visitors` (`profile_visits`), ghi nhận khách đã đăng nhập ghé trang `/u/{username}` (tối đa 10 người gần nhất) | **MVP** |
+| Khách ghé thăm gần đây (Recent Visitors) | Module `Visitors` (`profile_visits`), ghi nhận khách đã đăng nhập ghé trang `/{username}` (tối đa 10 người gần nhất) | **MVP** |
 | Lists (Sách, Phim, Nhạc, Khác) | Module `Lists` (`user_lists`), chỉnh sửa trong `/cai-dat` và hiển thị ở cột trái trang 360° | **MVP** |
 | Friend Updates (Bảng tin bạn bè) | Trang chủ `/` khi đăng nhập hiển thị Blast và bài viết mới hợp lệ của bạn bè | **MVP** |
 | Themes / Giao diện tùy biến (Classic & bảng màu) | Bộ CSS variables (`classic`, `hong`, `xanh-la`, `dem`) áp dụng theo chủ trang 360° | **MVP** |
@@ -82,6 +82,62 @@ Tài liệu tổng hợp lịch sử, kiến trúc tính năng và cơ chế tư
 | Quản trị nội dung qua `saola/admin` | Bảng điều khiển quản trị thành viên, bài viết, báo cáo vi phạm | **Phase 2** |
 | Tích hợp Yahoo! Messenger / Chat trực tuyến | Trạng thái online Y!M thời gian thực và khung chat | **Out of scope** |
 | Tùy biến CSS/JS tự do từ người dùng | Cho phép người dùng chèn mã CSS/HTML tự do (rủi ro bảo mật XSS/layout) | **Out of scope** |
+
+---
+
+## 3b. Nghiên cứu bổ sung (28/11/2026)
+
+Đọc trực tiếp bài hướng dẫn cộng đồng và báo cùng thời. Các điểm đối chiếu:
+
+| Tính năng ghi nhận | Nguồn | Trạng thái trong ứng dụng |
+|---|---|---|
+| Album ảnh (Admin → Album, "Tải lên"), module "Ảnh Blog" | cosnet | Đã làm: `/{slug}/album`, module `photos` |
+| Hẹn giờ đăng bài (chọn ngày giờ) | Thanh Niên 27/04/2008, cosnet | Đã làm: trường `published_at` |
+| Trả lời bình luận | cosnet | Đã làm: một cấp |
+| Tâm trạng, thư mục, tag, quyền xem và bật/tắt bình luận theo bài | Thanh Niên, cosnet | Đã có |
+| 5 bố cục, kéo thả module, CSS tùy biến, "Highlight this blog entry" | cosnet, Dân Trí 02/10/2007 | Đã có |
+| Nhóm bạn bè và quyền xem theo nhóm; danh sách chặn ("sổ đen") | cosnet | Chưa làm |
+| Bình luận trên ảnh album; quyền xem theo album | cosnet | Chưa làm |
+| Khoảng 100 theme dựng sẵn | cosnet | Có 22 |
+| Bảng thống kê truy cập chi tiết | Thanh Niên | Mới có tổng lượt xem, số đang xem, khách ghé thăm |
+| Testimonials riêng, Groups, Reviews, LAUNCHcast | Wikipedia (EN) | Chưa làm (Sổ lưu bút thay phần lời nhắn) |
+
+Nguồn: [cosnet](https://cosnet.wordpress.com/2011/12/10/huong-dan-lm-blog-yahoo-360-plus/), [Thanh Niên](https://thanhnien.vn/co-gi-moi-trong-yahoo-360-plus-185206479.htm), [Dân Trí](https://dantri.com.vn/cong-nghe/5-meo-lam-chu-blog-yahoo-360-do-1191336050.htm), [Wikipedia EN](https://en.wikipedia.org/wiki/Yahoo_360%C2%B0), [Wikipedia VI](https://vi.wikipedia.org/wiki/Yahoo!_360%C2%B0_Plus).
+
+---
+
+## 3c. Giao diện gốc 360° Plus đo từ bản lưu Wayback Machine (28/11/2026)
+
+### Trang xem được
+| Trang | Link |
+|---|---|
+| Blog cá nhân (đầy đủ module, CSS gốc) | https://web.archive.org/web/20091226193111/http://vn.myblog.yahoo.com/0-15 |
+| Trang hồ sơ | https://web.archive.org/web/20091110102256/http://vn.myblog.yahoo.com/0-15/profile |
+| Blog thứ hai (có Thư mục, Lịch) | https://web.archive.org/web/20091217121956/http://vn.myblog.yahoo.com/0-149 |
+| Danh sách hơn 10.000 URL đã lưu | https://web.archive.org/web/*/vn.myblog.yahoo.com/* |
+| Trang chủ dịch vụ (378 bản chụp, CSS không còn) | https://web.archive.org/web/20081226190711/http://vn.360plus.yahoo.com/ |
+
+### Khung trang (đo bằng getComputedStyle trên blog `0-15`)
+- YUI Grids `#doc2.yui-t1`, rộng ~920px. Ba cột **150 / 600 / 150**, cách nhau 10px: `#col1`, `#col2`, `#col3`.
+- Chữ Arial 12.8px, màu `#666`; liên kết `rgb(0,0,187)`.
+- Đầu trang `#blog_masshead` 920×80, nền ảnh tối bo góc, chữ `#ccc`, liên kết `rgb(111,162,178)`.
+  Hàng 1: logo, `[Đăng nhập | Người dùng mới? Đăng ký!]`, bên phải `Trang chủ Blog | Các câu hỏi thường gặp | Yahoo! Việt Nam`.
+  Hàng 2: menu `Trang chính`, bên phải ô chọn loại (Bài viết / Tên blog / Hình ảnh / Nickname), ô nhập, nút cam `Tìm`.
+- Khung tên blog `#blog_title`: nền `rgb(198,235,255)`, chữ `rgb(102,76,41)`, viền xám bo góc.
+- Module: nền trắng, viền xám mảnh bo góc, tiêu đề đậm màu `#666` (~15px ở cột giữa).
+
+### Module và thứ tự quan sát được
+- Cột trái: hồ sơ (nút `Trang chủ`, ảnh, nickname, `Thêm bạn`, `Blog ưa thích`) → `Bài mới nhất` → `Thư mục riêng` → Lịch → ngày cập nhật → Tìm → Thống kê.
+- Cột giữa: Blast dạng bong bóng trắng đuôi trỏ sang trái (`#mod_lifeline`, có `Trả lời`) → `Tâm trạng` (khoảng ngày, dải biểu tượng, nút ◀ ▶) → danh sách bài (ô tìm, `Trích dẫn`, `Báo cáo`, biểu tượng tâm trạng trước tiêu đề, `Đăng ngày`, `Thư mục`, `Lời bình (n)`, thanh phân trang xám `Tổng cộng n trang`) → `Hình ảnh trong blog`.
+- Cột phải: `Bình luận mới nhất` (nhóm theo bài) → liên kết → album → danh sách bạn → module tự thiết kế.
+- Cuối trang: `Bình luận nhanh` rộng toàn trang.
+- Trang hồ sơ: ba bảng `Chi tiết blog`, `Tự giới thiệu`, `Thông tin riêng`.
+
+### ID/class DOM thật (dùng cho theme CSS của người dùng cũ)
+`body.blog_my|guestbook|profile_view|gallery`, `#blog_masshead`, `#doc2`, `#head`, `#bd`, `#col1..3`, `#blog_title`, `#mod_lifeline`, `#article_list_module`, `#photo_highlight`, `#comment_new`, `#friendlist_module`, `#profile_highlight_module`, `#article_new`, `#folder`, `#calendar`, `#search_module`, `#statistic`, `.mod_all`, `.mod_150`, `.mod_600`, `.rc`, `.rc_bd`, `.rc_bc`, `.rc_ft`, `.titlebar`.
+
+CSS theme do người dùng chia sẻ còn đọc được: https://themechoblog360.blogspot.com/2012/03/css-theme-blog-360-plus.html (đổi ảnh `html`/`body`, `#head` cao ~302px, làm trong suốt khung module).
+Hướng dẫn kèm tên menu: http://xuanduk.blogspot.com/2011/08/huong-dan-tao-blog-yahoo-360-plus-co.html (Blog, Sáng tác, Admin, Bố trí, Tùy chỉnh, Bạn bè Blog).
 
 ---
 

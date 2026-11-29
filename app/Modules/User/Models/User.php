@@ -14,16 +14,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Saola\Core\Models\Authenticatable;
+use Saola\Permission\Concerns\HasRoles;
+use Saola\Permission\Contracts\PermissionSubject;
 
 #[UseFactory(UserFactory::class)]
-class User extends Authenticatable
+class User extends Authenticatable implements PermissionSubject
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
     protected $table = 'users';
 
@@ -51,6 +54,8 @@ class User extends Authenticatable
         'default_visibility',
         'default_allow_comments',
         'blog_modules',
+        'intro_video',
+        'show_online',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -97,6 +102,9 @@ class User extends Authenticatable
             'is_plus' => 'boolean',
             'posts_per_page' => 'integer',
             'default_allow_comments' => 'boolean',
+            'notices_seen_at' => 'datetime',
+            'last_seen_at' => 'datetime',
+            'show_online' => 'boolean',
             'blog_modules' => 'array',
         ];
     }
@@ -216,7 +224,7 @@ class User extends Authenticatable
         }
 
         $visibility = (string) ($this->default_visibility ?: 'public');
-        if (! in_array($visibility, ['public', 'friends', 'private'], true)) {
+        if (! in_array($visibility, Post::VISIBILITIES, true)) {
             $visibility = 'public';
         }
 
@@ -244,6 +252,12 @@ class User extends Authenticatable
         }
 
         return '/static/saola/brand/default-avatar.svg';
+    }
+
+    /** Cạnh bình luận, sổ lưu bút và danh sách bài (≤48px): 360° Plus dùng ảnh mặc định cỡ nhỏ riêng. */
+    public function smallAvatarUrl(): string
+    {
+        return $this->avatar_path ? $this->avatarUrl() : '/static/saola/brand/default-avatar-small.svg';
     }
 
     public function headerImageUrl(): ?string
@@ -280,7 +294,25 @@ class User extends Authenticatable
             'tagline' => (string) ($this->tagline ?? ''),
             'theme' => $this->effectiveTheme(),
             'is_plus' => (bool) $this->is_plus,
-            'profile_url' => '/u/'.$this->username,
+            'profile_url' => '/'.$this->username,
+            // Số thông báo mới chỉ tính cho chính người đang đăng nhập (hiện ở đầu trang).
+            ...((int) auth()->id() === (int) $this->getKey() ? ['unread' => $this->unreadNotices()] : []),
         ];
+    }
+
+    /** Có hoạt động trong 5 phút và không ẩn trạng thái. Chỉ đưa cho bạn bè xem. */
+    public function isOnline(): bool
+    {
+        return ($this->show_online ?? true) && (bool) $this->last_seen_at?->gt(now()->subMinutes(5));
+    }
+
+    private function unreadNotices(): int
+    {
+        $memo = request()->attributes;
+        if (! $memo->has('notices.unread')) {
+            $memo->set('notices.unread', app(\App\Modules\Home\Services\NotificationService::class)->unread($this));
+        }
+
+        return (int) $memo->get('notices.unread');
     }
 }

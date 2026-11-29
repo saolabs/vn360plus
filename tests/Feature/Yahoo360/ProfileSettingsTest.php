@@ -46,11 +46,11 @@ test('settings updates theme, lists, avatar and enforces Plus theme gate', funct
     ])->assertRedirect('/cai-dat');
 
     expect($user->fresh()->theme)->toBe('hoang-hon');
-    $this->get('/u/setting_user')->assertOk()->assertSee('theme-hoang-hon');
+    $this->get('/setting_user')->assertOk()->assertSee('theme-hoang-hon');
 });
 
 test('unknown username returns 404', function () {
-    $this->get('/u/khongtontai')->assertNotFound();
-    $this->get('/u/khongtontai/blog')->assertNotFound();
-    $this->get('/u/khongtontai/rss')->assertNotFound();
+    $this->get('/khongtontai')->assertNotFound();
+    $this->get('/khongtontai/blog')->assertNotFound();
+    $this->get('/khongtontai/rss')->assertNotFound();
 });

@@ -120,7 +120,7 @@ test('customized blog settings render on profile and blog list pages and hide di
         ],
     ]);
 
-    $this->get('/u/styled_user')
+    $this->get('/styled_user')
         ->assertOk()
         ->assertSee('Không Gian Riêng')
         ->assertSee('Ghi lại từng khoảnh khắc đáng nhớ.')
@@ -132,7 +132,7 @@ test('customized blog settings render on profile and blog list pages and hide di
         ->assertSee('Khúc Thụy Du')
         ->assertDontSee('Ai vừa ghé thăm');
 
-    $this->get('/u/styled_user/blog')
+    $this->get('/styled_user/blog')
         ->assertOk()
         ->assertSee('Không Gian Riêng')
         ->assertSee('y360-layout-three-column')
@@ -167,7 +167,7 @@ test('blog editor uses user defaults and post detail renders blog signature', fu
         ->assertOk()
         ->assertSee('value="friends" selected', false);
 
-    $this->get('/u/writer_cfg/blog/'.$post->id.'-'.$post->slug)
+    $this->get('/writer_cfg/blog/'.$post->id.'-'.$post->slug)
         ->assertOk()
         ->assertSee('Trang Viết Riêng')
         ->assertSee('Chữ ký cuối bài của Writer Cfg');

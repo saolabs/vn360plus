@@ -59,7 +59,7 @@ test('portal layout save, undo, cache invalidation, hide_title, and custom slug 
     expect($blog->layout_preset)->toBe('2col_wide_narrow');
     expect($portal->cacheVersion($blog))->toBeGreaterThan($initialVersion);
 
-    $this->get('/u/portal_owner')
+    $this->get('/portal_owner')
         ->assertOk()
         ->assertSee('y360-preset-2col_wide_narrow')
         ->assertSee('data-hide-title="1"', false);
@@ -80,7 +80,7 @@ test('portal layout save, undo, cache invalidation, hide_title, and custom slug 
         'default_visibility' => 'public',
     ])->assertRedirect('/cai-dat-blog');
 
-    $this->get('/u/goc-nho-cua-to')
+    $this->get('/goc-nho-cua-to')
         ->assertOk()
         ->assertSee('Góc Nhỏ Mới');
 });

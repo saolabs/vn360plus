@@ -23,11 +23,12 @@ class UpdatePostRequest extends FormRequest
             'content_blocks' => ['nullable'],
             'editor_mode' => ['nullable', Rule::in(['blocks', 'html'])],
             'folder_id' => ['nullable', 'integer'],
-            'visibility' => ['required', Rule::in([Post::VISIBILITY_PUBLIC, Post::VISIBILITY_FRIENDS, Post::VISIBILITY_PRIVATE])],
+            'visibility' => ['required', Rule::in(Post::VISIBILITIES)],
             'mood' => ['nullable', 'string', Rule::in($moods)],
             'tags' => ['nullable', 'string', 'max:255'],
             'allow_comments' => ['nullable', 'boolean'],
             'is_highlighted' => ['nullable', 'boolean'],
+            'published_at' => ['nullable', 'date'],
         ];
     }
 }

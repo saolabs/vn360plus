@@ -2,26 +2,26 @@
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $cssWarnings =  [], $blogSettings =  [], $blogId =  0, $designTokens =  [], $rawCustomCss =  '', $sanitizedCssPreview =  '', $audioConfig =  [], $portalModules =  [], $customModuleCount =  0, $maxCustomModules =  10, $folders =  [], $portalLayouts =  [], $themes =  [], $layouts =  [], $fonts =  [], $patterns =  [], $cursors =  [], $perPageOptions =  [5, 10, 15, 20])
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
-    @section('meta:title', trans('y360.blog_settings.title') . ' — Yahoo 360')
+    @section('meta:title', trans('y360.blog_settings.title') . ' — ' . $__site['general']['website_name'])
     @block('content')
         <div @class([$__VIEW_ID__ . '-scontent-1', 'y360-settings-tabs'])>
             <a @class([$__VIEW_ID__ . '-scontent-11', 'y360-tab-link']) @attr(['href' => '/cai-dat'])>{{ trans('y360.blog_settings.tab_profile') }}</a>
             <a @class([$__VIEW_ID__ . '-scontent-12', 'y360-tab-link', 'is-active']) @attr(['href' => '/cai-dat-blog'])>{{ trans('y360.blog_settings.tab_blog') }}</a>
             @startMarker('reactive', 'scontent-1r1', ['stateKey' => ['authUser'], 'type' => 'if'])
             @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-scontent-1r1k11', 'y360-tab-link']) @attr(['href' => '/u/'.($blogSettings['blog_slug']).'?edit_layout=1'])>⚙ Kéo thả Bố trí trực tiếp</a>
+<a @class([$__VIEW_ID__ . '-scontent-1r1k11', 'y360-tab-link']) @attr(['href' => '/'.($blogSettings['blog_slug']).'?edit_layout=1'])>⚙ Kéo thả Bố trí trực tiếp</a>
 @endif
 @endMarker('reactive', 'scontent-1r1')
             @startMarker('reactive', 'scontent-1r2', ['stateKey' => ['authUser'], 'type' => 'if'])
             @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-scontent-1r2k11', 'y360-tab-link']) @attr(['href' => '/u/'.($blogSettings['blog_slug']).'/blog'])>{{ trans('y360.blog_settings.view_my_blog') }}</a>
+<a @class([$__VIEW_ID__ . '-scontent-1r2k11', 'y360-tab-link']) @attr(['href' => '/'.($blogSettings['blog_slug']).'/blog'])>{{ trans('y360.blog_settings.view_my_blog') }}</a>
 @endif
 @endMarker('reactive', 'scontent-1r2')
             @startMarker('reactive', 'scontent-1r3', ['stateKey' => ['authUser'], 'type' => 'if'])
             @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-scontent-1r3k11', 'y360-tab-link']) @attr(['href' => '/u/'.($blogSettings['blog_slug'])])>{{ trans('y360.blog_settings.view_my_360') }}</a>
+<a @class([$__VIEW_ID__ . '-scontent-1r3k11', 'y360-tab-link']) @attr(['href' => '/'.($blogSettings['blog_slug'])])>{{ trans('y360.blog_settings.view_my_360') }}</a>
 @endif
 @endMarker('reactive', 'scontent-1r3')
         </div>
@@ -130,101 +130,59 @@
                                     </select>
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-2221432', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22214321']) @attr(['for' => 'bs-layout'])>{{ trans('y360.blog_settings.layout_label') }}</label>
-                                    <select @class([$__VIEW_ID__ . '-scontent-22214322', 'y360-select']) @attr(['id' => 'bs-layout', 'name' => 'blog_layout'])>
-                                        @startMarker('reactive', 'scontent-22214322l1', ['stateKey' => ['layouts'], 'type' => 'foreach'])
-                                        @foreach($layouts as $item)
-<option @class([$__VIEW_ID__ . "-scontent-22214322l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($blogSettings['blog_layout'] === $item['key'])>@startMarker('output', "scontent-22214322l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-22214322l11o1-{$item['key']}")</option>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22214321']) @attr(['for' => 'bs-font'])>{{ trans('y360.blog_settings.font_label') }}</label>
+                                    <select @class([$__VIEW_ID__ . '-scontent-22214322', 'y360-select']) @attr(['id' => 'bs-font', 'name' => 'blog_font'])>
+                                        @startMarker('reactive', 'scontent-22214322l1', ['stateKey' => ['fonts'], 'type' => 'foreach'])
+                                        @foreach($fonts as $item)
+<option @class([$__VIEW_ID__ . "-scontent-22214322l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($blogSettings['blog_font'] === $item['key'])>@startMarker('output', "scontent-22214322l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-22214322l11o1-{$item['key']}")</option>
 @endforeach
 @endMarker('reactive', 'scontent-22214322l1')
                                     </select>
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-2221433', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22214331']) @attr(['for' => 'bs-font'])>{{ trans('y360.blog_settings.font_label') }}</label>
-                                    <select @class([$__VIEW_ID__ . '-scontent-22214332', 'y360-select']) @attr(['id' => 'bs-font', 'name' => 'blog_font'])>
-                                        @startMarker('reactive', 'scontent-22214332l1', ['stateKey' => ['fonts'], 'type' => 'foreach'])
-                                        @foreach($fonts as $item)
-<option @class([$__VIEW_ID__ . "-scontent-22214332l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($blogSettings['blog_font'] === $item['key'])>@startMarker('output', "scontent-22214332l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-22214332l11o1-{$item['key']}")</option>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22214331']) @attr(['for' => 'bs-pattern'])>{{ trans('y360.blog_settings.pattern_label') }}</label>
+                                    <select @class([$__VIEW_ID__ . '-scontent-22214332', 'y360-select']) @attr(['id' => 'bs-pattern', 'name' => 'blog_bg_pattern'])>
+                                        @startMarker('reactive', 'scontent-22214332l1', ['stateKey' => ['patterns'], 'type' => 'foreach'])
+                                        @foreach($patterns as $item)
+<option @class([$__VIEW_ID__ . "-scontent-22214332l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($blogSettings['blog_bg_pattern'] === $item['key'])>@startMarker('output', "scontent-22214332l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-22214332l11o1-{$item['key']}")</option>
 @endforeach
 @endMarker('reactive', 'scontent-22214332l1')
-                                    </select>
-                                </div>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221434', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22214341']) @attr(['for' => 'bs-pattern'])>{{ trans('y360.blog_settings.pattern_label') }}</label>
-                                    <select @class([$__VIEW_ID__ . '-scontent-22214342', 'y360-select']) @attr(['id' => 'bs-pattern', 'name' => 'blog_bg_pattern'])>
-                                        @startMarker('reactive', 'scontent-22214342l1', ['stateKey' => ['patterns'], 'type' => 'foreach'])
-                                        @foreach($patterns as $item)
-<option @class([$__VIEW_ID__ . "-scontent-22214342l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($blogSettings['blog_bg_pattern'] === $item['key'])>@startMarker('output', "scontent-22214342l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-22214342l11o1-{$item['key']}")</option>
-@endforeach
-@endMarker('reactive', 'scontent-22214342l1')
                                     </select>
                                 </div>
                             </div>
                         </div>
 
                         <div @class([$__VIEW_ID__ . '-scontent-22215', 'y360-settings-section'])>
-                            <h3 @class([$__VIEW_ID__ . '-scontent-222151'])>{{ trans('y360.blog_settings.modules_section') }}</h3>
-                            <div @class([$__VIEW_ID__ . '-scontent-222152', 'y360-form-grid-2']) @attr(['style' => 'margin-bottom:12px;'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221521', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215211']) @attr(['type' => 'checkbox', 'name' => 'show_blast', 'value' => '1']) @checked($blogSettings['show_blast'])> <span @class([$__VIEW_ID__ . '-scontent-22215212'])>{{ trans('y360.blog_settings.show_blast') }}</span></label>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221522', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215221']) @attr(['type' => 'checkbox', 'name' => 'show_about', 'value' => '1']) @checked($blogSettings['show_about'])> <span @class([$__VIEW_ID__ . '-scontent-22215222'])>{{ trans('y360.blog_settings.show_about') }}</span></label>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221523', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215231']) @attr(['type' => 'checkbox', 'name' => 'show_friends', 'value' => '1']) @checked($blogSettings['show_friends'])> <span @class([$__VIEW_ID__ . '-scontent-22215232'])>{{ trans('y360.blog_settings.show_friends') }}</span></label>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221524', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215241']) @attr(['type' => 'checkbox', 'name' => 'show_visitors', 'value' => '1']) @checked($blogSettings['show_visitors'])> <span @class([$__VIEW_ID__ . '-scontent-22215242'])>{{ trans('y360.blog_settings.show_visitors') }}</span></label>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221525', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215251']) @attr(['type' => 'checkbox', 'name' => 'show_lists', 'value' => '1']) @checked($blogSettings['show_lists'])> <span @class([$__VIEW_ID__ . '-scontent-22215252'])>{{ trans('y360.blog_settings.show_lists') }}</span></label>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221526', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215261']) @attr(['type' => 'checkbox', 'name' => 'show_tags', 'value' => '1']) @checked($blogSettings['show_tags'])> <span @class([$__VIEW_ID__ . '-scontent-22215262'])>{{ trans('y360.blog_settings.show_tags') }}</span></label>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221527', 'y360-check-row'])><input @class([$__VIEW_ID__ . '-scontent-22215271']) @attr(['type' => 'checkbox', 'name' => 'show_custom_box', 'value' => '1']) @checked($blogSettings['show_custom_box'])> <span @class([$__VIEW_ID__ . '-scontent-22215272'])>{{ trans('y360.blog_settings.show_custom_box') }}</span></label>
-                            </div>
-
-                            <div @class([$__VIEW_ID__ . '-scontent-222153', 'y360-form-grid-2'])>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221531', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22215311']) @attr(['for' => 'bs-custom-title'])>{{ trans('y360.blog_settings.custom_box_title') }}</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-22215312', 'y360-input']) @attr(['id' => 'bs-custom-title', 'type' => 'text', 'name' => 'custom_box_title', 'value' => $blogSettings['custom_box_title'], 'maxlength' => '80'])>
-                                </div>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221532', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22215321']) @attr(['for' => 'bs-music-title'])>{{ trans('y360.blog_settings.music_title') }}</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-22215322', 'y360-input']) @attr(['id' => 'bs-music-title', 'type' => 'text', 'name' => 'music_title', 'value' => $blogSettings['music_title'], 'maxlength' => '120', 'placeholder' => 'Ví dụ: Em Còn Nhớ Hay Đã Quên - Trịnh Công Sơn'])>
-                                </div>
-                            </div>
-                            <div @class([$__VIEW_ID__ . '-scontent-222154', 'y360-form-grid-2'])>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221541', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22215411']) @attr(['for' => 'bs-custom-content'])>{{ trans('y360.blog_settings.custom_box_content') }}</label>
-                                    <textarea @class([$__VIEW_ID__ . '-scontent-22215412', 'y360-textarea']) @attr(['id' => 'bs-custom-content', 'name' => 'custom_box_content', 'rows' => '3', 'maxlength' => '1000'])>{{ $blogSettings['custom_box_content'] }}</textarea>
-                                </div>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221542', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22215421']) @attr(['for' => 'bs-music-url'])>{{ trans('y360.blog_settings.music_url') }}</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-22215422', 'y360-input']) @attr(['id' => 'bs-music-url', 'type' => 'url', 'name' => 'music_url', 'value' => $blogSettings['music_url'], 'maxlength' => '500', 'placeholder' => 'https://...'])>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div @class([$__VIEW_ID__ . '-scontent-22216', 'y360-settings-section'])>
-                            <h3 @class([$__VIEW_ID__ . '-scontent-222161'])>{{ trans('y360.blog_settings.defaults_section') }}</h3>
-                            <div @class([$__VIEW_ID__ . '-scontent-222162', 'y360-form-grid-2'])>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221621', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22216211']) @attr(['for' => 'bs-per-page'])>{{ trans('y360.blog_settings.posts_per_page') }}</label>
-                                    <select @class([$__VIEW_ID__ . '-scontent-22216212', 'y360-select']) @attr(['id' => 'bs-per-page', 'name' => 'posts_per_page'])>
-                                        @startMarker('reactive', 'scontent-22216212l1', ['stateKey' => ['perPageOptions'], 'type' => 'foreach'])
+                            <h3 @class([$__VIEW_ID__ . '-scontent-222151'])>{{ trans('y360.blog_settings.defaults_section') }}</h3>
+                            <div @class([$__VIEW_ID__ . '-scontent-222152', 'y360-form-grid-2'])>
+                                <div @class([$__VIEW_ID__ . '-scontent-2221521', 'y360-field'])>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22215211']) @attr(['for' => 'bs-per-page'])>{{ trans('y360.blog_settings.posts_per_page') }}</label>
+                                    <select @class([$__VIEW_ID__ . '-scontent-22215212', 'y360-select']) @attr(['id' => 'bs-per-page', 'name' => 'posts_per_page'])>
+                                        @startMarker('reactive', 'scontent-22215212l1', ['stateKey' => ['perPageOptions'], 'type' => 'foreach'])
                                         @foreach($perPageOptions as $countOpt)
-<option @class([$__VIEW_ID__ . "-scontent-22216212l11-{$countOpt}"]) @attr(['value' => $countOpt]) @selected($blogSettings['posts_per_page'] === $countOpt)>@startMarker('output', "scontent-22216212l11o1-{$countOpt}"){{ $countOpt }}@endMarker('output', "scontent-22216212l11o1-{$countOpt}") bài / trang</option>
+<option @class([$__VIEW_ID__ . "-scontent-22215212l11-{$countOpt}"]) @attr(['value' => $countOpt]) @selected($blogSettings['posts_per_page'] === $countOpt)>@startMarker('output', "scontent-22215212l11o1-{$countOpt}"){{ $countOpt }}@endMarker('output', "scontent-22215212l11o1-{$countOpt}") bài / trang</option>
 @endforeach
-@endMarker('reactive', 'scontent-22216212l1')
+@endMarker('reactive', 'scontent-22215212l1')
                                     </select>
                                 </div>
-                                <div @class([$__VIEW_ID__ . '-scontent-2221622', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-22216221']) @attr(['for' => 'bs-visibility'])>{{ trans('y360.blog_settings.default_visibility') }}</label>
-                                    <select @class([$__VIEW_ID__ . '-scontent-22216222', 'y360-select']) @attr(['id' => 'bs-visibility', 'name' => 'default_visibility'])>
-                                        <option @class([$__VIEW_ID__ . '-scontent-222162221']) @attr(['value' => 'public']) @selected($blogSettings['default_visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-222162222']) @attr(['value' => 'friends']) @selected($blogSettings['default_visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-222162223']) @attr(['value' => 'private']) @selected($blogSettings['default_visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
+                                <div @class([$__VIEW_ID__ . '-scontent-2221522', 'y360-field'])>
+                                    <label @class([$__VIEW_ID__ . '-scontent-22215221']) @attr(['for' => 'bs-visibility'])>{{ trans('y360.blog_settings.default_visibility') }}</label>
+                                    <select @class([$__VIEW_ID__ . '-scontent-22215222', 'y360-select']) @attr(['id' => 'bs-visibility', 'name' => 'default_visibility'])>
+                                        <option @class([$__VIEW_ID__ . '-scontent-222152221']) @attr(['value' => 'public']) @selected($blogSettings['default_visibility'] === 'public')>{{ trans('y360.blog.visibility_public') }}</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-222152222']) @attr(['value' => 'friends']) @selected($blogSettings['default_visibility'] === 'friends')>{{ trans('y360.blog.visibility_friends') }}</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-222152223']) @attr(['value' => 'family']) @selected($blogSettings['default_visibility'] === 'family')>{{ trans('y360.blog.visibility_family') }}</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-222152224']) @attr(['value' => 'close']) @selected($blogSettings['default_visibility'] === 'close')>{{ trans('y360.blog.visibility_close') }}</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-222152225']) @attr(['value' => 'private']) @selected($blogSettings['default_visibility'] === 'private')>{{ trans('y360.blog.visibility_private') }}</option>
                                     </select>
                                 </div>
                             </div>
-                            <div @class([$__VIEW_ID__ . '-scontent-222163', 'y360-field']) @attr(['style' => 'display:flex;align-items:center;gap:8px;'])>
-                                <input @class([$__VIEW_ID__ . '-scontent-2221631']) @attr(['id' => 'bs-allow-comments', 'type' => 'checkbox', 'name' => 'default_allow_comments', 'value' => '1']) @checked($blogSettings['default_allow_comments'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-2221632']) @attr(['for' => 'bs-allow-comments', 'style' => 'margin:0;font-weight:400;'])>{{ trans('y360.blog_settings.default_allow_comments') }}</label>
+                            <div @class([$__VIEW_ID__ . '-scontent-222153', 'y360-field']) @attr(['style' => 'display:flex;align-items:center;gap:8px;'])>
+                                <input @class([$__VIEW_ID__ . '-scontent-2221531']) @attr(['id' => 'bs-allow-comments', 'type' => 'checkbox', 'name' => 'default_allow_comments', 'value' => '1']) @checked($blogSettings['default_allow_comments'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-2221532']) @attr(['for' => 'bs-allow-comments', 'style' => 'margin:0;font-weight:400;'])>{{ trans('y360.blog_settings.default_allow_comments') }}</label>
                             </div>
                         </div>
 
-                        <button @class([$__VIEW_ID__ . '-scontent-22217', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.blog_settings.save_btn') }}</button>
+                        <button @class([$__VIEW_ID__ . '-scontent-22216', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.blog_settings.save_btn') }}</button>
                     </form>
                 </div>
 
@@ -234,7 +192,7 @@
                         <form @class([$__VIEW_ID__ . '-scontent-22312']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/layout', 'style' => 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;'])>
                             <input @class([$__VIEW_ID__ . '-scontent-223121']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                             <input @class([$__VIEW_ID__ . '-scontent-223122']) @attr(['type' => 'hidden', 'name' => '_method', 'value' => 'PUT'])>
-                            <select @class([$__VIEW_ID__ . '-scontent-223123', 'y360-select']) @attr(['name' => 'layout_preset', 'style' => 'max-width:420px;'])>
+                            <select @class([$__VIEW_ID__ . '-scontent-223123', 'y360-select']) @attr(['name' => 'layout_preset', 'aria-label' => 'Mẫu bố cục', 'style' => 'max-width:420px;'])>
                                 @startMarker('reactive', 'scontent-223123l1', ['stateKey' => ['portalLayouts'], 'type' => 'foreach'])
                                 @foreach($portalLayouts as $pl)
 <option @class([$__VIEW_ID__ . "-scontent-223123l11-{$pl['key']}"]) @attr(['value' => $pl['key']]) @selected($blogSettings['layout_preset'] === $pl['key'])>@startMarker('output', "scontent-223123l11o1-{$pl['key']}"){{ $pl['label'] }}@endMarker('output', "scontent-223123l11o1-{$pl['key']}")</option>
@@ -242,7 +200,7 @@
 @endMarker('reactive', 'scontent-223123l1')
                             </select>
                             <button @class([$__VIEW_ID__ . '-scontent-223124', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.portal.save_layout') }}</button>
-                            <a @class([$__VIEW_ID__ . '-scontent-223125', 'y360-btn', 'y360-btn-secondary']) @attr(['href' => '/u/'.($blogSettings['blog_slug']).'?edit_layout=1'])>Kéo &amp; Thả trực tiếp trên Blog →</a>
+                            <a @class([$__VIEW_ID__ . '-scontent-223125', 'y360-btn', 'y360-btn-secondary']) @attr(['href' => '/'.($blogSettings['blog_slug']).'?edit_layout=1'])>Kéo &amp; Thả trực tiếp trên Blog →</a>
                         </form>
                     </div>
 
@@ -291,16 +249,18 @@
                                 <div @class([$__VIEW_ID__ . "-scontent-2233l1113-{$m['module_key']}", 'y360-form-grid-2']) @attr(['style' => 'align-items:end;'])>
                                     <div @class([$__VIEW_ID__ . "-scontent-2233l11131-{$m['module_key']}", 'y360-field']) @attr(['style' => 'margin-bottom:4px;'])>
                                         <label @class([$__VIEW_ID__ . "-scontent-2233l111311-{$m['module_key']}"])>@startMarker('output', "scontent-2233l111311o1-{$m['module_key']}"){{ $m['module_type'] }}@endMarker('output', "scontent-2233l111311o1-{$m['module_key']}") (@startMarker('output', "scontent-2233l111311o2-{$m['module_key']}"){{ $m['module_key'] }}@endMarker('output', "scontent-2233l111311o2-{$m['module_key']}"))</label>
-                                        <input @class([$__VIEW_ID__ . "-scontent-2233l111312-{$m['module_key']}", 'y360-input']) @attr(['type' => 'text', 'name' => 'title', 'value' => $m['title'], 'maxlength' => '80'])>
+                                        <input @class([$__VIEW_ID__ . "-scontent-2233l111312-{$m['module_key']}", 'y360-input']) @attr(['type' => 'text', 'name' => 'title', 'aria-label' => 'Tên module', 'value' => $m['title'], 'maxlength' => '80'])>
                                     </div>
                                     <div @class([$__VIEW_ID__ . "-scontent-2233l11132-{$m['module_key']}"]) @attr(['style' => 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding-bottom:6px;'])>
                                         <label @class([$__VIEW_ID__ . "-scontent-2233l111321-{$m['module_key']}"]) @attr(['style' => 'display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;'])>
-                                            <input @class([$__VIEW_ID__ . "-scontent-2233l1113211-{$m['module_key']}"]) @attr(['type' => 'checkbox', 'name' => 'is_visible', 'value' => '1']) @checked($m['is_visible'])>
-                                            <span @class([$__VIEW_ID__ . "-scontent-2233l1113212-{$m['module_key']}"])>Hiển thị</span>
+                                            <input @class([$__VIEW_ID__ . "-scontent-2233l1113211-{$m['module_key']}"]) @attr(['type' => 'hidden', 'name' => 'is_visible', 'value' => '0'])>
+                                            <input @class([$__VIEW_ID__ . "-scontent-2233l1113212-{$m['module_key']}"]) @attr(['type' => 'checkbox', 'name' => 'is_visible', 'value' => '1']) @checked($m['is_visible'])>
+                                            <span @class([$__VIEW_ID__ . "-scontent-2233l1113213-{$m['module_key']}"])>Hiển thị</span>
                                         </label>
                                         <label @class([$__VIEW_ID__ . "-scontent-2233l111322-{$m['module_key']}"]) @attr(['style' => 'display:inline-flex;align-items:center;gap:4px;margin:0;font-weight:400;'])>
-                                            <input @class([$__VIEW_ID__ . "-scontent-2233l1113221-{$m['module_key']}"]) @attr(['type' => 'checkbox', 'name' => 'hide_title', 'value' => '1']) @checked($m['hide_title'])>
-                                            <span @class([$__VIEW_ID__ . "-scontent-2233l1113222-{$m['module_key']}"])>Ẩn tiêu đề</span>
+                                            <input @class([$__VIEW_ID__ . "-scontent-2233l1113221-{$m['module_key']}"]) @attr(['type' => 'hidden', 'name' => 'hide_title', 'value' => '0'])>
+                                            <input @class([$__VIEW_ID__ . "-scontent-2233l1113222-{$m['module_key']}"]) @attr(['type' => 'checkbox', 'name' => 'hide_title', 'value' => '1']) @checked($m['hide_title'])>
+                                            <span @class([$__VIEW_ID__ . "-scontent-2233l1113223-{$m['module_key']}"])>Ẩn tiêu đề</span>
                                         </label>
                                         <button @class([$__VIEW_ID__ . "-scontent-2233l111323-{$m['module_key']}", 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'submit'])>Cập nhật</button>
                                     </div>
@@ -308,7 +268,7 @@
                                 @startMarker('reactive', "scontent-2233l111r1-{$m['module_key']}", ['stateKey' => [], 'type' => 'if'])
                                 @if($m['is_custom'])
 <div @class([$__VIEW_ID__ . "-scontent-2233l111r1k11-{$m['module_key']}", 'y360-field']) @attr(['style' => 'margin-top:6px;'])>
-                                    <textarea @class([$__VIEW_ID__ . "-scontent-2233l111r1k111-{$m['module_key']}", 'y360-textarea']) @attr(['name' => 'content_text', 'rows' => '2'])>{{ $m['content_text'] }}</textarea>
+                                    <textarea @class([$__VIEW_ID__ . "-scontent-2233l111r1k111-{$m['module_key']}", 'y360-textarea']) @attr(['name' => 'content_text', 'rows' => '2', 'aria-label' => 'Nội dung module'])>{{ $m['content_text'] }}</textarea>
                                 </div>
 @endif
 @endMarker('reactive', "scontent-2233l111r1-{$m['module_key']}")
@@ -360,7 +320,7 @@
 @endMarker('reactive', 'scontent-22413222l1')
                                     </select>
                                     <div @class([$__VIEW_ID__ . '-scontent-22413223']) @attr(['style' => 'margin-top:6px;font-size:12px;'])>
-                                        Hoặc tải ảnh con trỏ ≤ 32×32px: <input @class([$__VIEW_ID__ . '-scontent-224132231']) @attr(['type' => 'file', 'name' => 'cursor_image', 'accept' => 'image/png,image/gif,image/webp'])>
+                                        Hoặc tải ảnh con trỏ ≤ 32×32px: <input @class([$__VIEW_ID__ . '-scontent-224132231', 'y360-input']) @attr(['type' => 'file', 'name' => 'cursor_image', 'accept' => 'image/png,image/gif,image/webp'])>
                                     </div>
                                 </div>
                             </div>
@@ -392,7 +352,7 @@
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-2241337', 'y360-field'])>
                                     <label @class([$__VIEW_ID__ . '-scontent-22413371'])>Làm mờ kính (Blur px)</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-22413372', 'y360-input']) @attr(['type' => 'number', 'min' => '0', 'max' => '20', 'name' => 'module_backdrop_blur', 'value' => '4'])>
+                                    <input @class([$__VIEW_ID__ . '-scontent-22413372', 'y360-input']) @attr(['type' => 'number', 'min' => '0', 'max' => '20', 'name' => 'module_backdrop_blur', 'value' => $designTokens['blur_px']])>
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-2241338', 'y360-field'])>
                                     <label @class([$__VIEW_ID__ . '-scontent-22413381'])>Kiểu ảnh nền</label>
@@ -442,8 +402,9 @@
                                 Bộ lọc AST tự động chặn <code @class([$__VIEW_ID__ . '-scontent-225142e11_'])>@import</code>, <code @class([$__VIEW_ID__ . '-scontent-225142e12_'])>@font-face</code>, bộ chọn thuộc tính rò rỉ dữ liệu, <code @class([$__VIEW_ID__ . '-scontent-225142e13_'])>expression()</code>, <code @class([$__VIEW_ID__ . '-scontent-225142e14_'])>url()</code> ngoài miền nội bộ và tự động cô lập bằng <code @class([$__VIEW_ID__ . '-scontent-225142e15_'])>@scope</code>.
                             </p>
                             <div @class([$__VIEW_ID__ . '-scontent-225143', 'y360-field'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-2251431']) @attr(['for' => 'raw-custom-css'])>Mã Custom CSS (tối đa 32 KB)</label>
-                                <textarea @class([$__VIEW_ID__ . '-scontent-2251432', 'y360-textarea']) @attr(['id' => 'raw-custom-css', 'style' => 'font-family:monospace;', 'name' => 'raw_custom_css', 'rows' => '10'])>{{ $rawCustomCss }}</textarea>
+                                <p @class([$__VIEW_ID__ . '-scontent-2251431'])>Chưa biết bắt đầu từ đâu? <a @class([$__VIEW_ID__ . '-scontent-22514311']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn thiết kế blog</a> (tải được tệp .md để nhờ AI) · <a @class([$__VIEW_ID__ . '-scontent-22514312']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a></p>
+                                <label @class([$__VIEW_ID__ . '-scontent-2251432']) @attr(['for' => 'raw-custom-css'])>Mã Custom CSS (tối đa 32 KB)</label>
+                                <textarea @class([$__VIEW_ID__ . '-scontent-2251433', 'y360-textarea']) @attr(['id' => 'raw-custom-css', 'style' => 'font-family:monospace;', 'name' => 'raw_custom_css', 'rows' => '10'])>{{ $rawCustomCss }}</textarea>
                             </div>
                             <button @class([$__VIEW_ID__ . '-scontent-225144', 'y360-btn']) @attr(['type' => 'submit'])>Kiểm duyệt AST &amp; Lưu Custom CSS</button>
                         </div>

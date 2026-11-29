@@ -23,6 +23,8 @@ class MediaAsset extends Model
         'width',
         'height',
         'sha256',
+        'album',
+        'caption',
     ];
 
     protected function casts(): array
@@ -42,6 +44,11 @@ class MediaAsset extends Model
     public function blog(): BelongsTo
     {
         return $this->belongsTo(Blog::class, 'blog_id');
+    }
+
+    public function comments(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MediaComment::class, 'media_asset_id')->oldest('id');
     }
 
     public function url(): string

@@ -9,6 +9,6 @@ test('the application returns a successful response', function () {
 
     $response->assertStatus(200);
     $response->assertSee('"revision":', false);
-    $response->assertSee('"component":"web.themes.default.views.modules.home.landing"', false);
+    $response->assertSee('"component":"web.themes.default.views.modules.home.community"', false);
     $response->assertDontSee('"component":{', false);
 });

@@ -25,9 +25,9 @@
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme, authUser, csrfToken, flashNotice, blogCssUrl: blog['css_url'] })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
-    @section('meta:title', blogSettings['blog_title'] + ' — Yahoo 360')
+    @section('meta:title', blogSettings['blog_title'] + ' — ' + __site['general']['website_name'])
     @block('content')
         <div
             id="blog-canvas"
@@ -54,6 +54,7 @@
                 <nav class="y360-blog-subnav" aria-label="Điều hướng trong Blog">
                     <a href="{{ blog['home_url'] }}">{{ trans('y360.portal.nav_home') }}</a>
                     <a class="is-active" href="{{ blog['entries_url'] }}">{{ trans('y360.portal.nav_entries') }}</a>
+                    <a href="{{ blog['home_url'] }}/album">Album ảnh</a>
                     <a href="{{ blog['guestbook_url'] }}">{{ trans('y360.portal.nav_guestbook') }}</a>
                     <a href="{{ blog['profile_url'] }}">{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
@@ -64,13 +65,13 @@
                     <section class="y360-box ycntmod">
                         <div class="y360-box-head rctop">
                             <span>{{ author['display_name'] }}</span>
-                            <a style="color:#fde047;" href="{{ blog['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
+                            <a href="{{ blog['rss_url'] }}">{{ trans('y360.profile.rss_feed') }}</a>
                         </div>
                         <div class="y360-box-body mbd bd" style="display:flex;gap:10px;align-items:center;">
                             <img class="y360-avatar-sm" src="{{ author['avatar_url'] }}" alt="">
                             <div>
                                 <div><a href="{{ blog['home_url'] }}"><strong>{{ author['display_name'] }}</strong></a></div>
-                                <div style="color:var(--y360-muted);">@{{ author['username'] }}</div>
+                                <div style="color:var(--y360-muted);">{{ '@' + author['username'] }}</div>
                             </div>
                         </div>
                     </section>
@@ -100,7 +101,7 @@
                         <span class="y360-blast-icon">{{ latestBlast['symbol'] }}</span>
                         <div>
                             <span class="y360-badge">{{ latestBlast['mood_symbol'] }} {{ latestBlast['mood_label'] }}</span>
-                            <span>{{ latestBlast['content'] }}</span>
+                            <span>{!! latestBlast['content_html'] !!}</span>
                         </div>
                     </div>
 

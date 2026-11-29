@@ -2,6 +2,7 @@
 
 namespace App\Modules\Blog\Http\Controllers\Web;
 
+use App\Support\SiteSettings;
 use App\Http\Controllers\WebController;
 use App\Modules\Blast\Services\BlastServiceInterface;
 use App\Modules\Blog\Http\Requests\StorePostRequest;
@@ -9,9 +10,13 @@ use App\Modules\Blog\Http\Requests\UpdatePostRequest;
 use App\Modules\Blog\Models\Post;
 use App\Modules\Blog\Services\HtmlSanitizer;
 use App\Modules\Blog\Services\PostServiceInterface;
+use App\Modules\Blog\Services\VideoEmbed;
+use App\Modules\Friends\Services\BlockService;
+use Illuminate\Support\Str;
 use App\Modules\BlogPortal\Models\Folder;
 use App\Modules\BlogPortal\Services\BlogPortalService;
 use App\Modules\Comments\Models\Comment;
+use App\Modules\User\Models\User;
 use App\Modules\Visitors\Services\VisitorServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -120,7 +125,8 @@ class BlogController extends WebController
 
         $sessionKey = 'viewed_posts';
         $viewed = (array) $request->session()->get($sessionKey, []);
-        if (! in_array($post->getKey(), $viewed, true)) {
+        // Tác giả tự xem không tính: lượt xem góp điểm xếp hạng.
+        if ((int) $viewer?->getKey() !== (int) $post->user_id && ! in_array($post->getKey(), $viewed, true)) {
             $post->increment('view_count');
             $viewed[] = $post->getKey();
             $request->session()->put($sessionKey, $viewed);
@@ -132,15 +138,24 @@ class BlogController extends WebController
         $comments = $post->comments()
             ->with('user')
             ->get()
+            ->pipe(function ($all) {
+                // Câu trả lời đứng ngay sau bình luận gốc; gốc đã xóa thì hiện như bình luận thường.
+                $ids = $all->modelKeys();
+                $all->each(fn (Comment $c) => $c->setAttribute('is_reply', in_array($c->parent_id, $ids, true)));
+
+                return $all->sortBy(fn (Comment $c) => [$c->is_reply ? $c->parent_id : $c->id, $c->id])->values();
+            })
             ->map(function (Comment $comment) use ($viewer, $post) {
                 return [
                     'id' => (int) $comment->getKey(),
+                    'is_reply' => (bool) $comment->is_reply,
                     'content' => (string) $comment->content,
-                    'created_label' => $comment->created_at?->format('d/m/Y H:i') ?? '',
+                    'content_html' => \App\Support\Emoticons::text($comment->content),
+                    'created_label' => SiteSettings::date($comment->created_at, true),
                     'author_name' => $comment->user?->effectiveDisplayName() ?? '',
                     'author_username' => (string) ($comment->user?->username ?? ''),
-                    'author_avatar' => $comment->user?->avatarUrl() ?? '/static/saola/brand/default-avatar.svg',
-                    'author_url' => $comment->user ? '/u/'.$comment->user->username : '/',
+                    'author_avatar' => $comment->user?->smallAvatarUrl() ?? '/static/saola/brand/default-avatar-small.svg',
+                    'author_url' => $comment->user ? '/'.$comment->user->username : '/',
                     'can_delete' => $viewer !== null && (
                         (int) $viewer->getKey() === (int) $comment->user_id
                         || (int) $viewer->getKey() === (int) $post->user_id
@@ -165,8 +180,10 @@ class BlogController extends WebController
             'blogSettings' => $portalHome['blogSettings'],
             'post' => [
                 ...$post->toSummaryArray(),
-                'content_html' => (string) $post->content_html,
+                'content_html' => VideoEmbed::apply(\App\Support\Emoticons::html((string) $post->content_html)),
             ],
+            'quoted' => $this->quotedSource($post, $viewer),
+            'quoteUrl' => $viewer && $this->quotable($post, $viewer) ? '/viet-bai?trich='.$post->getKey() : '',
             'comments' => $comments,
             'canManage' => $canManage,
             'canComment' => $viewer !== null && $post->allow_comments,
@@ -184,26 +201,36 @@ class BlogController extends WebController
             'name' => (string) $f->name,
         ])->values()->all();
 
+        // Trích dẫn: chép đoạn trích vào khối trích, bài gốc được ghi bằng quoted_post_id.
+        $source = ($id = (int) old('quoted_post_id', $request->query('trich'))) ? $this->postService->findPost($id) : null;
+        $source = $source && $this->quotable($source, $viewer) ? $source : null;
+        $prefill = $source ? json_encode(['version' => 1, 'blocks' => [
+            ['type' => 'quote', 'data' => ['text' => (string) $source->excerpt, 'caption' => $source->user->effectiveDisplayName()]],
+            ['type' => 'paragraph', 'data' => ['text' => '']],
+        ]], JSON_UNESCAPED_UNICODE) : '';
+
         return $this->responseModule([
             'pageTheme' => $viewer->effectiveTheme(),
             'authUser' => $viewer->toSummaryArray(),
             'csrfToken' => csrf_token(),
             'flashNotice' => (string) session('status', ''),
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+            'quoteSource' => $source ? ['id' => (int) $source->getKey(), 'title' => (string) $source->title, 'author' => $source->user->effectiveDisplayName()] : [],
             'isEdit' => false,
             'actionUrl' => '/blog',
             'folders' => $folders,
             'postData' => [
                 'id' => 0,
                 'folder_id' => (int) old('folder_id', 0),
-                'title' => (string) old('title', ''),
+                'title' => (string) old('title', $source ? Str::limit('Trích: '.$source->title, 190) : ''),
                 'content_html' => $this->sanitizer->clean((string) old('content_html', '')),
-                'content_blocks_json' => (string) old('content_blocks', ''),
+                'content_blocks_json' => (string) old('content_blocks', $prefill),
                 'visibility' => (string) old('visibility', $defaults['default_visibility']),
                 'mood' => (string) old('mood', ''),
                 'tags' => (string) old('tags', ''),
                 'allow_comments' => (bool) old('allow_comments', $defaults['default_allow_comments']),
                 'is_highlighted' => (bool) old('is_highlighted', false),
+                'published_at' => (string) old('published_at', ''),
             ],
             'moods' => $this->postService->moodOptions(),
         ], 'editor');
@@ -211,7 +238,10 @@ class BlogController extends WebController
 
     public function store(StorePostRequest $request)
     {
-        $post = $this->postService->createPost($request->user(), $request->validated());
+        $data = $request->validated();
+        $source = empty($data['quoted_post_id']) ? null : $this->postService->findPost((int) $data['quoted_post_id']);
+        $data['quoted_post_id'] = $source && $this->quotable($source, $request->user()) ? $source->getKey() : null;
+        $post = $this->postService->createPost($request->user(), $data);
 
         return redirect($post->url())->with('status', trans('y360.blog.saved'));
     }
@@ -250,6 +280,7 @@ class BlogController extends WebController
                 'tags' => (string) old('tags', $post->tags->pluck('name')->implode(', ')),
                 'allow_comments' => (bool) old('allow_comments', $post->allow_comments),
                 'is_highlighted' => (bool) old('is_highlighted', $post->is_highlighted),
+                'published_at' => (string) old('published_at', $post->published_at?->format('Y-m-d\TH:i') ?? ''),
             ],
             'moods' => $this->postService->moodOptions(),
         ], 'editor');
@@ -277,7 +308,7 @@ class BlogController extends WebController
         $username = $request->user()->username;
         $this->postService->deletePost($post);
 
-        return redirect('/u/'.$username.'/blog')->with('status', trans('y360.blog.deleted'));
+        return redirect('/'.$username.'/blog')->with('status', trans('y360.blog.deleted'));
     }
 
     public function rss(string $username): Response
@@ -292,7 +323,7 @@ class BlogController extends WebController
 
         $esc = fn (string $value): string => htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
         $siteUrl = rtrim((string) config('app.url'), '/');
-        $channelLink = $siteUrl.'/u/'.$blog->slug.'/blog';
+        $channelLink = $siteUrl.'/'.$blog->slug.'/blog';
 
         $itemsXml = '';
         foreach ($posts as $post) {
@@ -310,7 +341,7 @@ class BlogController extends WebController
         $xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
             ."<rss version=\"2.0\">\n"
             ."  <channel>\n"
-            .'    <title>'.$esc(($blog->title ?: $author->effectiveBlogTitle()).' — Yahoo 360')."</title>\n"
+            .'    <title>'.$esc(($blog->title ?: $author->effectiveBlogTitle()).' — '.SiteSettings::name())."</title>\n"
             .'    <link>'.$esc($channelLink)."</link>\n"
             .'    <description>'.$esc($blog->subtitle ?: $author->effectiveBlogDescription() ?: ('Nhật ký blog cá nhân của '.$author->effectiveDisplayName()))."</description>\n"
             ."    <language>vi</language>\n"
@@ -319,5 +350,26 @@ class BlogController extends WebController
             ."</rss>\n";
 
         return response($xml, 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+    }
+
+    /** Chỉ trích được bài công khai đã đăng của người khác, và hai bên không chặn nhau. */
+    private function quotable(Post $post, User $viewer): bool
+    {
+        return (int) $post->user_id !== (int) $viewer->getKey()
+            && $post->visibility === Post::VISIBILITY_PUBLIC && ! $post->isScheduled()
+            && ! app(BlockService::class)->between($viewer, (int) $post->user_id);
+    }
+
+    /** Ghi nguồn của bài trích; người xem không còn quyền thì không lộ tên bài. */
+    private function quotedSource(Post $post, ?User $viewer): array
+    {
+        if (! $post->quoted_post_id) {
+            return [];
+        }
+        $source = Post::query()->with('user')->visibleTo($viewer)->find($post->quoted_post_id);
+
+        return $source
+            ? ['title' => (string) $source->title, 'url' => $source->url(), 'author' => $source->user->effectiveDisplayName()]
+            : ['title' => '', 'url' => '', 'author' => ''];
     }
 }

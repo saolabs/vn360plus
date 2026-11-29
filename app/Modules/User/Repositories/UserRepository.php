@@ -39,8 +39,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         $search = trim($filters['search'] ?? '');
         if ($search !== '') {
             $query->where(function ($query) use ($search) {
-                $query->where('name', 'like', '%'.$search.'%')
-                    ->orWhere('email', 'like', '%'.$search.'%');
+                $query->whereLike('name', '%'.$search.'%')
+                    ->orWhereLike('email', '%'.$search.'%');
             });
         }
 

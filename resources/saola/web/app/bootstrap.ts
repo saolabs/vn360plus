@@ -3,6 +3,8 @@ import { persistentAudioDock } from './services/PersistentAudioDock';
 import { portalLayoutEditor } from './services/PortalLayoutEditor';
 import { blockEditor } from './services/BlockEditor';
 import { initThemeStudio, syncBlogThemeStylesheet } from './services/ThemeStudioPreview';
+import { bindCopyButtons } from './services/CopyButtons';
+import { bindEmoticons } from './services/Emoticons';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -60,6 +62,9 @@ export default defineBundle({
         })),
     },
     boot(app) {
+        bindCopyButtons();
+        bindEmoticons();
+
         app.Router.beforeEach((_to, _from, path) => {
             activePathname = new URL(path, location.href).pathname;
             return true;
@@ -78,6 +83,17 @@ export default defineBundle({
                 document.documentElement.lang = String(SectionManager.resolve('html:lang', resolvePath()[0]));
             }
 
+            // Menu đang chọn: đúng đường dẫn hoặc trang con của nó (`/` chỉ khớp chính nó).
+            for (const link of document.querySelectorAll<HTMLAnchorElement>('.y360-nav a')) {
+                const path = link.pathname;
+                // Nhóm và Đánh giá là mục con của Cộng đồng.
+                const current = path === '/cong-dong' ? location.pathname.replace(/^\/(nhom|danh-gia)(?=\/|$)/, path) : location.pathname;
+                if (current === path || current.startsWith(`${path}/`)) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
+            }
             syncBlogThemeStylesheet();
             persistentAudioDock.syncFromDom();
             portalLayoutEditor.mount();
@@ -85,7 +101,13 @@ export default defineBundle({
             initThemeStudio();
         };
 
-        app.Router.afterEach(initializePage);
-        initializePage();
+        // Hydration ghi lại thuộc tính tĩnh của view (class, style), nên chỉ khởi tạo sau khi nó xong;
+        // trang có dữ liệu bất đồng bộ thì khởi tạo thêm khi nội dung thật đã vào DOM.
+        const schedulePage = () => {
+            window.setTimeout(initializePage, 0);
+        };
+        app.Router.afterEach(schedulePage);
+        app.Event.on('view:settled', schedulePage);
+        schedulePage();
     },
 });

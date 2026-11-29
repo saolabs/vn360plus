@@ -10,15 +10,17 @@
 @useState($mediaOpen, false)
 @useState($fieldEpoch, 0)
 @wrapper
-<div @class([$__VIEW_ID__ . '-e1', 'sa-admin-settings-layout'])>
+<div @class([$__VIEW_ID__ . '-e1', 'sa-admin-settings-layout'=> true, 'has-nav'=> count($editor['tabs']) > 1])>
     @startMarker('reactive', 'e1r1', ['stateKey' => ['editor'], 'type' => 'if'])
     @if(count($editor['tabs']) > 1)
-        <nav @class([$__VIEW_ID__ . '-e1r1k11', 'sa-admin-settings-tabs']) @attr(['id' => 'settings-group-navigation', 'aria-label' => text('admin.settings.groups')])>
-            @startMarker('reactive', 'e1r1k11l1', ['stateKey' => ['editor'], 'type' => 'foreach'])
+        <nav @class([$__VIEW_ID__ . '-e1r1k11', 'card', 'sa-admin-settings-nav']) @attr(['id' => 'settings-group-navigation', 'aria-label' => text('admin.settings.groups')])>
+            <div @class([$__VIEW_ID__ . '-e1r1k111', 'nav', 'nav-pills', 'flex-column'])>
+            @startMarker('reactive', 'e1r1k111l1', ['stateKey' => ['editor'], 'type' => 'foreach'])
             @foreach($editor['tabs'] as $group)
-                <a @class([$__VIEW_ID__ . "-e1r1k11l11-{$group['key']}", 'is-active'=> $group['key'] === $editor['group']]) @attr(['href' => $group['url'], 'aria-current' => $group['key'] === $editor['group'] ? 'page' : 'false'])>@startMarker('output', "e1r1k11l11o1-{$group['key']}"){{ text($group['titleKey']) }}@endMarker('output', "e1r1k11l11o1-{$group['key']}")</a>
+                <a @class([$__VIEW_ID__ . "-e1r1k111l11-{$group['key']}", 'nav-link'=> true, 'active'=> $group['key'] === $editor['group']]) @attr(['href' => $group['url'], 'aria-current' => $group['key'] === $editor['group'] ? 'page' : 'false'])>@startMarker('output', "e1r1k111l11o1-{$group['key']}"){{ text($group['titleKey']) }}@endMarker('output', "e1r1k111l11o1-{$group['key']}")</a>
             @endforeach
-            @endMarker('reactive', 'e1r1k11l1')
+            @endMarker('reactive', 'e1r1k111l1')
+            </div>
         </nav>
     @endif
     @endMarker('reactive', 'e1r1')
@@ -103,7 +105,7 @@
                                 <div @class([$__VIEW_ID__ . "-e111l312l11r1k312-{$epoch}-{$field['key']}", 'sa-admin-rich-body', 'form-control']) @attr(['id' => 'setting-'.($field['key']), 'data-rich-body' => $field['key'], 'contenteditable' => 'true', 'role' => 'textbox', 'aria-multiline' => 'true', 'aria-label' => text($field['labelKey']), 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'aria-describedby' => 'hint-'.($field['key']).' error-'.($field['key']), 'data-placeholder' => ($field['placeholderKey'] ? text($field['placeholderKey']) : '')])></div>
                             </div>
                         @elseif($field['type'] === 'textarea')
-                            <textarea @class([$__VIEW_ID__ . "-e111l312l11r1k41-{$epoch}-{$field['key']}", 'form-control']) @attr(['id' => 'setting-'.($field['key']), 'placeholder' => ($field['placeholderKey'] ? text($field['placeholderKey']) : ''), 'name' => $field['key'], 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'rows' => '3', 'maxlength' => $field['maxLength'], 'aria-describedby' => 'hint-'.($field['key']).' error-'.($field['key'])])>{{ $field['value'] }}</textarea>
+                            <textarea @class([$__VIEW_ID__ . "-e111l312l11r1k41-{$epoch}-{$field['key']}", 'form-control']) @attr(['id' => 'setting-'.($field['key']), 'placeholder' => $field['inherited'] ? $field['inherited'] : ($field['placeholderKey'] ? text($field['placeholderKey']) : ''), 'name' => $field['key'], 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'rows' => '3', 'maxlength' => $field['maxLength'], 'aria-describedby' => 'hint-'.($field['key']).' error-'.($field['key'])])>{{ $field['value'] }}</textarea>
                         @elseif($field['type'] === 'select')
                             <select @class([$__VIEW_ID__ . "-e111l312l11r1k51-{$epoch}-{$field['key']}", 'form-select']) @attr(['id' => 'setting-'.($field['key']), 'name' => $field['key'], 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'aria-describedby' => 'error-'.($field['key'])])>
                                 @foreach($field['options'] as $option)
@@ -113,12 +115,12 @@
                         @elseif($field['type'] === 'integer')
                             <input @class([$__VIEW_ID__ . "-e111l312l11r1k61-{$epoch}-{$field['key']}", 'form-control']) @attr(['id' => 'setting-'.($field['key']), 'name' => $field['key'], 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'type' => 'number', 'placeholder' => ($field['placeholderKey'] ? text($field['placeholderKey']) : ''), 'step' => '1', 'min' => $field['min'], 'max' => $field['max'], 'value' => $field['value'], 'aria-describedby' => 'hint-'.($field['key']).' error-'.($field['key'])])>
                         @else
-                            <input @class([$__VIEW_ID__ . "-e111l312l11r1k71-{$epoch}-{$field['key']}", 'form-control']) @attr(['id' => 'setting-'.($field['key']), 'name' => $field['key'], 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'type' => $field['type'] === 'secret' ? 'password' : 'text', 'autocomplete' => $field['type'] === 'secret' ? 'new-password' : 'off', 'placeholder' => $field['type'] === 'secret' && $field['present'] ? '••••••••' : ($field['placeholderKey'] ? text($field['placeholderKey']) : ''), 'inputmode' => $field['type'] === 'url' ? 'url' : 'text', 'maxlength' => $field['maxLength'], 'value' => $field['value'], 'aria-describedby' => 'hint-'.($field['key']).' error-'.($field['key'])])>
+                            <input @class([$__VIEW_ID__ . "-e111l312l11r1k71-{$epoch}-{$field['key']}", 'form-control']) @attr(['id' => 'setting-'.($field['key']), 'name' => $field['key'], 'aria-invalid' => ($errors[$field['key']] ?? '') ? 'true' : 'false', 'type' => $field['type'] === 'secret' ? 'password' : 'text', 'autocomplete' => $field['type'] === 'secret' ? 'new-password' : 'off', 'placeholder' => $field['type'] === 'secret' && $field['present'] ? '••••••••' : ($field['inherited'] ? $field['inherited'] : ($field['placeholderKey'] ? text($field['placeholderKey']) : '')), 'inputmode' => $field['type'] === 'url' ? 'url' : 'text', 'maxlength' => $field['maxLength'], 'value' => $field['value'], 'aria-describedby' => 'hint-'.($field['key']).' error-'.($field['key'])])>
                         @endif
                         @endMarker('reactive', "e111l312l11r1-{$epoch}-{$field['key']}")
                         <small @class([$__VIEW_ID__ . "-e111l312l112-{$epoch}-{$field['key']}"]) @attr(['id' => 'hint-'.($field['key'])])>
                             @startMarker('reactive', "e111l312l112r1-{$epoch}-{$field['key']}", ['stateKey' => [], 'type' => 'if'])
-                            @if($field['localized'] && !$field['present'] && $field['value'] !== '')
+                            @if($field['localized'] && !$field['present'] && ($field['inherited'] || $field['value'] !== ''))
                                 @startMarker('output', "e111l312l112r1k1o1-{$epoch}-{$field['key']}"){{ text('admin.settings.fallback') }}@endMarker('output', "e111l312l112r1k1o1-{$epoch}-{$field['key']}")
                             @endif
                             @endMarker('reactive', "e111l312l112r1-{$epoch}-{$field['key']}")

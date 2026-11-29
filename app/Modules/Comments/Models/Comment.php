@@ -3,6 +3,7 @@
 namespace App\Modules\Comments\Models;
 
 use App\Modules\Blog\Models\Post;
+use App\Modules\BlogPortal\Services\BlogPortalService;
 use App\Modules\User\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -14,9 +15,20 @@ class Comment extends Model
 
     protected $table = 'comments';
 
+    protected $deleteMode = 'soft';
+
+    protected static function booted(): void
+    {
+        $invalidate = fn (self $comment) => app(BlogPortalService::class)
+            ->invalidateUserBlog((int) Post::withTrashed()->whereKey($comment->post_id)->value('user_id'));
+        static::deleted($invalidate);
+        static::restored($invalidate);
+    }
+
     protected $fillable = [
         'post_id',
         'user_id',
+        'parent_id',
         'content',
     ];
 

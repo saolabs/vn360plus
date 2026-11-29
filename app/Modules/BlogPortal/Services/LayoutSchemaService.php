@@ -14,25 +14,26 @@ class LayoutSchemaService
     public function defaultModulesDefinition(): array
     {
         return [
-            ['module_key' => 'mod_banner_top', 'module_type' => 'banner_top', 'title' => 'Ảnh bìa đầu trang', 'hide_title' => true, 'is_visible' => true, 'zone' => 'top', 'config' => []],
-            ['module_key' => 'mod_profile', 'module_type' => 'profile', 'title' => 'Hồ sơ 360°', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
+            ['module_key' => 'mod_banner_top', 'module_type' => 'banner_top', 'title' => 'Ảnh bìa đầu trang', 'hide_title' => true, 'is_visible' => false, 'zone' => 'top', 'config' => []],
+            ['module_key' => 'mod_profile', 'module_type' => 'profile', 'title' => 'Hồ sơ 360°', 'hide_title' => true, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
+            ['module_key' => 'mod_latest', 'module_type' => 'latest', 'title' => 'Bài mới nhất', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
+            ['module_key' => 'mod_folders', 'module_type' => 'folders', 'title' => 'Thư mục riêng', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
+            ['module_key' => 'mod_calendar', 'module_type' => 'calendar', 'title' => 'Lịch', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
             ['module_key' => 'mod_search', 'module_type' => 'search', 'title' => 'Tìm trong Blog', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
-            ['module_key' => 'mod_calendar', 'module_type' => 'calendar', 'title' => 'Lịch bài viết', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
-            ['module_key' => 'mod_folders', 'module_type' => 'folders', 'title' => 'Thư mục bài viết', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
-            ['module_key' => 'mod_tags', 'module_type' => 'tags', 'title' => 'Mây thẻ (Tag Cloud)', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
-            ['module_key' => 'mod_friends', 'module_type' => 'friends', 'title' => 'Bạn bè 360°', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
+            ['module_key' => 'mod_counter', 'module_type' => 'counter', 'title' => 'Thống kê', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
             ['module_key' => 'mod_about_blog', 'module_type' => 'about_blog', 'title' => 'Blog về tôi', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
+            ['module_key' => 'mod_tags', 'module_type' => 'tags', 'title' => 'Mây thẻ (Tag Cloud)', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
             ['module_key' => 'mod_lists', 'module_type' => 'lists', 'title' => 'Sở thích (Lists)', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_left', 'config' => []],
-
-            ['module_key' => 'mod_blast', 'module_type' => 'blast', 'title' => 'Blast mới nhất', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_main', 'config' => []],
-            ['module_key' => 'mod_entries', 'module_type' => 'entries', 'title' => 'Bài viết blog mới nhất', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_main', 'config' => []],
-
-            ['module_key' => 'mod_music', 'module_type' => 'music', 'title' => 'Góc Nhạc Nền', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
-            ['module_key' => 'mod_guestbook_recent', 'module_type' => 'guestbook', 'title' => 'Sổ lưu bút', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
-            ['module_key' => 'mod_comment_new', 'module_type' => 'recent_comments', 'title' => 'Bình luận mới', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
-            ['module_key' => 'mod_visitors', 'module_type' => 'visitors', 'title' => 'Khách ghé thăm', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
+            ['module_key' => 'mod_blast', 'module_type' => 'blast', 'title' => 'Blast', 'hide_title' => true, 'is_visible' => true, 'zone' => 'col_main', 'config' => []],
+            ['module_key' => 'mod_moods', 'module_type' => 'moods', 'title' => 'Tâm trạng', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_main', 'config' => []],
+            ['module_key' => 'mod_entries', 'module_type' => 'entries', 'title' => 'Bài viết', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_main', 'config' => []],
+            ['module_key' => 'mod_photos', 'module_type' => 'photos', 'title' => 'Hình ảnh trong blog', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_main', 'config' => []],
+            ['module_key' => 'mod_comment_new', 'module_type' => 'recent_comments', 'title' => 'Bình luận mới nhất', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
             ['module_key' => 'mod_favorite_blogs', 'module_type' => 'favorite_blogs', 'title' => 'Blog yêu thích', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
-            ['module_key' => 'mod_counter', 'module_type' => 'counter', 'title' => 'Thống kê truy cập', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
+            ['module_key' => 'mod_friends', 'module_type' => 'friends', 'title' => 'Bạn bè Blog', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
+            ['module_key' => 'mod_visitors', 'module_type' => 'visitors', 'title' => 'Khách ghé thăm', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
+            ['module_key' => 'mod_music', 'module_type' => 'music', 'title' => 'Góc Nhạc Nền', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
+            ['module_key' => 'mod_guestbook_recent', 'module_type' => 'guestbook', 'title' => 'Bình luận nhanh', 'hide_title' => false, 'is_visible' => true, 'zone' => 'bottom', 'config' => []],
             ['module_key' => 'mod_banner_bottom', 'module_type' => 'banner_bottom', 'title' => 'Ảnh chân trang', 'hide_title' => true, 'is_visible' => false, 'zone' => 'bottom', 'config' => []],
         ];
     }
@@ -177,6 +178,6 @@ class LayoutSchemaService
     {
         $preset = $this->resolvePreset($preset);
 
-        return (array) (config('yahoo360.portal_layouts.'.$preset.'.widths') ?? ['225px', '1fr', '245px']);
+        return (array) (config('yahoo360.portal_layouts.'.$preset.'.widths') ?? ['150px', '1fr', '150px']);
     }
 }

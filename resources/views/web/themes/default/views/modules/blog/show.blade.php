@@ -1,8 +1,8 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $pageContext =  'blog', $blog =  [], $audioConfig =  [], $author =  [], $blogSettings =  [], $post =  [], $comments =  [], $canManage =  false, $canComment =  false)
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $pageContext =  'blog', $blog =  [], $audioConfig =  [], $author =  [], $blogSettings =  [], $post =  [], $comments =  [], $quoted =  [], $quoteUrl =  '', $canManage =  false, $canComment =  false)
 @await
-@extends($__layout__ . "y360", [ $pageTheme, $authUser, $csrfToken, $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
+@extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
     @section('html:lang', 'vi')
     @section('meta:title', $post['title'] . ' — ' . $blogSettings['blog_title'])
     @block('content')
@@ -26,8 +26,9 @@
                 <nav @class([$__VIEW_ID__ . '-scontent-112', 'y360-blog-subnav']) @attr(['aria-label' => 'Điều hướng trong Blog'])>
                     <a @class([$__VIEW_ID__ . '-scontent-1121']) @attr(['href' => $blog['home_url']])>{{ trans('y360.portal.nav_home') }}</a>
                     <a @class([$__VIEW_ID__ . '-scontent-1122', 'is-active']) @attr(['href' => $blog['entries_url']])>{{ trans('y360.portal.nav_entries') }}</a>
-                    <a @class([$__VIEW_ID__ . '-scontent-1123']) @attr(['href' => $blog['guestbook_url']])>{{ trans('y360.portal.nav_guestbook') }}</a>
-                    <a @class([$__VIEW_ID__ . '-scontent-1124']) @attr(['href' => $blog['profile_url']])>{{ trans('y360.portal.nav_profile') }}</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1123']) @attr(['href' => ($blog['home_url']).'/album'])>Album ảnh</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1124']) @attr(['href' => $blog['guestbook_url']])>{{ trans('y360.portal.nav_guestbook') }}</a>
+                    <a @class([$__VIEW_ID__ . '-scontent-1125']) @attr(['href' => $blog['profile_url']])>{{ trans('y360.portal.nav_profile') }}</a>
                 </nav>
             </div>
 
@@ -50,15 +51,20 @@
                         <span @class([$__VIEW_ID__ . '-scontent-12222'])>@startMarker('output', 'scontent-12222o1'){{ $post['published_label'] }}@endMarker('output', 'scontent-12222o1')</span>
                         <span @class([$__VIEW_ID__ . '-scontent-12223', 'y360-badge'])>@startMarker('output', 'scontent-12223o1'){{ $post['visibility_label'] }}@endMarker('output', 'scontent-12223o1')</span>
                         @startMarker('reactive', 'scontent-1222r1', ['stateKey' => ['post'], 'type' => 'if'])
-                        @if(($post['folder_name'] ?? '') !== '')
-<span @class([$__VIEW_ID__ . '-scontent-1222r1k11', 'y360-badge'])>📁 @startMarker('output', 'scontent-1222r1k11o1'){{ $post['folder_name'] }}@endMarker('output', 'scontent-1222r1k11o1')</span>
+                        @if($post['is_scheduled'])
+<span @class([$__VIEW_ID__ . '-scontent-1222r1k11', 'y360-badge'])>⏰ Đang hẹn giờ</span>
 @endif
 @endMarker('reactive', 'scontent-1222r1')
                         @startMarker('reactive', 'scontent-1222r2', ['stateKey' => ['post'], 'type' => 'if'])
-                        @if($post['mood'] !== '')
-<span @class([$__VIEW_ID__ . '-scontent-1222r2k11', 'y360-badge'])>@startMarker('output', 'scontent-1222r2k11o1'){{ $post['mood'] }}@endMarker('output', 'scontent-1222r2k11o1')</span>
+                        @if(($post['folder_name'] ?? '') !== '')
+<span @class([$__VIEW_ID__ . '-scontent-1222r2k11', 'y360-badge'])>📁 @startMarker('output', 'scontent-1222r2k11o1'){{ $post['folder_name'] }}@endMarker('output', 'scontent-1222r2k11o1')</span>
 @endif
 @endMarker('reactive', 'scontent-1222r2')
+                        @startMarker('reactive', 'scontent-1222r3', ['stateKey' => ['post'], 'type' => 'if'])
+                        @if($post['mood'] !== '')
+<span @class([$__VIEW_ID__ . '-scontent-1222r3k11', 'y360-badge'])>@startMarker('output', 'scontent-1222r3k11o1'){{ $post['mood'] }}@endMarker('output', 'scontent-1222r3k11o1')</span>
+@endif
+@endMarker('reactive', 'scontent-1222r3')
                         <span @class([$__VIEW_ID__ . '-scontent-12224'])>@startMarker('output', 'scontent-12224o1'){{ $post['view_count'] }}@endMarker('output', 'scontent-12224o1') @startMarker('output', 'scontent-12224o2'){{ trans('y360.blog.views') }}@endMarker('output', 'scontent-12224o2')</span>
                     </div>
 
@@ -80,25 +86,48 @@
                         @startMarker('output', 'scontent-1223o1'){!! $post['content_html'] !!}@endMarker('output', 'scontent-1223o1')
                     </div>
 
-                    @startMarker('reactive', 'scontent-122r2', ['stateKey' => ['blogSettings'], 'type' => 'if'])
-                    @if($blogSettings['blog_signature'] !== '')
-<div @class([$__VIEW_ID__ . '-scontent-122r2k11', 'y360-signature'])>
-                        @startMarker('output', 'scontent-122r2k11o1'){{ $blogSettings['blog_signature'] }}@endMarker('output', 'scontent-122r2k11o1')
-                    </div>
+                    @startMarker('reactive', 'scontent-122r2', ['stateKey' => ['quoted'], 'type' => 'if'])
+                    @if(count($quoted) > 0)
+<p @class([$__VIEW_ID__ . '-scontent-122r2k11', 'y360-quote-source'])>
+                        ❝
+                        @startMarker('reactive', 'scontent-122r2k11r1', ['stateKey' => ['quoted'], 'type' => 'if'])
+                        @if($quoted['url'] !== '')
+<span @class([$__VIEW_ID__ . '-scontent-122r2k11r1k11'])>Trích từ bài <a @class([$__VIEW_ID__ . '-scontent-122r2k11r1k111']) @attr(['href' => $quoted['url']])>@startMarker('output', 'scontent-122r2k11r1k111o1'){{ $quoted['title'] }}@endMarker('output', 'scontent-122r2k11r1k111o1')</a> của @startMarker('output', 'scontent-122r2k11r1k11o1'){{ $quoted['author'] }}@endMarker('output', 'scontent-122r2k11r1k11o1')</span>
+@endif
+@endMarker('reactive', 'scontent-122r2k11r1')
+                        @startMarker('reactive', 'scontent-122r2k11r2', ['stateKey' => ['quoted'], 'type' => 'if'])
+                        @if($quoted['url'] === '')
+<span @class([$__VIEW_ID__ . '-scontent-122r2k11r2k11'])>Bài được trích dẫn không còn xem được.</span>
+@endif
+@endMarker('reactive', 'scontent-122r2k11r2')
+                    </p>
 @endif
 @endMarker('reactive', 'scontent-122r2')
-
-                    @startMarker('reactive', 'scontent-122r3', ['stateKey' => ['post'], 'type' => 'if'])
-                    @if(count($post['tags']) > 0)
-<div @class([$__VIEW_ID__ . '-scontent-122r3k11']) @attr(['style' => 'display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;'])>
-                        @startMarker('reactive', 'scontent-122r3k11l1', ['stateKey' => ['post'], 'type' => 'foreach'])
-                        @foreach($post['tags'] as $tag)
-<a @class([$__VIEW_ID__ . "-scontent-122r3k11l11-{$tag['slug']}", 'y360-badge']) @attr(['href' => ($blog['entries_url']).'?tag='.($tag['slug'])])>#@startMarker('output', "scontent-122r3k11l11o1-{$tag['slug']}"){{ $tag['name'] }}@endMarker('output', "scontent-122r3k11l11o1-{$tag['slug']}")</a>
-@endforeach
-@endMarker('reactive', 'scontent-122r3k11l1')
-                    </div>
+                    @startMarker('reactive', 'scontent-122r3', ['stateKey' => ['quoteUrl'], 'type' => 'if'])
+                    @if($quoteUrl !== '')
+<p @class([$__VIEW_ID__ . '-scontent-122r3k11', 'platform-protected-island'])><a @class([$__VIEW_ID__ . '-scontent-122r3k111', 'y360-btn', 'y360-btn-secondary']) @attr(['href' => $quoteUrl])>❝ Trích dẫn về blog</a></p>
 @endif
 @endMarker('reactive', 'scontent-122r3')
+
+                    @startMarker('reactive', 'scontent-122r4', ['stateKey' => ['blogSettings'], 'type' => 'if'])
+                    @if($blogSettings['blog_signature'] !== '')
+<div @class([$__VIEW_ID__ . '-scontent-122r4k11', 'y360-signature'])>
+                        @startMarker('output', 'scontent-122r4k11o1'){{ $blogSettings['blog_signature'] }}@endMarker('output', 'scontent-122r4k11o1')
+                    </div>
+@endif
+@endMarker('reactive', 'scontent-122r4')
+
+                    @startMarker('reactive', 'scontent-122r5', ['stateKey' => ['post'], 'type' => 'if'])
+                    @if(count($post['tags']) > 0)
+<div @class([$__VIEW_ID__ . '-scontent-122r5k11']) @attr(['style' => 'display:flex;gap:6px;flex-wrap:wrap;margin-top:16px;'])>
+                        @startMarker('reactive', 'scontent-122r5k11l1', ['stateKey' => ['post'], 'type' => 'foreach'])
+                        @foreach($post['tags'] as $tag)
+<a @class([$__VIEW_ID__ . "-scontent-122r5k11l11-{$tag['slug']}", 'y360-badge']) @attr(['href' => ($blog['entries_url']).'?tag='.($tag['slug'])])>#@startMarker('output', "scontent-122r5k11l11o1-{$tag['slug']}"){{ $tag['name'] }}@endMarker('output', "scontent-122r5k11l11o1-{$tag['slug']}")</a>
+@endforeach
+@endMarker('reactive', 'scontent-122r5k11l1')
+                    </div>
+@endif
+@endMarker('reactive', 'scontent-122r5')
                 </div>
             </article>
 
@@ -121,7 +150,7 @@
 
                     @startMarker('reactive', 'scontent-132l2', ['stateKey' => ['comments'], 'type' => 'foreach'])
                     @foreach($comments as $comment)
-<div @class([$__VIEW_ID__ . "-scontent-132l21-{$comment['id']}", 'y360-post-card']) @attr(['style' => 'display:flex;gap:10px;align-items:flex-start;'])>
+<div @class([$__VIEW_ID__ . "-scontent-132l21-{$comment['id']}", 'y360-post-card', ($comment['is_reply'] ? 'y360-comment-reply' : '')]) @attr(['style' => 'display:flex;gap:10px;align-items:flex-start;'])>
                         <img @class([$__VIEW_ID__ . "-scontent-132l211-{$comment['id']}", 'y360-avatar-sm']) @attr(['src' => $comment['author_avatar'], 'alt' => ''])>
                         <div @class([$__VIEW_ID__ . "-scontent-132l212-{$comment['id']}"]) @attr(['style' => 'flex:1;'])>
                             <div @class([$__VIEW_ID__ . "-scontent-132l2121-{$comment['id']}"]) @attr(['style' => 'display:flex;justify-content:space-between;align-items:center;gap:8px;'])>
@@ -139,7 +168,20 @@
 @endif
 @endMarker('reactive', "scontent-132l2121r1-{$comment['id']}")
                             </div>
-                            <p @class([$__VIEW_ID__ . "-scontent-132l2122-{$comment['id']}"]) @attr(['style' => 'margin:6px 0 0;white-space:pre-line;'])>@startMarker('output', "scontent-132l2122o1-{$comment['id']}"){{ $comment['content'] }}@endMarker('output', "scontent-132l2122o1-{$comment['id']}")</p>
+                            <p @class([$__VIEW_ID__ . "-scontent-132l2122-{$comment['id']}"]) @attr(['style' => 'margin:6px 0 0;white-space:pre-line;'])>@startMarker('output', "scontent-132l2122o1-{$comment['id']}"){!! $comment['content_html'] !!}@endMarker('output', "scontent-132l2122o1-{$comment['id']}")</p>
+                            @startMarker('reactive', "scontent-132l212r1-{$comment['id']}", ['stateKey' => ['canComment'], 'type' => 'if'])
+                            @if($canComment && !$comment['is_reply'])
+<details @class([$__VIEW_ID__ . "-scontent-132l212r1k11-{$comment['id']}"]) @attr(['style' => 'margin-top:6px;'])>
+                                <summary @class([$__VIEW_ID__ . "-scontent-132l212r1k111-{$comment['id']}"]) @attr(['style' => 'cursor:pointer;font-size:12px;'])>Trả lời</summary>
+                                <form @class([$__VIEW_ID__ . "-scontent-132l212r1k112-{$comment['id']}"]) @attr(['method' => 'post', 'action' => '/blog/'.($post['id']).'/binh-luan', 'style' => 'margin-top:6px;'])>
+                                    <input @class([$__VIEW_ID__ . "-scontent-132l212r1k1121-{$comment['id']}"]) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
+                                    <input @class([$__VIEW_ID__ . "-scontent-132l212r1k1122-{$comment['id']}"]) @attr(['type' => 'hidden', 'name' => 'parent_id', 'value' => $comment['id']])>
+                                    <textarea @class([$__VIEW_ID__ . "-scontent-132l212r1k1123-{$comment['id']}", 'y360-textarea']) @attr(['name' => 'content', 'rows' => '2', 'maxlength' => '2000', 'required' => true, 'aria-label' => 'Nội dung trả lời'])></textarea>
+                                    <button @class([$__VIEW_ID__ . "-scontent-132l212r1k1124-{$comment['id']}", 'y360-btn']) @attr(['type' => 'submit'])>Gửi trả lời</button>
+                                </form>
+                            </details>
+@endif
+@endMarker('reactive', "scontent-132l212r1-{$comment['id']}")
                         </div>
                     </div>
 @endforeach

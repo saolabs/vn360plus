@@ -27,6 +27,9 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
             ->group(function ($module) {
                 $module->get('/ban-be', 'index')->name('index')->viewModule('index');
                 $module->post('/ban-be/{username}', 'sendRequest')->name('request');
+                $module->post('/ban-be/{username}/chan', 'block')->name('block');
+                $module->delete('/ban-be/{username}/chan', 'unblock')->name('unblock');
+                $module->put('/ban-be/{username}/nhom', 'circle')->name('circle');
                 $module->post('/ban-be/{id}/chap-nhan', 'accept')->where(['id' => '[0-9]+'])->name('accept');
                 $module->delete('/ban-be/{id}', 'remove')->where(['id' => '[0-9]+'])->name('remove');
             });

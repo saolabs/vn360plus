@@ -180,6 +180,7 @@ class BlogController extends WebController
             'blogSettings' => $portalHome['blogSettings'],
             'post' => [
                 ...$post->toSummaryArray(),
+                'cover_url' => $post->coverUrl(),
                 'content_html' => VideoEmbed::apply(\App\Support\Emoticons::html((string) $post->content_html)),
             ],
             'quoted' => $this->quotedSource($post, $viewer),

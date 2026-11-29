@@ -2,6 +2,7 @@
 
 namespace App\Modules\Auth\Services;
 
+use App\Modules\BlogPortal\Models\Blog;
 use App\Modules\User\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,38 @@ class AuthService extends ModuleService implements AuthServiceInterface
         Auth::guard('web')->login($user);
 
         return $user;
+    }
+
+    /** Tài khoản mới từ hồ sơ Google đã xác minh email; mật khẩu ngẫu nhiên, muốn dùng thì đặt lại qua email. */
+    public function registerFromGoogle(array $profile): User
+    {
+        $email = strtolower((string) $profile['email']);
+        $name = trim((string) ($profile['name'] ?? '')) ?: Str::before($email, '@');
+        $user = User::create([
+            'name' => mb_substr($name, 0, 255),
+            'display_name' => mb_substr($name, 0, 255),
+            'username' => $this->freeUsername(Str::before($email, '@')),
+            'email' => $email,
+            'password' => Str::random(40),
+            'theme' => 'classic',
+        ]);
+        $user->forceFill(['google_id' => (string) $profile['sub'], 'email_verified_at' => now()])->save();
+
+        return $user;
+    }
+
+    /** Tên blog hợp lệ và chưa ai dùng, lấy gốc từ phần trước @ của email. */
+    private function freeUsername(string $seed): string
+    {
+        $base = trim(substr((string) preg_replace('/[^a-z0-9_.]/', '', strtolower(Str::ascii($seed))), 0, 24), '.');
+        $base = strlen($base) >= 3 ? $base : 'blogger';
+        $reserved = config('yahoo360.reserved_usernames', []);
+        $name = $base;
+        for ($i = 2; in_array($name, $reserved, true) || User::query()->where('username', $name)->exists() || Blog::query()->where('slug', $name)->exists(); $i++) {
+            $name = $base.$i;
+        }
+
+        return $name;
     }
 
     /** Đặt mật khẩu mới và thu hồi mọi phiên, mã "ghi nhớ" và mã chat khác. */

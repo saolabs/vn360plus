@@ -90,6 +90,8 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
                 'is_plus' => (bool) $user->is_plus,
             ],
             'themes' => $themes,
+            'googleLogin' => \App\Modules\Auth\Services\GoogleAuth::enabled(),
+            'googleLinked' => $user->google_id !== null,
             'lists' => $this->listService->editableListsForUser($user),
         ];
     }

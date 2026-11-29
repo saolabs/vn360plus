@@ -6,13 +6,15 @@
     formErrors: string[] = [],
     oldName: string = '',
     oldUsername: string = '',
-    oldEmail: string = ''
+    oldEmail: string = '',
+    googleLogin: boolean = false
 )
 @await
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.auth.register_title') + ' — ' + __site['general']['website_name'])
+    @section('meta:description', 'Đăng ký miễn phí để có blog cá nhân của riêng bạn.')
     @block('content')
         <section class="y360-box" style="max-width:500px;margin:16px auto;">
             <div class="y360-box-head">
@@ -50,6 +52,10 @@
                         <span>{{ trans('y360.auth.has_account') }} <a href="/dang-nhap">{{ trans('y360.nav.login') }}</a></span>
                     </div>
                 </form>
+                <div #if="googleLogin">
+                    <div class="y360-or">hoặc</div>
+                    @include(__base__ + 'components.google-button', {label: 'Đăng ký bằng Google'})
+                </div>
             </div>
         </section>
     @endblock

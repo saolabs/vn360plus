@@ -5,6 +5,7 @@
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
     @section('meta:title', 'Đánh giá' . ' — ' . $__site['general']['website_name'])
+    @section('meta:description', 'Đánh giá phim, sách, quán xá và đồ dùng do blogger viết.')
     @block('content')
         <nav @class([$__VIEW_ID__ . '-scontent-1', 'y360-subtabs']) @attr(['aria-label' => 'Mục trong Cộng đồng'])>
             <a @class([$__VIEW_ID__ . '-scontent-11', 'y360-tab-link']) @attr(['href' => '/cong-dong'])>Blog</a>

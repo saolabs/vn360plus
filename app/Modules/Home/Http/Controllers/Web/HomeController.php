@@ -110,6 +110,7 @@ class HomeController extends WebController
                 ...$base,
                 'showDashboard' => true,
                 'showWelcome' => false,
+                ...$this->pageMeta('y360.home.dashboard_title'),
                 ...$this->dashboardService->forMember($viewer),
                 'latestBlast' => $this->blastService->latestForUser($viewer) ?? [],
                 'emoticons' => $this->blastService->emoticonOptions(),
@@ -128,6 +129,7 @@ class HomeController extends WebController
             ...$base,
             'showDashboard' => false,
             'showWelcome' => true,
+            ...$this->pageMeta('y360.nav.home', true),
             'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 6),
             'latestPosts' => array_slice($page['latestPosts'], 0, 4),
             'themeSamples' => collect($this->themeGallery->all())->take(6)
@@ -169,11 +171,24 @@ class HomeController extends WebController
             'flashNotice' => (string) session('status', ''),
             'showDashboard' => false,
             'showWelcome' => false,
+            ...$this->pageMeta('y360.home.community_title'),
             'searchQuery' => $query,
             'searchType' => $type,
             'searchTypes' => $types,
             'results' => $query !== '' ? $this->communityService->search($query, $type) : [],
             ...$this->communityService->pageData(),
         ], 'community');
+    }
+
+    /** Trang chủ của khách lấy tiêu đề và mô tả ở Admin → SEO; client ghi lại <head> nên phải gửi kèm dữ liệu. */
+    private function pageMeta(string $titleKey, bool $guestHome = false): array
+    {
+        $seo = SiteSettings::values('seo');
+        $title = $guestHome ? (string) ($seo['meta_title'] ?? '') : '';
+
+        return [
+            'metaTitle' => $title !== '' ? $title : trans($titleKey).' — '.SiteSettings::name(),
+            'metaDescription' => $guestHome ? (string) ($seo['meta_description'] ?? '') : 'Blog mỗi ngày, blogger nổi bật và bài mới nhất từ cộng đồng.',
+        ];
     }
 }

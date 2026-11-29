@@ -8,9 +8,9 @@
             <header @class([$__VIEW_ID__ . '-sshell-11', 'y360-topbar', 'platform-shell', 'platform-protected-island'])>
                 <div @class([$__VIEW_ID__ . '-sshell-111', 'y360-container', 'y360-topbar-inner'])>
                     @startMarker('reactive', 'sshell-111r1', ['stateKey' => [], 'type' => 'if'])
-                    @if($__site->branding->logo_url !== '')
+                    @if($__site->branding->logo_url !== '' || $__site->branding->logo_dark_url !== '')
 <a @class([$__VIEW_ID__ . '-sshell-111r1k11', 'y360-brand']) @attr(['href' => '/', 'aria-label' => $__site->general->website_name])>
-                        <img @class([$__VIEW_ID__ . '-sshell-111r1k111', 'y360-brand-logo']) @attr(['src' => $__site->branding->logo_url, 'alt' => $__site->general->website_name])>
+                        <img @class([$__VIEW_ID__ . '-sshell-111r1k111', 'y360-brand-logo']) @attr(['src' => $__site->branding->logo_dark_url !== '' ? $__site->branding->logo_dark_url : $__site->branding->logo_url, 'alt' => $__site->general->website_name])>
                     </a>
                     @elseif($__site->branding->logo_text !== '' && $__site->branding->show_logo_text)
 <a @class([$__VIEW_ID__ . '-sshell-111r1k21', 'y360-brand']) @attr(['href' => '/'])>

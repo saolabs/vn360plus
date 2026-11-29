@@ -23,6 +23,8 @@
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
     @section('meta:title', owner['display_name'] + ' — Hồ sơ — ' + __site['general']['website_name'])
+    @section('meta:description', blogSettings['blog_description'] !== '' ? blogSettings['blog_description'] : __site['seo']['meta_description'])
+    @section('meta:og:image', blogSettings['header_image_url'] !== '' ? blogSettings['header_image_url'] : __site['seo']['og_image_url'])
     @block('content')
         <div
             id="blog-canvas"

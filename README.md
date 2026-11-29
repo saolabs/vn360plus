@@ -1,4 +1,4 @@
-# Yahoo 360 — Hệ sinh thái Blog Cá nhân trên Saola Framework
+# VN 360plus — Hệ sinh thái Blog Cá nhân trên Saola Framework
 
 Ứng dụng web blog cá nhân & mạng xã hội phong cách **Yahoo! 360°** (2005–2009) và **Yahoo! 360° Plus** (2008–2013), xây dựng trên **Laravel 13** và **Saola Framework** (Single-Source `.sao` SSR + Claim DOM Hydration SPA).
 

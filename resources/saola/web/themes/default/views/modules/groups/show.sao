@@ -15,6 +15,7 @@
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
     @section('meta:title', group['name'] + ' — ' + __site['general']['website_name'])
+    @section('meta:description', group['description'] !== '' ? group['description'] : __site['seo']['meta_description'])
     @block('content')
         <nav class="y360-subtabs" aria-label="Mục trong Cộng đồng">
             <a class="y360-tab-link" href="/cong-dong">Blog</a>

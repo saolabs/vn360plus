@@ -1,11 +1,11 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $searchQuery =  '', $searchType =  'post', $searchTypes =  [], $results =  [], $dailyBlogs =  [], $notices =  [], $hotTopics =  [], $featuredBloggers =  [], $latestPosts =  [], $showDashboard =  false, $latestBlast =  [], $emoticons =  [], $blastMoods =  [], $feedItems =  [], $prevUrl =  '', $nextUrl =  '', $pendingRequests =  [], $showWelcome =  false, $themeSamples =  [], $myStats =  [], $myUrl =  '', $myPosts =  [], $activity =  [], $myFriends =  [], $suggestions =  [])
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $searchQuery =  '', $searchType =  'post', $searchTypes =  [], $results =  [], $dailyBlogs =  [], $notices =  [], $hotTopics =  [], $featuredBloggers =  [], $latestPosts =  [], $showDashboard =  false, $latestBlast =  [], $emoticons =  [], $blastMoods =  [], $feedItems =  [], $prevUrl =  '', $nextUrl =  '', $pendingRequests =  [], $showWelcome =  false, $themeSamples =  [], $myStats =  [], $myUrl =  '', $metaTitle =  '', $metaDescription =  '', $myPosts =  [], $activity =  [], $myFriends =  [], $suggestions =  [])
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
-    @section('meta:title', trans($showDashboard ? 'y360.home.dashboard_title' : ($showWelcome ? 'y360.nav.home' : 'y360.home.community_title')) . ' — ' . $__site['general']['website_name'])
-    @section('meta:description', 'Blog mỗi ngày, blogger nổi bật và bài mới nhất từ cộng đồng.')
+    @section('meta:title', $metaTitle)
+    @section('meta:description', $metaDescription)
     @block('content')
         <!-- Một view cho cả "/" (khách: giới thiệu; thành viên: bảng tin) và "/cong-dong": router client chọn view theo URL. -->
         @startMarker('reactive', 'scontent-r1', ['stateKey' => ['showDashboard'], 'type' => 'if'])

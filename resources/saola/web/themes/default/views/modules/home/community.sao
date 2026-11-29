@@ -24,6 +24,8 @@
     themeSamples: Record<string, any>[] = [],
     myStats: Record<string, any>[] = [],
     myUrl: string = '',
+    metaTitle: string = '',
+    metaDescription: string = '',
     myPosts: Record<string, any>[] = [],
     activity: Record<string, any>[] = [],
     myFriends: Record<string, any>[] = [],
@@ -33,8 +35,8 @@
 <template>
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
     @section('html:lang', 'vi')
-    @section('meta:title', trans(showDashboard ? 'y360.home.dashboard_title' : (showWelcome ? 'y360.nav.home' : 'y360.home.community_title')) + ' — ' + __site['general']['website_name'])
-    @section('meta:description', 'Blog mỗi ngày, blogger nổi bật và bài mới nhất từ cộng đồng.')
+    @section('meta:title', metaTitle)
+    @section('meta:description', metaDescription)
     @block('content')
         <!-- Một view cho cả "/" (khách: giới thiệu; thành viên: bảng tin) và "/cong-dong": router client chọn view theo URL. -->
         <div #if="showDashboard" class="y360-home">

@@ -1403,3 +1403,12 @@ a:hover { text-decoration: underline; }
 .y360-zonemap label { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 62px; background: #fdebd0; border: 1px solid #e2b877; font-size: 12px; text-align: center; cursor: pointer; }
 .y360-zonemap .is-top, .y360-zonemap .is-bottom { grid-column: 1 / -1; min-height: 30px; }
 .y360-zonemap label:has(:checked) { background: #ffd58c; border-color: #c97f00; font-weight: 700; }
+
+/* Đăng nhập Google: nút trắng viền xám theo quy cách của Google. */
+.y360-google { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; border: 1px solid #c3d3e0; border-radius: 4px; background: #fff; color: #3c4043; font-weight: 700; text-decoration: none; }
+.y360-google:hover { background: #f1f5f8; text-decoration: none; }
+.y360-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #7a8794; }
+.y360-or::before, .y360-or::after { content: ""; flex: 1; border-top: 1px solid #c3d3e0; }
+.y360-remember { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.y360-remember label { margin: 0; font-weight: 400; }
+.y360-remember a { margin-left: auto; }

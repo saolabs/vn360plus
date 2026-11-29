@@ -58,7 +58,7 @@ class User extends Authenticatable implements PermissionSubject
         'show_online',
     ];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'google_id'];
 
     protected static function booted(): void
     {

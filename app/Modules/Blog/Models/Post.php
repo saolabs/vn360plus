@@ -159,6 +159,14 @@ class Post extends Model
         };
     }
 
+    /** Ảnh đầu tiên trong bài, dùng làm ảnh khi chia sẻ liên kết. */
+    public function coverUrl(): string
+    {
+        preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', (string) $this->content_html, $m);
+
+        return html_entity_decode($m[1] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
     public function toSummaryArray(): array
     {
         $author = $this->user;

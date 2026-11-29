@@ -19,6 +19,8 @@
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
     @section('meta:title', 'Ảnh — ' + blogSettings['blog_title'])
+    @section('meta:description', photo['caption'] !== '' ? photo['caption'] : __site['seo']['meta_description'])
+    @section('meta:og:image', photo['url'] !== '' ? photo['url'] : __site['seo']['og_image_url'])
     @block('content')
         <div
             id="blog-canvas"

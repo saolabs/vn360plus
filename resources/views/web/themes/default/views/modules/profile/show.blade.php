@@ -5,6 +5,8 @@
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
     @section('html:lang', 'vi')
     @section('meta:title', $blogSettings['blog_title'] . ' — ' . $__site['general']['website_name'])
+    @section('meta:description', $blogSettings['blog_description'] !== '' ? $blogSettings['blog_description'] : $__site['seo']['meta_description'])
+    @section('meta:og:image', $blogSettings['header_image_url'] !== '' ? $blogSettings['header_image_url'] : $__site['seo']['og_image_url'])
     @block('content')
         <div @class([$__VIEW_ID__ . '-scontent-1', 'y360-blog-canvas', 'y360-font-'.($blogSettings['blog_font']), 'y360-pattern-'.($blogSettings['blog_bg_pattern']), 'y360-preset-'.($blog['layout_preset']), 'y360-layout-'.($blogSettings['blog_layout'])]) @attr(['id' => 'blog-canvas', 'data-blog-id' => $blog['id'], 'data-blog-slug' => $blog['slug'], 'data-blog-title' => $blogSettings['blog_title'], 'data-page-context' => $pageContext, 'data-layout-preset' => $blog['layout_preset'], 'data-theme-css-url' => $blog['css_url'], 'data-audio-config' => json_encode($audioConfig), 'data-is-owner' => $isOwner ? '1' : '0'])>
             @startMarker('reactive', 'scontent-1r1', ['stateKey' => ['preview'], 'type' => 'if'])

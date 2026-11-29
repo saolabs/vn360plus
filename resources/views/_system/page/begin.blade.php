@@ -10,8 +10,18 @@
     $siteName = $__site->general->website_name;
     $defaultTitle = $__site->seo->meta_title ?: $siteName;
     $defaultDescription = $__site->seo->meta_description ?: $__site->general->description;
-    $ogImage = $__site->seo->og_image_url;
-    $ogImage = str_starts_with($ogImage, '/') ? $origin.$ogImage : $ogImage;
+    // Section đã được Blade thoát sẵn nên in thẳng; mặc định tự thoát bằng e(). Trang khai rỗng thì dùng mặc định.
+    $meta = fn (string $name, string $fallback) => trim($__env->yieldContent($name)) ?: $fallback;
+    // Tiêu đề và mô tả chia sẻ riêng (Admin → SEO) chỉ áp cho trang chủ của khách.
+    $guestHome = request()->routeIs('web.home.index') && ! auth()->check();
+    $home = fn (string $value, string $else) => $guestHome && $value !== '' ? e($value) : $else;
+    $pageTitle = $meta('meta:title', e($defaultTitle));
+    $pageDescription = $meta('meta:description', e($defaultDescription));
+    $pageImage = $meta('meta:og:image', e($__site->seo->og_image_url));
+    $pageImage = str_starts_with($pageImage, '/') && ! str_starts_with($pageImage, '//') ? $origin.$pageImage : $pageImage;
+    // Trang riêng của thành viên và trang tài khoản không đưa lên công cụ tìm kiếm.
+    $private = request()->routeIs('login', 'web.auth.forgot', 'web.auth.reset', 'web.blog.create', 'web.blog.edit', 'web.friends.index',
+        'web.home.notices', 'web.profile.settings', 'web.profile.blog-settings', 'web.users.profile');
     $embed = $isWeb ? \App\Support\SiteSettings::values('embed-code') : [];
 @endphp
 <!DOCTYPE html>
@@ -19,8 +29,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('meta:title', $defaultTitle)</title>
-    <meta name="description" content="@yield('meta:description', $defaultDescription)">
+    <title>{!! $pageTitle !!}</title>
+    <meta name="description" content="{!! $pageDescription !!}">
     <meta name="keywords" content="@yield('meta:keywords', $__site->seo->meta_keywords)">
     <meta name="author" content="@yield('meta:author', $siteName)">
     <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -28,24 +38,23 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="@yield('meta:og:type', 'website')">
     <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:title" content="@yield('meta:og:title', $__env->yieldContent('meta:title', $defaultTitle))">
-    <meta property="og:description" content="@yield('meta:og:description', $__env->yieldContent('meta:description', $defaultDescription))">
+    <meta property="og:title" content="{!! $home($__site->seo->og_title, $meta('meta:og:title', $pageTitle)) !!}">
+    <meta property="og:description" content="{!! $home($__site->seo->og_description, $meta('meta:og:description', $pageDescription)) !!}">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:locale" content="{{ config('site.locales')[$locale]['og'] ?? $locale }}">
-    @hasSection('meta:og:image')
-    <meta property="og:image" content="@yield('meta:og:image')">
-    @elseif($ogImage !== '')
-    <meta property="og:image" content="{{ $ogImage }}">
+    @if($pageImage !== '')
+    <meta property="og:image" content="{!! $pageImage !!}">
+    <meta name="twitter:image" content="{!! $pageImage !!}">
     @endif
-    @if($isWeb && ! $__site->seo->indexable)
+    @if($isWeb && (! $__site->seo->indexable || $private))
     <meta name="robots" content="noindex,nofollow">
     @endif
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="@yield('meta:twitter:card', 'summary_large_image')">
     <meta name="twitter:url" content="{{ $canonical }}">
-    <meta name="twitter:title" content="@yield('meta:twitter:title', $__env->yieldContent('meta:title', $defaultTitle))">
-    <meta name="twitter:description" content="@yield('meta:twitter:description', $__env->yieldContent('meta:description', $defaultDescription))">
+    <meta name="twitter:title" content="{!! $meta('meta:twitter:title', $pageTitle) !!}">
+    <meta name="twitter:description" content="{!! $meta('meta:twitter:description', $pageDescription) !!}">
 
     <!-- Canonical & Alternates -->
     <link rel="canonical" href="@yield('meta:canonical', $canonical)">

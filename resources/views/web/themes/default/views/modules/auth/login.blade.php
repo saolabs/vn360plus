@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldLogin =  '')
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldLogin =  '', $googleLogin =  false)
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
@@ -32,16 +32,26 @@
                         <label @class([$__VIEW_ID__ . '-scontent-12131']) @attr(['for' => 'password-field'])>{{ trans('y360.auth.password') }}</label>
                         <input @class([$__VIEW_ID__ . '-scontent-12132', 'y360-input']) @attr(['id' => 'password-field', 'name' => 'password', 'type' => 'password', 'required' => true, 'autocomplete' => 'current-password'])>
                     </div>
-                    <div @class([$__VIEW_ID__ . '-scontent-1214', 'y360-field']) @attr(['style' => 'display:flex;align-items:center;gap:8px;'])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1214', 'y360-field', 'y360-remember'])>
                         <input @class([$__VIEW_ID__ . '-scontent-12141']) @attr(['id' => 'remember-field', 'type' => 'checkbox', 'name' => 'remember', 'value' => '1'])>
-                        <label @class([$__VIEW_ID__ . '-scontent-12142']) @attr(['for' => 'remember-field', 'style' => 'margin:0;font-weight:400;'])>{{ trans('y360.auth.remember') }}</label>
+                        <label @class([$__VIEW_ID__ . '-scontent-12142']) @attr(['for' => 'remember-field'])>{{ trans('y360.auth.remember') }}</label>
+                        <a @class([$__VIEW_ID__ . '-scontent-12143']) @attr(['href' => '/quen-mat-khau'])>Quên mật khẩu?</a>
                     </div>
-                    <p @class([$__VIEW_ID__ . '-scontent-1215'])><a @class([$__VIEW_ID__ . '-scontent-12151']) @attr(['href' => '/quen-mat-khau'])>Quên mật khẩu?</a></p>
-                    <div @class([$__VIEW_ID__ . '-scontent-1216']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
-                        <button @class([$__VIEW_ID__ . '-scontent-12161', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_login') }}</button>
-                        <span @class([$__VIEW_ID__ . '-scontent-12162'])>{{ trans('y360.auth.no_account') }} <a @class([$__VIEW_ID__ . '-scontent-121621']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a></span>
+                    <div @class([$__VIEW_ID__ . '-scontent-1215']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
+                        <button @class([$__VIEW_ID__ . '-scontent-12151', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_login') }}</button>
+                        <span @class([$__VIEW_ID__ . '-scontent-12152'])>{{ trans('y360.auth.no_account') }} <a @class([$__VIEW_ID__ . '-scontent-121521']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a></span>
                     </div>
                 </form>
+                @startMarker('reactive', 'scontent-12r2', ['stateKey' => ['googleLogin'], 'type' => 'if'])
+                @if($googleLogin)
+<div @class([$__VIEW_ID__ . '-scontent-12r2k11'])>
+                    <div @class([$__VIEW_ID__ . '-scontent-12r2k111', 'y360-or'])>hoặc</div>
+                    @startMarker('component', 'scontent-12r2k11c1')
+                    @include($__base__ . 'components.google-button', ['label'=> 'Đăng nhập bằng Google'])
+                    @endMarker('component', 'scontent-12r2k11c1')
+                </div>
+@endif
+@endMarker('reactive', 'scontent-12r2')
             </div>
         </section>
     @endblock

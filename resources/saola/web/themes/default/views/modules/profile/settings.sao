@@ -6,7 +6,9 @@
     formErrors: string[] = [],
     profile: Record<string, any> = {},
     themes: Record<string, any>[] = [],
-    lists: Record<string, any>[] = []
+    lists: Record<string, any>[] = [],
+    googleLogin: boolean = false,
+    googleLinked: boolean = false
 )
 @await
 <template>
@@ -115,6 +117,16 @@
                         </div>
                     </div>
                 </form>
+            </div>
+        </section>
+
+        <section #if="googleLogin" class="y360-box" style="max-width:460px;">
+            <div class="y360-box-head"><span>Đăng nhập bằng Google</span></div>
+            <div class="y360-box-body">
+                <p #if="googleLinked">Tài khoản đã liên kết với Google.</p>
+                <div #else>
+                    @include(__base__ + 'components.google-button', {label: 'Liên kết tài khoản Google'})
+                </div>
             </div>
         </section>
 

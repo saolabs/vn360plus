@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $profile =  [], $themes =  [], $lists =  [])
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $profile =  [], $themes =  [], $lists =  [], $googleLogin =  false, $googleLinked =  false)
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
@@ -131,6 +131,27 @@
                 </form>
             </div>
         </section>
+
+        @startMarker('reactive', 'scontent-11r1', ['stateKey' => ['googleLogin'], 'type' => 'if'])
+        @if($googleLogin)
+<section @class([$__VIEW_ID__ . '-scontent-11r1k11', 'y360-box']) @attr(['style' => 'max-width:460px;'])>
+            <div @class([$__VIEW_ID__ . '-scontent-11r1k111', 'y360-box-head'])><span @class([$__VIEW_ID__ . '-scontent-11r1k1111'])>Đăng nhập bằng Google</span></div>
+            <div @class([$__VIEW_ID__ . '-scontent-11r1k112', 'y360-box-body'])>
+                @startMarker('reactive', 'scontent-11r1k112r1', ['stateKey' => ['googleLinked'], 'type' => 'if'])
+                @if($googleLinked)
+<p @class([$__VIEW_ID__ . '-scontent-11r1k112r1k11'])>Tài khoản đã liên kết với Google.</p>
+                @else
+<div @class([$__VIEW_ID__ . '-scontent-11r1k112r1k21'])>
+                    @startMarker('component', 'scontent-11r1k112r1k21c1')
+                    @include($__base__ . 'components.google-button', ['label'=> 'Liên kết tài khoản Google'])
+                    @endMarker('component', 'scontent-11r1k112r1k21c1')
+                </div>
+@endif
+@endMarker('reactive', 'scontent-11r1k112r1')
+            </div>
+        </section>
+@endif
+@endMarker('reactive', 'scontent-11r1')
 
         <section @class([$__VIEW_ID__ . '-scontent-112', 'y360-box']) @attr(['id' => 'doi-mat-khau', 'style' => 'max-width:460px;'])>
             <div @class([$__VIEW_ID__ . '-scontent-1121', 'y360-box-head'])><span @class([$__VIEW_ID__ . '-scontent-11211'])>Đổi mật khẩu</span></div>

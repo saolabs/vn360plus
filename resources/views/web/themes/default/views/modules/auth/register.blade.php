@@ -1,10 +1,11 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldName =  '', $oldUsername =  '', $oldEmail =  '')
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $oldName =  '', $oldUsername =  '', $oldEmail =  '', $googleLogin =  false)
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.auth.register_title') . ' — ' . $__site['general']['website_name'])
+    @section('meta:description', 'Đăng ký miễn phí để có blog cá nhân của riêng bạn.')
     @block('content')
         <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box']) @attr(['style' => 'max-width:500px;margin:16px auto;'])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])>
@@ -50,6 +51,16 @@
                         <span @class([$__VIEW_ID__ . '-scontent-12172'])>{{ trans('y360.auth.has_account') }} <a @class([$__VIEW_ID__ . '-scontent-121721']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a></span>
                     </div>
                 </form>
+                @startMarker('reactive', 'scontent-12r2', ['stateKey' => ['googleLogin'], 'type' => 'if'])
+                @if($googleLogin)
+<div @class([$__VIEW_ID__ . '-scontent-12r2k11'])>
+                    <div @class([$__VIEW_ID__ . '-scontent-12r2k111', 'y360-or'])>hoặc</div>
+                    @startMarker('component', 'scontent-12r2k11c1')
+                    @include($__base__ . 'components.google-button', ['label'=> 'Đăng ký bằng Google'])
+                    @endMarker('component', 'scontent-12r2k11c1')
+                </div>
+@endif
+@endMarker('reactive', 'scontent-12r2')
             </div>
         </section>
     @endblock

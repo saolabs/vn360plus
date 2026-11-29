@@ -7,6 +7,7 @@ use App\Http\Controllers\WebController;
 use App\Modules\Auth\Http\Requests\LoginRequest;
 use App\Modules\Auth\Http\Requests\RegisterRequest;
 use App\Modules\Auth\Services\AuthServiceInterface;
+use App\Modules\Auth\Services\GoogleAuth;
 use App\Modules\User\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,6 +35,7 @@ class AuthController extends WebController
             'flashNotice' => (string) session('status', ''),
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
             'oldLogin' => (string) old('login', ''),
+            'googleLogin' => GoogleAuth::enabled(),
         ], 'login');
     }
 
@@ -71,6 +73,7 @@ class AuthController extends WebController
             'csrfToken' => csrf_token(),
             'flashNotice' => (string) session('status', ''),
             'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+            'googleLogin' => GoogleAuth::enabled(),
             'oldName' => (string) old('name', ''),
             'oldUsername' => (string) old('username', ''),
             'oldEmail' => (string) old('email', ''),

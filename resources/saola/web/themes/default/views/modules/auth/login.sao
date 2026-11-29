@@ -4,7 +4,8 @@
     csrfToken: string = '',
     flashNotice: string = '',
     formErrors: string[] = [],
-    oldLogin: string = ''
+    oldLogin: string = '',
+    googleLogin: boolean = false
 )
 @await
 <template>
@@ -30,16 +31,20 @@
                         <label for="password-field">{{ trans('y360.auth.password') }}</label>
                         <input id="password-field" class="y360-input" name="password" type="password" required autocomplete="current-password">
                     </div>
-                    <div class="y360-field" style="display:flex;align-items:center;gap:8px;">
+                    <div class="y360-field y360-remember">
                         <input id="remember-field" type="checkbox" name="remember" value="1">
-                        <label for="remember-field" style="margin:0;font-weight:400;">{{ trans('y360.auth.remember') }}</label>
+                        <label for="remember-field">{{ trans('y360.auth.remember') }}</label>
+                        <a href="/quen-mat-khau">Quên mật khẩu?</a>
                     </div>
-                    <p><a href="/quen-mat-khau">Quên mật khẩu?</a></p>
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                         <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_login') }}</button>
                         <span>{{ trans('y360.auth.no_account') }} <a href="/dang-ky">{{ trans('y360.nav.register') }}</a></span>
                     </div>
                 </form>
+                <div #if="googleLogin">
+                    <div class="y360-or">hoặc</div>
+                    @include(__base__ + 'components.google-button', {label: 'Đăng nhập bằng Google'})
+                </div>
             </div>
         </section>
     @endblock

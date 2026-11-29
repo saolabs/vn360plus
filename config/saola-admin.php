@@ -8,7 +8,7 @@ return [
         'guard' => 'web',
         'login_route' => 'login',
         'ability' => 'access-admin',
-        'brand' => '360° Plus Admin',
+        'brand' => 'VN 360plus Admin',
         'ui_catalog' => false, // Read-only Material component catalogue; normal panel authorization applies.
         'home_page' => 'users', // Menu key opened at /{prefix}; null = first menu the user may open.
         'theme' => 'classic', // Presentation source: resources/saola/admin/themes/{theme}/.

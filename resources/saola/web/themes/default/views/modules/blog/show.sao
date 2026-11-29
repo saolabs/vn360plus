@@ -21,6 +21,9 @@
     @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, blogCssUrl: blog['css_url'] })
     @section('html:lang', 'vi')
     @section('meta:title', post['title'] + ' — ' + blogSettings['blog_title'])
+    @section('meta:description', post['excerpt'] !== '' ? post['excerpt'] : __site['seo']['meta_description'])
+    @section('meta:og:type', 'article')
+    @section('meta:og:image', post['cover_url'] !== '' ? post['cover_url'] : __site['seo']['og_image_url'])
     @block('content')
         <div
             id="blog-canvas"

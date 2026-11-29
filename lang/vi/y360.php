@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'app_name' => 'Yahoo 360',
+    'app_name' => 'VN 360plus',
     'tagline' => 'Không gian blog cá nhân & kết nối bạn bè hoài niệm Web 2.0',
     'nav' => [
         'home' => 'Trang chính',
@@ -19,9 +19,9 @@ return [
         'research' => 'Nghiên cứu 360° & 360° Plus',
     ],
     'home' => [
-        'title' => 'Yahoo 360 — Ngôi nhà blog cá nhân thời hoàng kim',
+        'title' => 'VN 360plus — Ngôi nhà blog cá nhân thời hoàng kim',
         'description' => 'Tạo trang 360 cá nhân, viết nhật ký blog, chia sẻ Blast, kết bạn và lưu giữ kỷ niệm.',
-        'hero_title' => 'Chào mừng trở lại ngôi nhà Yahoo 360!',
+        'hero_title' => 'Chào mừng trở lại ngôi nhà VN 360plus!',
         'hero_subtitle' => 'Viết blog dài kỳ, cập nhật dòng trạng thái Blast, tùy biến giao diện 2 cột cổ điển và đón bạn bè ghé thăm trang nhà.',
         'cta_register' => 'Tạo trang 360 miễn phí',
         'cta_login' => 'Đăng nhập ngay',

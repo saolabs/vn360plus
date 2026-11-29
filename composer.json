@@ -37,7 +37,9 @@
     },
     "autoload": {
         "psr-4": {
-            "App\\": "app/"
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
             "app/Support/site-helpers.php"
@@ -45,8 +47,6 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/",
             "Tests\\": "tests/"
         }
     },

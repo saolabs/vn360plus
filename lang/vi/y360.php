@@ -16,7 +16,6 @@ return [
         'logout' => 'Đăng xuất',
     ],
     'footer' => [
-        'credit' => 'Yahoo 360 — Cộng đồng blog cá nhân xây dựng trên Saola Framework.',
         'research' => 'Nghiên cứu 360° & 360° Plus',
     ],
     'home' => [

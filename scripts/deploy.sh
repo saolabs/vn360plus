@@ -60,8 +60,10 @@ chown -R vn360plus:vn360plus storage bootstrap/cache
 chmod 0755 storage storage/app storage/app/public
 # APP_KEY chỉ sinh một lần.
 grep -q '^APP_KEY=base64:' .env || run php8.4 artisan key:generate --force
-run php8.4 artisan optimize:clear
+# Cache nằm trong database: lần cài đầu chưa có bảng, nên chỉ xóa cấu hình đã cache trước khi migrate.
+run php8.4 artisan config:clear
 run php8.4 artisan migrate --force
+run php8.4 artisan optimize:clear
 [[ -L public/storage ]] || run php8.4 artisan storage:link
 run php8.4 artisan saola:permission:sync
 run php8.4 artisan admin:lang:sync

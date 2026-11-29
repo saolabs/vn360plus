@@ -99,8 +99,8 @@
                 <div class="y360-container y360-footer-inner">
                     <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
                     <span #if="__site.general.copyright !== ''">{!! __site.general.copyright !!}</span>
-                    <span #else>{{ trans('y360.footer.credit') }}</span>
-                    <span>PHP &amp; Saola Framework</span>
+                    <span #else>VN 360plus - Cộng đồng Blogger được phát triển bởi <a href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a></span>
+                    <a href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a>
                 </div>
             </footer>
         </div>

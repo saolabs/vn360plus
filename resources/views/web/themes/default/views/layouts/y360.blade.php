@@ -236,10 +236,10 @@
                     @if($__site->general->copyright !== '')
 <span @class([$__VIEW_ID__ . '-sshell-132r1k11'])>@startMarker('output', 'sshell-132r1k11o1'){!! $__site->general->copyright !!}@endMarker('output', 'sshell-132r1k11o1')</span>
                     @else
-<span @class([$__VIEW_ID__ . '-sshell-132r1k21'])>{{ trans('y360.footer.credit') }}</span>
+<span @class([$__VIEW_ID__ . '-sshell-132r1k21'])>VN 360plus - Cộng đồng Blogger được phát triển bởi <a @class([$__VIEW_ID__ . '-sshell-132r1k211']) @attr(['href' => 'https://saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>SaoLabs</a></span>
 @endif
 @endMarker('reactive', 'sshell-132r1')
-                    <span @class([$__VIEW_ID__ . '-sshell-1321'])>PHP &amp; Saola Framework</span>
+                    <a @class([$__VIEW_ID__ . '-sshell-1321']) @attr(['href' => 'https://saola.saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>Saola Framework</a>
                 </div>
             </footer>
         </div>

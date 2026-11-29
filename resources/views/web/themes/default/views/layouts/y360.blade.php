@@ -118,7 +118,7 @@
             </main>
 
             <footer @class([$__VIEW_ID__ . '-sshell-13', 'y360-footer', 'platform-shell', 'platform-protected-island'])>
-                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Một khối tối gọn, cùng khổ với đầu trang. -->
+                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Hàng liên kết ở trên; dưới là bản quyền (trái) và nền tảng (phải). -->
                 <div @class([$__VIEW_ID__ . '-sshell-131', 'y360-footer-card'])>
                     <div @class([$__VIEW_ID__ . '-sshell-1311', 'y360-footer-site'])>
                     @startMarker('reactive', 'sshell-1311r1', ['stateKey' => [], 'type' => 'if'])
@@ -189,51 +189,51 @@
 @endif
 @endMarker('reactive', 'sshell-1311r2')
                     </div>
-                    <div @class([$__VIEW_ID__ . '-sshell-1312', 'y360-footer-inner'])>
-                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
+                    <nav @class([$__VIEW_ID__ . '-sshell-1312', 'y360-footer-links']) @attr(['aria-label' => 'Liên kết cuối trang'])>
                         @startMarker('reactive', 'sshell-1312r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->copyright !== '')
-<div @class([$__VIEW_ID__ . '-sshell-1312r1k11'])>@startMarker('output', 'sshell-1312r1k11o1'){!! $__site->general->copyright !!}@endMarker('output', 'sshell-1312r1k11o1')</div>
-                        @else
-<div @class([$__VIEW_ID__ . '-sshell-1312r1k21'])>VN 360plus - Cộng đồng Blogger được phát triển bởi <a @class([$__VIEW_ID__ . '-sshell-1312r1k211']) @attr(['href' => 'https://saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>SaoLabs</a></div>
+                        @if($__site->general->about_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r1k11']) @attr(['href' => $__site->general->about_url])>Giới thiệu</a>
 @endif
 @endMarker('reactive', 'sshell-1312r1')
-                        <div @class([$__VIEW_ID__ . '-sshell-13121'])>Được phát triển bằng <a @class([$__VIEW_ID__ . '-sshell-131211']) @attr(['href' => 'https://saola.saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>Saola Framework</a></div>
-                    </div>
-                    <nav @class([$__VIEW_ID__ . '-sshell-1313', 'y360-footer-links']) @attr(['aria-label' => 'Liên kết cuối trang'])>
+                        <a @class([$__VIEW_ID__ . '-sshell-13121']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13122']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
+                        @startMarker('reactive', 'sshell-1312r2', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->facebook_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r2k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
+@endif
+@endMarker('reactive', 'sshell-1312r2')
+                        @startMarker('reactive', 'sshell-1312r3', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->x_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r3k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
+@endif
+@endMarker('reactive', 'sshell-1312r3')
+                        @startMarker('reactive', 'sshell-1312r4', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->youtube_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r4k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
+@endif
+@endMarker('reactive', 'sshell-1312r4')
+                        @startMarker('reactive', 'sshell-1312r5', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->linkedin_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r5k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
+@endif
+@endMarker('reactive', 'sshell-1312r5')
+                        @startMarker('reactive', 'sshell-1312r6', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->tiktok_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r6k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
+@endif
+@endMarker('reactive', 'sshell-1312r6')
+                    </nav>
+                    <div @class([$__VIEW_ID__ . '-sshell-1313', 'y360-footer-inner'])>
+                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
                         @startMarker('reactive', 'sshell-1313r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->about_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1313r1k11']) @attr(['href' => $__site->general->about_url])>Giới thiệu</a>
+                        @if($__site->general->copyright !== '')
+<div @class([$__VIEW_ID__ . '-sshell-1313r1k11'])>@startMarker('output', 'sshell-1313r1k11o1'){!! $__site->general->copyright !!}@endMarker('output', 'sshell-1313r1k11o1')</div>
+                        @else
+<div @class([$__VIEW_ID__ . '-sshell-1313r1k21'])>VN 360plus - Cộng đồng Blogger được phát triển bởi <a @class([$__VIEW_ID__ . '-sshell-1313r1k211']) @attr(['href' => 'https://saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>SaoLabs</a></div>
 @endif
 @endMarker('reactive', 'sshell-1313r1')
-                        <a @class([$__VIEW_ID__ . '-sshell-13131']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-13132']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
-                        @startMarker('reactive', 'sshell-1313r2', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->facebook_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1313r2k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
-@endif
-@endMarker('reactive', 'sshell-1313r2')
-                        @startMarker('reactive', 'sshell-1313r3', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->x_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1313r3k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
-@endif
-@endMarker('reactive', 'sshell-1313r3')
-                        @startMarker('reactive', 'sshell-1313r4', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->youtube_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1313r4k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
-@endif
-@endMarker('reactive', 'sshell-1313r4')
-                        @startMarker('reactive', 'sshell-1313r5', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->linkedin_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1313r5k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
-@endif
-@endMarker('reactive', 'sshell-1313r5')
-                        @startMarker('reactive', 'sshell-1313r6', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->tiktok_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1313r6k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
-@endif
-@endMarker('reactive', 'sshell-1313r6')
-                    </nav>
+                        <div @class([$__VIEW_ID__ . '-sshell-13131'])>Được xây dựng trên nền tảng <a @class([$__VIEW_ID__ . '-sshell-131311']) @attr(['href' => 'https://saola.saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>Saola Framework</a></div>
+                    </div>
                 </div>
             </footer>
         </div>

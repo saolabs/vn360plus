@@ -68,7 +68,7 @@
             </main>
 
             <footer class="y360-footer platform-shell platform-protected-island">
-                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Một khối tối gọn, cùng khổ với đầu trang. -->
+                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Hàng liên kết ở trên; dưới là bản quyền (trái) và nền tảng (phải). -->
                 <div class="y360-footer-card">
                     <div class="y360-footer-site">
                     <address #if="__site.company.company_name !== '' || __site.company.tax_code !== ''">
@@ -87,12 +87,6 @@
                         <span #if="__site.contact.business_hours !== ''">Giờ làm việc: {{ __site.contact.business_hours }}</span>
                     </address>
                     </div>
-                    <div class="y360-footer-inner">
-                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
-                        <div #if="__site.general.copyright !== ''">{!! __site.general.copyright !!}</div>
-                        <div #else>VN 360plus - Cộng đồng Blogger được phát triển bởi <a href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a></div>
-                        <div>Được phát triển bằng <a href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a></div>
-                    </div>
                     <nav class="y360-footer-links" aria-label="Liên kết cuối trang">
                         <a #if="__site.general.about_url !== ''" href="{{ __site.general.about_url }}">Giới thiệu</a>
                         <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách bảo mật</a>
@@ -103,6 +97,12 @@
                         <a #if="__site.contact.linkedin_url !== ''" href="{{ __site.contact.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
                         <a #if="__site.contact.tiktok_url !== ''" href="{{ __site.contact.tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
                     </nav>
+                    <div class="y360-footer-inner">
+                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
+                        <div #if="__site.general.copyright !== ''">{!! __site.general.copyright !!}</div>
+                        <div #else>VN 360plus - Cộng đồng Blogger được phát triển bởi <a href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a></div>
+                        <div>Được xây dựng trên nền tảng <a href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a></div>
+                    </div>
                 </div>
             </footer>
         </div>

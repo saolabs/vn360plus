@@ -229,7 +229,7 @@ class CssAstSanitizer
             ."\n}";
 
         // Như Yahoo 360 cũ, nền khai cho `body` phủ cả trang chứ không chỉ khung blog. Nằm ngoài @scope nhưng
-        // chỉ gồm thuộc tính nền: không thể ẩn, dời hay phủ khung của nền tảng; chân trang giữ nền sáng để đọc được.
+        // chỉ gồm thuộc tính nền: không thể ẩn, dời hay phủ khung của nền tảng (chân trang có khối nền riêng).
         if ($pageDecls !== []) {
             $page = ".y360-shell:has(#blog-canvas[data-blog-id=\"{$blogId}\"])";
             $fixed = array_filter($pageDecls, fn (string $d) => str_contains($d, 'url(') || str_contains($d, 'gradient(')) !== [];
@@ -238,7 +238,7 @@ class CssAstSanitizer
                 $pageDecls[] = 'background-attachment: fixed;';
                 $scoped = "#blog-canvas[data-blog-id=\"{$blogId}\"] { background-attachment: fixed; }\n".$scoped;
             }
-            $scoped = $page.' { '.implode(' ', $pageDecls)." }\n".$page." .y360-footer { background: rgba(255, 255, 255, 0.92); }\n".$scoped;
+            $scoped = $page.' { '.implode(' ', $pageDecls)." }\n".$scoped;
         }
 
         return [

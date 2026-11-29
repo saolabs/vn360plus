@@ -166,20 +166,6 @@ a:hover { text-decoration: underline; }
   padding: 18px 0 36px;
 }
 
-.y360-footer {
-  border-top: 1px solid var(--y360-border);
-  background: var(--y360-surface);
-  color: var(--y360-muted);
-  padding: 14px 0;
-  font-size: 12px;
-}
-.y360-footer-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
 
 .y360-grid {
   display: grid;
@@ -1178,11 +1164,6 @@ a:hover { text-decoration: underline; }
 /* Logo đặt trong Admin → Thiết lập → Thương hiệu. */
 .y360-brand-logo { display: block; max-height: 36px; max-width: 220px; }
 
-/* Chân trang: thông tin doanh nghiệp, liên hệ, liên kết (Admin → Thiết lập). */
-.y360-footer-site { display: flex; flex-wrap: wrap; gap: 6px 32px; }
-.y360-footer-site:not(:has(> address, a)) { display: none; }
-.y360-footer-site address { display: flex; flex-direction: column; font-style: normal; text-align: left; }
-.y360-footer-links { display: flex; flex-wrap: wrap; gap: 4px 14px; align-content: flex-start; }
 
 /* Nội dung người dùng viết: trả lại kiểu chữ mà reset CSS đã xóa. :where() để theme riêng của blog vẫn đè được. */
 :where(.y360-prose) :where(p, ul, ol, blockquote, pre, table, figure) { margin: 0 0 .7em; }
@@ -1341,7 +1322,6 @@ a:hover { text-decoration: underline; }
 .y360-stats a { background: #fff; border-color: #c3d3e0; }
 .y360-shell:not(:has(#blog-canvas)) .y360-hero { background: #5c84a8; border-color: #4d7395; color: #fff; }
 .y360-shell:not(:has(#blog-canvas)) .y360-hero :is(h1, h2, p) { color: #fff; }
-.y360-shell:not(:has(#blog-canvas)) .y360-footer { background: #fff; }
 
 /* ===== Trang viết bài và thiết lập theo ảnh chụp 360 Plus 2008 ===== */
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-write { border-color: #bbb; }
@@ -1419,3 +1399,20 @@ a:hover { text-decoration: underline; }
 .y360-legal h2 { margin: 18px 0 6px; font-size: 14px; color: #2f5578; }
 .y360-agree { margin: 12px 0 0; font-size: 12px; color: #5b6b7a; }
 .y360-legal ul { list-style: disc; margin: 6px 0; padding-left: 22px; }
+
+/* Chân trang: khối tối bo góc như đầu trang; thanh liên kết, thông tin doanh nghiệp (nếu có), dòng bản quyền. */
+.y360-footer { padding: 16px 16px 20px; color: #b9b9be; }
+.y360-footer-card { max-width: var(--y360-w); margin: 0 auto; overflow: hidden; border-radius: 6px; background: linear-gradient(#323235, #1f1f22); text-align: left; }
+.y360-footer .y360-footer-card a { color: #8fd0ef; text-decoration: none; }
+.y360-footer .y360-footer-card a:hover, .y360-footer .y360-footer-card a:focus-visible { color: #ffd36a; text-decoration: underline; }
+.y360-footer-links { display: flex; flex-wrap: wrap; background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-bottom: 1px solid #000; }
+.y360-footer .y360-footer-card .y360-footer-links a { padding: 8px 14px; color: #fff; font-weight: 700; border-right: 1px solid #1a1a1a; box-shadow: inset -1px 0 #55555a; }
+.y360-footer .y360-footer-card .y360-footer-links a:hover { color: #ffd36a; text-decoration: none; }
+.y360-footer-site { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 10px 14px; border-bottom: 1px solid #3d3d42; }
+.y360-footer-site:not(:has(> address)) { display: none; }
+.y360-footer-site address { display: flex; flex-direction: column; gap: 2px; font-style: normal; }
+.y360-footer-site strong { color: #fff; }
+.y360-footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 16px; padding: 11px 14px; }
+.y360-footer-inner p { margin: 0; }
+/* CSS blog biên dịch trước đây còn tô nền trắng sau chân trang; nay khối tối tự đủ nền. */
+.y360-footer.platform-protected-island { background: transparent !important; border: 0; }

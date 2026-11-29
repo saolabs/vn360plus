@@ -45,11 +45,6 @@ class AlbumAccess
     public function set(Blog $blog, string $name, string $visibility): void
     {
         $key = ['blog_id' => $blog->getKey(), 'name' => $name];
-        if ($visibility === 'public') {
-            DB::table('album_settings')->where($key)->delete();
-
-            return;
-        }
         DB::table('album_settings')->updateOrInsert($key, ['visibility' => $visibility, 'updated_at' => now()]);
     }
 }

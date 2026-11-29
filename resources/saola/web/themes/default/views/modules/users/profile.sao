@@ -1,8 +1,8 @@
-@vars(user: {id: number; name: string; email: string} = {id: 0, name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [])
+@vars(user: {id: number; name: string; email: string} = {id: 0, name: '', email: ''}, profileUrl = '', passwordUrl = '', csrf = '', notice = '', formErrors: string[] = [], authUser: Record<string, any> = {})
 @await
 @states({error: '', busy: false})
 <template>
-    @extends(__layout__ + 'y360')
+    @extends(__layout__ + 'y360', { authUser: authUser, csrfToken: csrf })
     @section('meta:title', trans('site.profile.title'))
     @block('content')
         <section class="y360-box y360-box-body user-panel">

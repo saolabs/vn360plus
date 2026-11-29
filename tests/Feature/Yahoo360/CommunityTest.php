@@ -59,8 +59,8 @@ test('editor commands pick featured bloggers and post notices', function () {
 it('renders the same view on / for guests and members', function () {
     $component = '"component":"web.themes.default.views.modules.home.community"';
 
-    $this->get('/')->assertOk()->assertSee($component, false)->assertSee('Tạo blog của tôi')->assertDontSee('y360-community-search', false);
-    $this->get('/cong-dong')->assertSee('y360-community-search', false)->assertDontSee('Tạo blog của tôi');
+    $this->get('/')->assertOk()->assertSee($component, false)->assertSee('y360-linkhub', false)->assertSee('Blog mỗi ngày')->assertSee('y360-homesearch', false)->assertDontSee('y360-subtabs', false);
+    $this->get('/cong-dong')->assertSee('y360-subtabs', false)->assertDontSee('y360-linkhub', false);
     $this->actingAs(\App\Modules\User\Models\User::factory()->create())
         ->get('/')->assertOk()->assertSee($component, false)->assertSee('action="/blast"', false);
 });
@@ -140,5 +140,5 @@ it('shows members their own numbers, news on their blog and people to meet', fun
         ->and(array_column($data['myPosts'], 'title'))->toBe(['Bài Của Tôi'])
         ->and(array_column($data['latestPosts'], 'title'))->not->toContain('Bài Của Tôi');
 
-    $this->actingAs($me)->get('/')->assertOk()->assertSee('Mới trên blog của bạn')->assertSee('Ghé đọc nè')->assertDontSee('Tạo blog của tôi');
+    $this->actingAs($me)->get('/')->assertOk()->assertSee('Mới trên blog của bạn')->assertSee('Ghé đọc nè')->assertDontSee('y360-linkhub', false);
 });

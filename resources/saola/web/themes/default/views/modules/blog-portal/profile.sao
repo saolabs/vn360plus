@@ -68,6 +68,10 @@
                         <div #if="owner['location'] !== ''"><strong>{{ trans('y360.profile.location') }}:</strong> {{ owner['location'] }}</div>
                         <div #if="owner['birthday'] !== ''"><strong>{{ trans('y360.profile.birthday') }}:</strong> {{ owner['birthday'] }}</div>
                         <div #if="owner['gender'] !== ''"><strong>{{ trans('y360.profile.gender') }}:</strong> {{ owner['gender'] }}</div>
+                        <div #if="count(owner['interests'] ?? []) > 0" class="y360-interests">
+                            <strong>Sở thích:</strong>
+                            <span #foreach="owner['interests'] as interest" class="y360-badge">{{ interest }}</span>
+                        </div>
                     </div>
                 </section>
 

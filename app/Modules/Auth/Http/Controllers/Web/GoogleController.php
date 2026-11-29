@@ -73,6 +73,6 @@ class GoogleController
 
         return $created
             ? redirect('/'.$user->username)->with('status', 'Chào mừng bạn đến với '.SiteSettings::name().'!')
-            : redirect()->intended('/')->with('status', 'Đăng nhập thành công!');
+            : redirect()->intended('/');
     }
 }

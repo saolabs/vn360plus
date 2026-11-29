@@ -2,11 +2,11 @@
     .user-panel label.s5fc86222 { display: grid; gap: 4px; margin: 10px 0; }'); ?>
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($user =  ['id'=> 0, 'name'=> '', 'email'=> ''], $profileUrl = '', $passwordUrl = '', $csrf = '', $notice = '', $formErrors =  [])
+@vars($user =  ['id'=> 0, 'name'=> '', 'email'=> ''], $profileUrl = '', $passwordUrl = '', $csrf = '', $notice = '', $formErrors =  [], $authUser =  [])
 @useState($error, '')
 @useState($busy, false)
 @await
-@extends($__layout__ . 'y360')
+@extends($__layout__ . 'y360', [ 'authUser'=> $authUser, 'csrfToken'=> $csrf ])
     @section('meta:title', trans('site.profile.title'))
     @block('content')
         <section @class([$__VIEW_ID__ . '-scontent-1', 's5fc86222', 'y360-box', 'y360-box-body', 'user-panel'])>

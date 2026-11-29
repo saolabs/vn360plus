@@ -28,17 +28,16 @@
     metaDescription: string = '',
     myPosts: Record<string, any>[] = [],
     activity: Record<string, any>[] = [],
-    myFriends: Record<string, any>[] = [],
-    suggestions: Record<string, any>[] = []
+    myFriends: Record<string, any>[] = []
 )
 @await
 <template>
-    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice, searchQuery: searchQuery, searchType: searchType })
     @section('html:lang', 'vi')
     @section('meta:title', metaTitle)
     @section('meta:description', metaDescription)
     @block('content')
-        <!-- Một view cho cả "/" (khách: giới thiệu; thành viên: bảng tin) và "/cong-dong": router client chọn view theo URL. -->
+        <!-- Một view cho cả "/" (khách: trang chủ như 360plus gốc; thành viên: bảng tin) và "/cong-dong": router client chọn view theo URL. -->
         <div #if="showDashboard" class="y360-home">
             <aside>
                 <section class="y360-box">
@@ -120,6 +119,8 @@
                     </div>
                 </section>
 
+
+
                 <section class="y360-box">
                     <div class="y360-box-head"><span>{{ trans('y360.home.feed_heading') }}</span></div>
                     <div class="y360-box-body">
@@ -145,6 +146,28 @@
                             <a #if="prevUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ prevUrl }}">‹ Mới hơn</a>
                             <span #if="prevUrl === ''"></span>
                             <a #if="nextUrl !== ''" class="y360-btn y360-btn-secondary" href="{{ nextUrl }}">Cũ hơn ›</a>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>Blog mỗi ngày</span></div>
+                    <div class="y360-box-body">
+                        <p #if="count(dailyBlogs) === 0">Chưa có bài công khai nào trong 30 ngày qua.</p>
+                        <div class="y360-daily">
+                            <input #foreach="dailyBlogs as d" #key="d['id']" type="radio" name="y360-daily" id="daily-{{ d['index'] }}" class="y360-daily-radio y360-daily-r{{ d['index'] }}" aria-label="Bài {{ d['index'] }}: {{ d['title'] }}" @checked(d['index'] === 1)>
+                            <article #foreach="dailyBlogs as d" #key="d['id']" class="y360-daily-slide y360-daily-s{{ d['index'] }}">
+                                <a href="{{ d['url'] }}"><img src="{{ d['image'] }}" alt="{{ d['title'] }}"></a>
+                                <div>
+                                    <h2><a href="{{ d['url'] }}">{{ d['title'] }}</a></h2>
+                                    <p>{{ d['excerpt'] }}</p>
+                                    <a #if="showWelcome" class="y360-more" href="{{ d['url'] }}">Xem thêm »</a>
+                                    <small><a href="{{ d['author_url'] }}">{{ d['author_name'] }}</a> · {{ d['time_label'] }}</small>
+                                </div>
+                            </article>
+                            <div class="y360-daily-pages">
+                                <label #foreach="dailyBlogs as d" #key="d['id']" for="daily-{{ d['index'] }}" class="y360-daily-l{{ d['index'] }}">{{ d['index'] }}</label>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -179,6 +202,16 @@
                     </div>
                 </section>
 
+                <section #if="count(featuredBloggers) > 0" class="y360-box">
+                    <div class="y360-box-head"><span>Blogger nổi bật</span></div>
+                    <div class="y360-box-body">
+                        <a #foreach="featuredBloggers as g" #key="g['key']" class="y360-activity" href="{{ g['url'] }}">
+                            <img src="{{ g['image'] }}" alt="" loading="lazy">
+                            <span><strong>{{ g['title'] }}</strong><small>{{ g['tagline'] !== '' ? g['tagline'] : g['subtitle'] }}</small></span>
+                        </a>
+                    </div>
+                </section>
+
                 <section class="y360-box">
                     <div class="y360-box-head"><span>Bài của bạn</span></div>
                     <div class="y360-box-body">
@@ -190,15 +223,6 @@
                     </div>
                 </section>
 
-                <section #if="count(suggestions) > 0" class="y360-box">
-                    <div class="y360-box-head"><span>Có thể bạn muốn làm quen</span></div>
-                    <div class="y360-box-body">
-                        <a #foreach="suggestions as g" #key="g['key']" class="y360-activity" href="{{ g['url'] }}">
-                            <img src="{{ g['image'] }}" alt="" loading="lazy">
-                            <span><strong>{{ g['title'] }}</strong><small>{{ g['tagline'] !== '' ? g['tagline'] : g['subtitle'] }}</small></span>
-                        </a>
-                    </div>
-                </section>
 
                 <section #if="count(notices) > 0" class="y360-box">
                     <div class="y360-box-head"><span>Biên tập viên</span></div>
@@ -227,82 +251,12 @@
             </aside>
         </div>
 
-        <div #if="showWelcome" class="y360-welcome">
-            <section class="y360-box y360-hero">
-                <div>
-                    <h1>Góc nhỏ trên mạng của riêng bạn</h1>
-                    <p>Viết nhật ký, treo ảnh, bật bản nhạc mình thích và trang trí trang nhà theo ý, như những ngày Yahoo! 360°.</p>
-                    <p class="y360-shortcuts">
-                        <a class="y360-btn" href="/dang-ky">Tạo blog của tôi</a>
-                        <a class="y360-btn y360-btn-secondary" href="/dang-nhap">Đăng nhập</a>
-                    </p>
-                </div>
-                <img src="/static/saola/decor/bia-hoang-hon.svg" alt="">
-            </section>
-
-            <div class="y360-features">
-                <section class="y360-box"><div class="y360-box-head"><span>Viết blog</span></div><div class="y360-box-body">Soạn bài kèm ảnh, tâm trạng, thẻ chủ đề. Chọn công khai, chỉ bạn bè hoặc riêng mình.</div></section>
-                <section class="y360-box"><div class="y360-box-head"><span>Trang trí tùy thích</span></div><div class="y360-box-body">Chọn mẫu có sẵn, kéo thả các khung, viết CSS riêng. <a href="/huong-dan-css">Xem hướng dẫn</a></div></section>
-                <section class="y360-box"><div class="y360-box-head"><span>Kết bạn</span></div><div class="y360-box-body">Ghi sổ lưu bút, bình luận, theo dõi bài mới của bạn bè ngay ở trang chính.</div></section>
-                <section class="y360-box"><div class="y360-box-head"><span>Blast</span></div><div class="y360-box-body">Một dòng ngắn khoe hôm nay bạn đang vui, buồn hay đang nghe gì.</div></section>
-            </div>
-
-            <section class="y360-box">
-                <div class="y360-box-head"><span>Chọn một diện mạo</span></div>
-                <div class="y360-box-body">
-                    <div class="y360-samples">
-                        <a #foreach="themeSamples as t" #key="t['slug']" href="/kho-giao-dien">
-                            <img src="/static/saola/decor/bia-{{ t['slug'] }}.svg" alt="" loading="lazy">
-                            <span>{{ t['name'] }}</span>
-                        </a>
-                    </div>
-                    <p><a href="/kho-giao-dien">Xem cả kho giao diện ›</a></p>
-                </div>
-            </section>
-
-            <div class="y360-community">
-                <section class="y360-box">
-                    <div class="y360-box-head"><span>Vừa viết xong</span></div>
-                    <div class="y360-box-body">
-                        <p #if="count(latestPosts) === 0">Chưa có bài viết nào.</p>
-                        <article #foreach="latestPosts as p" #key="p['id']" class="y360-latest">
-                            <a href="{{ p['author_url'] }}"><img class="y360-avatar-sm" src="{{ p['avatar'] }}" alt="{{ p['author_name'] }}"></a>
-                            <div>
-                                <small><a href="{{ p['author_url'] }}">{{ p['author_name'] }}</a> · {{ p['time_label'] }}</small>
-                                <h3><a href="{{ p['url'] }}">{{ p['title'] }}</a></h3>
-                                <p>{{ p['excerpt'] }}</p>
-                            </div>
-                        </article>
-                        <p><a href="/cong-dong">Xem thêm ở Cộng đồng ›</a></p>
-                    </div>
-                </section>
-
-                <section #if="count(featuredBloggers) > 0" class="y360-box">
-                    <div class="y360-box-head"><span>Ghé thăm hàng xóm</span></div>
-                    <div class="y360-box-body">
-                        <a #foreach="featuredBloggers as b" #key="b['key']" class="y360-activity" href="{{ b['url'] }}">
-                            <img src="{{ b['image'] }}" alt="" loading="lazy">
-                            <span><strong>{{ b['title'] }}</strong><small>{{ b['tagline'] !== '' ? b['tagline'] : b['subtitle'] }}</small></span>
-                        </a>
-                    </div>
-                </section>
-            </div>
-        </div>
-
-        <div #if="!showDashboard && !showWelcome">
-            <nav class="y360-subtabs" aria-label="Mục trong Cộng đồng">
+        <div #if="!showDashboard" class="{{ showWelcome ? 'y360-welcome' : '' }}">
+            <nav #if="!showWelcome" class="y360-subtabs" aria-label="Mục trong Cộng đồng">
                 <a class="y360-tab-link is-active" href="/cong-dong">Blog</a>
                 <a class="y360-tab-link" href="/nhom">Nhóm</a>
                 <a class="y360-tab-link" href="/danh-gia">Đánh giá</a>
             </nav>
-            <form class="y360-box y360-community-search" method="get" action="/cong-dong" role="search">
-                <label for="cd-q">Tìm trong 360°plus</label>
-                <input id="cd-q" class="y360-input" type="search" name="q" value="{{ searchQuery }}" maxlength="80" required>
-                <select class="y360-select" name="type" aria-label="Tìm theo">
-                    <option #foreach="searchTypes as t" #key="t['key']" value="{{ t['key'] }}" @selected(searchType === t['key'])>{{ t['label'] }}</option>
-                </select>
-                <button type="submit" class="y360-btn">Tìm</button>
-            </form>
 
             <section #if="searchQuery !== ''" class="y360-box y360-search-results">
                 <div class="y360-box-head"><span>Kết quả cho “{{ searchQuery }}” ({{ count(results) }})</span></div>
@@ -317,6 +271,18 @@
 
             <div class="y360-community">
                 <div>
+                    <section #if="showWelcome" class="y360-box y360-hero">
+                        <img src="/static/saola/decor/classic/joinus.jpg" alt="">
+                        <div>
+                            <h1>Hãy cùng blog thật vui!</h1>
+                            <p>Nhiều tính năng tùy chỉnh hấp dẫn<br>Kết nối với nhiều bạn bè hơn<br>Thêm nhiều module thú vị vào trang</p>
+                        </div>
+                        <div class="y360-hero-join">
+                            <a class="y360-btn" href="/dang-ky">Đăng ký!</a>
+                            <span>Đã có tài khoản <a href="/dang-nhap">Đăng nhập</a>.</span>
+                        </div>
+                    </section>
+
                     <section class="y360-box">
                         <div class="y360-box-head"><span>Blog mỗi ngày</span></div>
                         <div class="y360-box-body">
@@ -328,6 +294,7 @@
                                     <div>
                                         <h2><a href="{{ d['url'] }}">{{ d['title'] }}</a></h2>
                                         <p>{{ d['excerpt'] }}</p>
+                                        <a #if="showWelcome" class="y360-more" href="{{ d['url'] }}">Xem thêm »</a>
                                         <small><a href="{{ d['author_url'] }}">{{ d['author_name'] }}</a> · {{ d['time_label'] }}</small>
                                     </div>
                                 </article>
@@ -351,7 +318,7 @@
                         </div>
                     </section>
 
-                    <section class="y360-box">
+                    <section #if="!showWelcome" class="y360-box">
                         <div class="y360-box-head"><span>Bài mới nhất</span></div>
                         <div class="y360-box-body">
                             <p #if="count(latestPosts) === 0">Chưa có bài viết nào.</p>
@@ -368,7 +335,8 @@
                 </div>
 
                 <aside>
-                    <section #if="count(authUser) === 0" class="y360-box">
+
+                    <section #if="count(authUser) === 0 && !showWelcome" class="y360-box">
                         <div class="y360-box-head"><span>Hãy cùng blog thật vui!</span></div>
                         <div class="y360-box-body">
                             <ul class="y360-bullets">
@@ -382,7 +350,7 @@
 
                     <section #if="count(notices) > 0" class="y360-box">
                         <div class="y360-box-head"><span>Biên tập viên</span></div>
-                        <div class="y360-box-body">
+                        <div class="y360-box-body {{ showWelcome ? 'y360-iconbody is-talk' : '' }}">
                             <article #foreach="notices as n" #key="n['id']" class="y360-notice">
                                 <strong #if="n['url'] === ''">{{ n['title'] }}</strong>
                                 <strong #if="n['url'] !== ''"><a href="{{ n['url'] }}">{{ n['title'] }}</a></strong>
@@ -391,6 +359,28 @@
                             </article>
                         </div>
                     </section>
+
+                    <section #if="showWelcome" class="y360-box">
+                        <div class="y360-box-head"><span>Đề xuất tính năng mới</span></div>
+                        <div class="y360-box-body y360-iconbody is-idea">
+                            <p>Hãy tham gia góp ý cùng cộng đồng 360plus: nêu ý kiến, đóng góp của bạn và nhận xét về các đề xuất mới nhất.</p>
+                            <p class="y360-more-line"><a href="/nhom">Đề xuất tính năng mới</a></p>
+                        </div>
+                    </section>
+
+                    <section #if="showWelcome" class="y360-box">
+                        <div class="y360-box-head"><span>Chọn một diện mạo</span></div>
+                        <div class="y360-box-body">
+                            <div class="y360-samples">
+                                <a #foreach="themeSamples as t" #key="t['slug']" href="/kho-giao-dien">
+                                    <img src="/static/saola/decor/bia-{{ t['slug'] }}.svg" alt="" loading="lazy">
+                                    <span>{{ t['name'] }}</span>
+                                </a>
+                            </div>
+                            <p><a href="/kho-giao-dien">Xem cả kho giao diện ›</a></p>
+                        </div>
+                    </section>
+
 
                     <section #foreach="hotTopics as topic" #key="topic['slug']" class="y360-box">
                         <div class="y360-box-head"><span>Chủ đề nóng: #{{ topic['name'] }}</span></div>
@@ -406,6 +396,36 @@
                     </section>
                 </aside>
             </div>
+
+            <nav #if="showWelcome" class="y360-linkhub" aria-label="Khám phá">
+                <div>
+                    <strong>Cùng trên 360plus</strong>
+                    <ul>
+                        <li><a href="/">Trang chủ 360plus</a></li>
+                        <li><a href="/dang-nhap">Blog của tôi</a></li>
+                        <li><a href="/viet-bai">Viết blog</a></li>
+                        <li><a href="/cong-dong">Mạng lưới blog</a></li>
+                        <li><a href="/ban-be">Kết nối</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <strong>Khám phá</strong>
+                    <ul>
+                        <li><a href="/nhom">Nhóm sở thích</a></li>
+                        <li><a href="/danh-gia">Đánh giá</a></li>
+                        <li><a href="/kho-giao-dien">Kho giao diện</a></li>
+                    </ul>
+                    <a class="y360-linkhub-all" href="/cong-dong">Tất cả blog trên 360plus</a>
+                </div>
+                <div>
+                    <strong>Dịch vụ nổi bật</strong>
+                    <ul>
+                        <li><a href="/dang-ky">Đăng ký</a></li>
+                        <li><a href="/dang-nhap">Đăng nhập</a></li>
+                        <li><a href="/quen-mat-khau">Quên mật khẩu</a></li>
+                    </ul>
+                </div>
+            </nav>
         </div>
     @endblock
 </template>

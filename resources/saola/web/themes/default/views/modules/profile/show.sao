@@ -29,7 +29,8 @@
     ownerOnline: boolean = false,
     isFavorite: boolean = false,
     isOwner: boolean = false,
-    preview: Record<string, any> = {}
+    preview: Record<string, any> = {},
+    themeEditor: Record<string, any> = {}
 )
 @await
 <template>
@@ -91,15 +92,56 @@
                     <div class="y360-dlg-foot"><span>Chọn xong, bấm "Lưu bố cục" trên thanh công cụ.</span><button type="button" popovertarget="y360-dlg-layout" popovertargetaction="hide">Đóng</button></div>
                 </div>
 
+                <!-- Đổi theme như bản gốc: chọn cách làm, rồi chọn mẫu hoặc tự chỉnh màu và CSS. -->
                 <div id="y360-dlg-theme" class="y360-dlg" popover>
-                    <div class="y360-dlg-head"><span>Sửa theme</span><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <div class="y360-dlg-head"><span>Chọn theme cho blog</span><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
                     <div class="y360-dlg-body">
                         <div class="y360-theme-choices">
-                            <a href="/kho-giao-dien"><b aria-hidden="true">🖼️</b><strong>Chọn theme có sẵn</strong><span>Xem trước các mẫu trong kho giao diện trên chính blog của bạn. Người mới nên dùng cách này.</span></a>
-                            <a href="/cai-dat-blog#tab-theme"><b aria-hidden="true">🛠️</b><strong>Chế độ tự chỉnh sửa</strong><span>Tạo kiểu riêng bằng cách chỉnh từng màu, ảnh nền, hoặc viết CSS.</span></a>
+                            <button type="button" popovertarget="y360-dlg-theme-preset"><b aria-hidden="true">🖼️</b><strong>Chọn theme có sẵn</strong><span>Chọn một mẫu trong bộ sưu tập. Người mới nên dùng cách này.</span></button>
+                            <button type="button" popovertarget="y360-dlg-theme-custom"><b aria-hidden="true">🛠️</b><strong>Chế độ tự chỉnh sửa</strong><span>Tự chọn màu từng phần và viết CSS riêng.</span></button>
                         </div>
                     </div>
                     <div class="y360-dlg-foot"><button type="button" popovertarget="y360-dlg-theme" popovertargetaction="hide">Hủy</button></div>
+                </div>
+
+                <div id="y360-dlg-theme-preset" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Chọn theme có sẵn</span><button type="button" popovertarget="y360-dlg-theme-preset" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <form method="post" action="/cai-dat-blog/theme">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+                        <input type="hidden" name="return" value="blog">
+                        <input type="hidden" name="apply_preset_tokens" value="1">
+                        <div class="y360-dlg-body">
+                            <div class="y360-theme-grid" role="radiogroup" aria-label="Mẫu giao diện">
+                                <label #foreach="themeEditor['themes'] ?? [] as t" #key="t['key']">
+                                    <i aria-hidden="true" style="background:{{ t['bg'] }}"><u style="background:{{ t['head'] }}"></u><u style="background:{{ t['link'] }}"></u></i>
+                                    <span><input type="radio" name="base_preset_id" value="{{ t['key'] }}" required @checked(t['current']) @disabled(t['locked'])> {{ t['label'] }}</span>
+                                </label>
+                            </div>
+                            <p>CSS tự tạo (nếu có) vẫn được giữ và có thể đè lên mẫu; xóa nó ở "Chế độ tự chỉnh sửa". <a href="/kho-giao-dien">Xem thử trong Kho giao diện</a></p>
+                        </div>
+                        <div class="y360-dlg-foot"><button type="button" popovertarget="y360-dlg-theme">Trước</button><button type="submit">Xong</button><button type="button" popovertarget="y360-dlg-theme-preset" popovertargetaction="hide">Hủy</button></div>
+                    </form>
+                </div>
+
+                <div id="y360-dlg-theme-custom" class="y360-dlg" popover>
+                    <div class="y360-dlg-head"><span>Tự chỉnh giao diện</span><button type="button" popovertarget="y360-dlg-theme-custom" popovertargetaction="hide" aria-label="Đóng">✕</button></div>
+                    <form method="post" action="/cai-dat-blog/theme">
+                        <input type="hidden" name="_token" value="{{ csrfToken }}">
+                        <input type="hidden" name="_method" value="PUT">
+                        <input type="hidden" name="return" value="blog">
+                        <input type="hidden" name="base_preset_id" value="{{ themeEditor['current'] ?? 'classic' }}">
+                        <div class="y360-dlg-body">
+                            <p>Bạn chỉnh màu từng phần, hoặc giữ nguyên.</p>
+                            <div class="y360-color-table">
+                                <label #foreach="themeEditor['colors'] ?? [] as c" #key="c['name']"><span>{{ c['label'] }}</span><input type="color" name="{{ c['name'] }}" value="{{ c['value'] }}"></label>
+                            </div>
+                            <label class="y360-css-box" for="y360-dlg-css">CSS tự tạo</label>
+                            <textarea id="y360-dlg-css" class="y360-textarea" name="raw_custom_css" rows="6" maxlength="40000">{{ themeEditor['css'] }}</textarea>
+                            <p><a href="/huong-dan-css">Hướng dẫn viết CSS</a></p>
+                        </div>
+                        <div class="y360-dlg-foot"><button type="submit" name="_method" value="POST" formaction="/kho-giao-dien/xem-thu">Xem trước CSS</button><button type="button" popovertarget="y360-dlg-theme">Trước</button><button type="submit">Xong</button><button type="button" popovertarget="y360-dlg-theme-custom" popovertargetaction="hide">Hủy</button></div>
+                    </form>
                 </div>
 
                 <div id="y360-dlg-module" class="y360-dlg" popover>

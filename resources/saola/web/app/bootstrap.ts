@@ -5,6 +5,7 @@ import { blockEditor } from './services/BlockEditor';
 import { initThemeStudio, syncBlogThemeStylesheet } from './services/ThemeStudioPreview';
 import { bindCopyButtons } from './services/CopyButtons';
 import { bindEmoticons } from './services/Emoticons';
+import { bindWidgets } from './services/Widgets';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -64,6 +65,7 @@ export default defineBundle({
     boot(app) {
         bindCopyButtons();
         bindEmoticons();
+        bindWidgets();
 
         app.Router.beforeEach((_to, _from, path) => {
             activePathname = new URL(path, location.href).pathname;
@@ -99,6 +101,12 @@ export default defineBundle({
             portalLayoutEditor.mount();
             blockEditor.mount();
             initThemeStudio();
+            // Menu "Đổi theme", "Thêm module", "Dàn trang lại" mở trang blog kèm ?dlg=…: bật sẵn hộp thoại.
+            const wanted = new URLSearchParams(location.search).get('dlg');
+            if (wanted && /^(theme|module|layout)$/.test(wanted)) {
+                const dialog = document.getElementById(`y360-dlg-${wanted}`);
+                if (dialog && !document.querySelector('.y360-dlg:popover-open')) dialog.showPopover();
+            }
         };
 
         // Hydration ghi lại thuộc tính tĩnh của view (class, style), nên chỉ khởi tạo sau khi nó xong;

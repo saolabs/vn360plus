@@ -11,7 +11,8 @@
     folders: Record<string, any>[] = [],
     postData: Record<string, any> = {},
     moods: Record<string, any>[] = [],
-    quoteSource: Record<string, any> = {}
+    quoteSource: Record<string, any> = {},
+    albumPhotos: Record<string, any>[] = []
 )
 
 function getEditor(): HTMLElement | null {
@@ -122,7 +123,7 @@ function resumed() { initEditor(); }
                         <label>{{ trans('y360.blog.content_label') }}</label>
                         <div>
                         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-                            <button type="button" id="y360-mode-blocks-btn" class="y360-tab-link is-active">Soạn theo Khối (JSON AST)</button>
+                            <button type="button" id="y360-mode-blocks-btn" class="y360-tab-link is-active">Soạn theo khối</button>
                             <button type="button" id="y360-mode-html-btn" class="y360-tab-link">Trình HTML nâng cao</button>
                         </div>
 
@@ -139,6 +140,14 @@ function resumed() { initEditor(); }
                                 </label>
                                 <button type="button" data-add-block="divider">— Ngăn cách</button>
                             </div>
+                            <details #if="count(albumPhotos) > 0" class="y360-album-picker">
+                                <summary>🖼 Chọn ảnh từ album</summary>
+                                <div class="y360-album-picker-grid">
+                                    <button #foreach="albumPhotos as photo" #key="photo['id']" type="button" data-album-photo="{{ photo['url'] }}" data-caption="{{ photo['caption'] }}" title="Chèn vào bài: {{ photo['caption'] }}" aria-label="Chèn ảnh {{ photo['caption'] }}">
+                                        <img src="{{ photo['url'] }}" alt="" loading="lazy">
+                                    </button>
+                                </div>
+                            </details>
                             <div id="y360-block-list" class="y360-block-list"></div>
                         </div>
 

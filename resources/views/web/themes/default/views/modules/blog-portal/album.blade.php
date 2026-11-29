@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $pageContext =  'album', $blog =  [], $owner =  [], $blogSettings =  [], $audioConfig =  [], $photos =  [], $albums =  [], $activeAlbum =  '', $isOwner =  false)
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $pageContext =  'album', $blog =  [], $owner =  [], $blogSettings =  [], $audioConfig =  [], $photos =  [], $albums =  [], $activeAlbum =  '', $albumNames =  [], $isOwner =  false)
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice, 'blogCssUrl'=> $blog['css_url'] ])
     @section('html:lang', 'vi')
@@ -57,9 +57,17 @@
 <form @class([$__VIEW_ID__ . '-scontent-122r2k11', 'platform-protected-island']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/album', 'enctype' => 'multipart/form-data', 'style' => 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;'])>
                         <input @class([$__VIEW_ID__ . '-scontent-122r2k111']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                         <input @class([$__VIEW_ID__ . '-scontent-122r2k112']) @attr(['type' => 'file', 'name' => 'photos[]', 'accept' => 'image/png,image/jpeg,image/gif,image/webp', 'multiple' => true, 'required' => true, 'aria-label' => 'Chọn ảnh (tối đa 10 ảnh, mỗi ảnh 5MB)'])>
-                        <input @class([$__VIEW_ID__ . '-scontent-122r2k113', 'y360-input']) @attr(['style' => 'max-width:200px;', 'name' => 'album', 'maxlength' => '80', 'placeholder' => 'Tên album', 'aria-label' => 'Tên album'])>
-                        <input @class([$__VIEW_ID__ . '-scontent-122r2k114', 'y360-input']) @attr(['style' => 'max-width:240px;', 'name' => 'caption', 'maxlength' => '200', 'placeholder' => 'Chú thích', 'aria-label' => 'Chú thích'])>
-                        <button @class([$__VIEW_ID__ . '-scontent-122r2k115', 'y360-btn']) @attr(['type' => 'submit'])>Tải lên</button>
+                        <input @class([$__VIEW_ID__ . '-scontent-122r2k113', 'y360-input']) @attr(['style' => 'max-width:200px;', 'name' => 'album', 'maxlength' => '80', 'placeholder' => 'Tên album', 'aria-label' => 'Tên album', 'list' => 'y360-album-names'])>
+                        <datalist @class([$__VIEW_ID__ . '-scontent-122r2k114']) @attr(['id' => 'y360-album-names'])>
+                            @startMarker('reactive', 'scontent-122r2k114l1', ['stateKey' => ['albumNames'], 'type' => 'foreach'])
+                            @foreach($albumNames as $albumName)
+<option @class([$__VIEW_ID__ . "-scontent-122r2k114l11-{$loop->index}"]) @attr(['value' => $albumName])></option>
+@endforeach
+@endMarker('reactive', 'scontent-122r2k114l1')
+                        </datalist>
+                        <input @class([$__VIEW_ID__ . '-scontent-122r2k115', 'y360-input']) @attr(['style' => 'max-width:240px;', 'name' => 'caption', 'maxlength' => '200', 'placeholder' => 'Chú thích', 'aria-label' => 'Chú thích'])>
+                        <button @class([$__VIEW_ID__ . '-scontent-122r2k116', 'y360-btn']) @attr(['type' => 'submit'])>Tải lên</button>
+                        <a @class([$__VIEW_ID__ . '-scontent-122r2k117']) @attr(['href' => '/cai-dat-blog/quan-ly-album'])>Quản lý album</a>
                     </form>
 @endif
 @endMarker('reactive', 'scontent-122r2')

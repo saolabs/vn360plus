@@ -43,7 +43,7 @@
                 </div>
 
                 <div #if="count(cssWarnings) > 0" class="y360-alert y360-alert-warn" role="status">
-                    <strong>Cảnh báo bảo mật Bộ lọc AST CSS:</strong>
+                    <strong>Một số dòng CSS đã bị bỏ để an toàn:</strong>
                     <div #foreach="cssWarnings as w">• {{ w }}</div>
                 </div>
 
@@ -148,13 +148,17 @@
                             </div>
                         </div>
 
-                        <button type="submit" class="y360-btn">{{ trans('y360.blog_settings.save_btn') }}</button>
+                        <div class="y360-form-actions">
+                            <button type="submit" class="y360-btn">OK</button>
+                            <button type="reset" class="y360-btn y360-btn-secondary">Hủy</button>
+                            <a href="/{{ blogSettings['blog_slug'] ?? '' }}">Trở lại trang chủ</a>
+                        </div>
                     </form>
                 </div>
 
                 <div data-studio-panel="layout" style="display:none;">
                     <div class="y360-settings-section">
-                        <h3>5 Mẫu Bố Cục 2–3 Cột (Yahoo! 360° Plus Portal)</h3>
+                        <h3>Mẫu bố trí 2–3 cột</h3>
                         <form method="post" action="/cai-dat-blog/layout" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
                             <input type="hidden" name="_method" value="PUT">
@@ -167,7 +171,7 @@
                     </div>
 
                     <div class="y360-settings-section">
-                        <h3>Thêm Module Tự Thiết Kế ({{ customModuleCount }} / {{ maxCustomModules }})</h3>
+                        <h3>Thêm module tự tạo ({{ customModuleCount }} / {{ maxCustomModules }})</h3>
                         <form method="post" action="/cai-dat-blog/modules">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
                             <div class="y360-form-grid-2">
@@ -187,7 +191,7 @@
                                 </div>
                             </div>
                             <div class="y360-field">
-                                <label for="cm-content">Nội dung (lưu an toàn dưới dạng JSON AST)</label>
+                                <label for="cm-content">Nội dung</label>
                                 <textarea id="cm-content" class="y360-textarea" name="content_text" rows="3" maxlength="10000"></textarea>
                             </div>
                             <div class="y360-field" style="display:flex;justify-content:space-between;align-items:center;">
@@ -201,7 +205,7 @@
                     </div>
 
                     <div class="y360-settings-section">
-                        <h3>Danh sách các Module hiện có</h3>
+                        <h3>Các module hiện có</h3>
                         <div #foreach="portalModules as m" #key="m['module_key']" class="y360-post-card">
                             <form method="post" action="/cai-dat-blog/modules/{{ m['module_key'] }}" enctype="multipart/form-data">
                                 <input type="hidden" name="_token" value="{{ csrfToken }}">
@@ -244,10 +248,10 @@
                         <input type="hidden" name="_method" value="PUT">
 
                         <div class="y360-settings-section">
-                            <h3>Bộ 22 Theme Mẫu &amp; Design Tokens</h3>
+                            <h3>Chọn theme và chỉnh màu</h3>
                             <div class="y360-form-grid-2">
                                 <div class="y360-field">
-                                    <label for="ts-preset">Chọn Theme nền (22 mẫu)</label>
+                                    <label for="ts-preset">Theme nền</label>
                                     <select id="ts-preset" class="y360-select" name="base_preset_id">
                                         <option #foreach="themes as t" #key="t['key']" value="{{ t['key'] }}" @selected(blogSettings['theme'] === t['key'])>{{ t['label'] }}</option>
                                     </select>
@@ -257,7 +261,7 @@
                                     </label>
                                 </div>
                                 <div class="y360-field">
-                                    <label for="ts-cursor">Con trỏ chuột (an toàn nội bộ)</label>
+                                    <label for="ts-cursor">Con trỏ chuột</label>
                                     <select id="ts-cursor" class="y360-select" name="blog_cursor">
                                         <option #foreach="cursors as cur" #key="cur['key']" value="{{ cur['key'] }}" @selected((designTokens['blog_cursor'] ?? 'auto') === cur['key'])>{{ cur['label'] }}</option>
                                     </select>
@@ -316,7 +320,7 @@
                                 </div>
                                 <div id="y360-live-preview-box" class="y360-live-preview-box">
                                     <div class="y360-preview-card">
-                                        <div class="y360-preview-head">Xem trước trực tiếp (Live Preview)</div>
+                                        <div class="y360-preview-head">Xem trước</div>
                                         <div class="y360-preview-body">
                                             Văn bản mẫu trên trang Blog 360° Plus và <a href="#preview">liên kết thử nghiệm</a>.
                                         </div>
@@ -324,7 +328,7 @@
                                 </div>
                             </div>
 
-                            <button type="submit" class="y360-btn">Lưu Theme &amp; Design Tokens</button>
+                            <button type="submit" class="y360-btn">Lưu giao diện</button>
                         </div>
                     </form>
                 </div>
@@ -336,23 +340,20 @@
                         <input type="hidden" name="base_preset_id" value="{{ blogSettings['theme'] }}">
 
                         <div class="y360-settings-section">
-                            <h3>Trình soạn thảo Custom CSS Sandbox (Lọc AST + @scope + Prefixing)</h3>
+                            <h3>CSS tự tạo</h3>
                             <p style="font-size:12px;color:var(--y360-muted);">
-                                Hỗ trợ các bộ chọn chuẩn Yahoo! 360° Plus: <code>BODY.blog_my</code>, <code>BODY.guestbook</code>, <code>BODY.profile_view</code>,
-                                <code>#yblogtitle</code>, <code>.ycntmod</code>, <code>.ycntmod .rctop</code>, <code>.ycntmod .mbd</code>,
-                                <code>#folder .bd</code>, <code>#calendar .bd</code>, <code>#comment_new .bd</code>.
-                                Bộ lọc AST tự động chặn <code>@import</code>, <code>@font-face</code>, bộ chọn thuộc tính rò rỉ dữ liệu, <code>expression()</code>, <code>url()</code> ngoài miền nội bộ và tự động cô lập bằng <code>@scope</code>.
+                                Viết CSS để trang trí blog theo ý bạn. Những dòng có thể gây hại (tải tệp từ trang ngoài, che nút hệ thống…) sẽ tự bị bỏ.
                             </p>
                             <div class="y360-field">
                                 <p>Chưa biết bắt đầu từ đâu? <a href="/huong-dan-css">Hướng dẫn thiết kế blog</a> (tải được tệp .md để nhờ AI) · <a href="/kho-giao-dien">Kho giao diện</a></p>
-                                <label for="raw-custom-css">Mã Custom CSS (tối đa 32 KB)</label>
+                                <label for="raw-custom-css">Mã CSS (tối đa 32 KB)</label>
                                 <textarea id="raw-custom-css" class="y360-textarea" style="font-family:monospace;" name="raw_custom_css" rows="10">{{ rawCustomCss }}</textarea>
                             </div>
-                            <button type="submit" class="y360-btn">Kiểm duyệt AST &amp; Lưu Custom CSS</button>
+                            <button type="submit" class="y360-btn">Lưu CSS</button>
                         </div>
 
                         <div #if="sanitizedCssPreview !== ''" class="y360-settings-section">
-                            <h3>CSS đã làm sạch &amp; cô lập đang phát hành</h3>
+                            <h3>CSS đang áp dụng cho blog</h3>
                             <pre class="y360-code-preview">{{ sanitizedCssPreview }}</pre>
                         </div>
                     </form>
@@ -360,7 +361,7 @@
 
                 <div data-studio-panel="audio" style="display:none;">
                     <div class="y360-settings-section">
-                        <h3>Trình phát nhạc nền bền vững hậu-Flash (Opt-In Ambient Dock)</h3>
+                        <h3>Nhạc nền</h3>
                         <form method="post" action="/cai-dat-blog/audio" enctype="multipart/form-data">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
                             <input type="hidden" name="_method" value="PUT">
@@ -368,27 +369,27 @@
                             <div class="y360-field" style="display:flex;gap:16px;flex-wrap:wrap;">
                                 <label style="display:inline-flex;align-items:center;gap:6px;margin:0;">
                                     <input type="checkbox" name="audio_enabled" value="1" @checked(audioConfig['enabled'])>
-                                    <span>Bật trình phát nhạc xuyên trang trên Blog</span>
+                                    <span>Bật nhạc nền trên blog</span>
                                 </label>
                                 <label style="display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;">
                                     <input type="checkbox" name="audio_autoplay_opt_in" value="1" @checked(audioConfig['autoplay_opt_in'])>
-                                    <span>Thử phát khi trình duyệt cho phép (HTML5 Audio)</span>
+                                    <span>Tự phát khi trình duyệt cho phép</span>
                                 </label>
                             </div>
 
                             <div class="y360-form-grid-2">
                                 <div class="y360-field">
-                                    <label for="au-provider">Nguồn nhạc (4 bộ chuyển đổi hợp pháp)</label>
+                                    <label for="au-provider">Nguồn nhạc</label>
                                     <select id="au-provider" class="y360-select" name="audio_provider">
                                         <option value="none" @selected(audioConfig['provider'] === 'none')>-- Tắt --</option>
-                                        <option value="upload" @selected(audioConfig['provider'] === 'upload')>Tải tệp MP3/OGG/WAV (HTML5 Audio + Visualizer)</option>
-                                        <option value="spotify" @selected(audioConfig['provider'] === 'spotify')>Spotify Official Embed (open.spotify.com)</option>
-                                        <option value="soundcloud" @selected(audioConfig['provider'] === 'soundcloud')>SoundCloud Widget (soundcloud.com)</option>
-                                        <option value="youtube" @selected(audioConfig['provider'] === 'youtube')>YouTube IFrame API (khung ≥ 220×200px)</option>
+                                        <option value="upload" @selected(audioConfig['provider'] === 'upload')>Tệp nhạc tải lên</option>
+                                        <option value="spotify" @selected(audioConfig['provider'] === 'spotify')>Spotify</option>
+                                        <option value="soundcloud" @selected(audioConfig['provider'] === 'soundcloud')>SoundCloud</option>
+                                        <option value="youtube" @selected(audioConfig['provider'] === 'youtube')>YouTube</option>
                                     </select>
                                 </div>
                                 <div class="y360-field">
-                                    <label for="au-url">Liên kết Spotify / SoundCloud / YouTube hoặc URL nội bộ</label>
+                                    <label for="au-url">Liên kết Spotify / SoundCloud / YouTube hoặc địa chỉ tệp trên trang</label>
                                     <input id="au-url" class="y360-input" type="text" name="audio_url" value="{{ audioConfig['source_url'] }}" placeholder="https://open.spotify.com/track/...">
                                 </div>
                             </div>
@@ -405,7 +406,7 @@
                             </div>
 
                             <div class="y360-field">
-                                <label for="au-file">Hoặc tải tệp âm thanh từ máy (MP3/OGG/WAV/M4A, tối đa 15MB, kiểm tra Magic Bytes)</label>
+                                <label for="au-file">Hoặc tải tệp âm thanh từ máy (MP3/OGG/WAV/M4A, tối đa 15MB)</label>
                                 <input id="au-file" class="y360-input" type="file" name="audio_file" accept="audio/*">
                             </div>
 
@@ -414,7 +415,7 @@
                     </div>
 
                     <div class="y360-settings-section">
-                        <h3>Thư mục phân loại bài viết (Folders)</h3>
+                        <h3>Thư mục bài viết</h3>
                         <form method="post" action="/cai-dat-blog/folders" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                             <input type="hidden" name="_token" value="{{ csrfToken }}">
                             <input class="y360-input" style="max-width:240px;" type="text" name="name" required maxlength="80" placeholder="Tên thư mục mới (vd: Nhật ký)">

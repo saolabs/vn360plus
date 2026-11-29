@@ -12,6 +12,7 @@
     photos: Record<string, any>[] = [],
     albums: Record<string, any>[] = [],
     activeAlbum: string = '',
+    albumNames: string[] = [],
     isOwner: boolean = false
 )
 @await
@@ -60,9 +61,13 @@
                     <form #if="isOwner" class="platform-protected-island" method="post" action="/cai-dat-blog/album" enctype="multipart/form-data" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
                         <input type="hidden" name="_token" value="{{ csrfToken }}">
                         <input type="file" name="photos[]" accept="image/png,image/jpeg,image/gif,image/webp" multiple required aria-label="Chọn ảnh (tối đa 10 ảnh, mỗi ảnh 5MB)">
-                        <input class="y360-input" style="max-width:200px;" name="album" maxlength="80" placeholder="Tên album" aria-label="Tên album">
+                        <input class="y360-input" style="max-width:200px;" name="album" maxlength="80" placeholder="Tên album" aria-label="Tên album" list="y360-album-names">
+                        <datalist id="y360-album-names">
+                            <option #foreach="albumNames as albumName" value="{{ albumName }}"></option>
+                        </datalist>
                         <input class="y360-input" style="max-width:240px;" name="caption" maxlength="200" placeholder="Chú thích" aria-label="Chú thích">
                         <button type="submit" class="y360-btn">Tải lên</button>
+                        <a href="/cai-dat-blog/quan-ly-album">Quản lý album</a>
                     </form>
 
                     <div #if="count(albums) > 0" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">

@@ -21,7 +21,6 @@ class DashboardService
         $friendIds = $this->friends->friendIds($me);
         $mine = fn () => Post::query()->where('user_id', $id);
         $page = $this->community->pageData();
-        $known = collect([$id, ...$friendIds])->map(fn ($known) => 'user-'.$known);
 
         return [
             'myStats' => [
@@ -41,8 +40,9 @@ class DashboardService
             'activity' => $this->notifications->recent($me, 6, true),
             'myFriends' => User::query()->whereKey($friendIds)->orderBy('username')->limit(12)->get()
                 ->map(fn (User $u) => ['username' => (string) $u->username, 'name' => $u->effectiveDisplayName(), 'avatar' => $u->smallAvatarUrl(), 'online' => $u->isOnline()])->all(),
-            'suggestions' => collect($page['featuredBloggers'])->reject(fn (array $card) => $known->contains($card['key']))->take(4)->values()->all(),
             'latestPosts' => array_slice($page['latestPosts'], 0, 5),
+            'dailyBlogs' => $page['dailyBlogs'],
+            'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 4),
             'notices' => $page['notices'],
             'hotTopics' => $page['hotTopics'],
         ];

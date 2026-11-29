@@ -8,7 +8,8 @@
     themes: Record<string, any>[] = [],
     lists: Record<string, any>[] = [],
     googleLogin: boolean = false,
-    googleLinked: boolean = false
+    googleLinked: boolean = false,
+    interests: Record<string, any>[] = []
 )
 @await
 <template>
@@ -43,6 +44,15 @@
                                 <label for="settings-avatar">{{ trans('y360.profile.avatar_label') }}</label>
                                 <input id="settings-avatar" class="y360-input" type="file" name="avatar" accept="image/*">
                             </div>
+                            <fieldset class="y360-field y360-avatar-slots">
+                                <legend>Ảnh hiển thị khác (tối đa 3, mỗi ảnh 2 MB)</legend>
+                                <div #foreach="profile['extra_avatars'] ?? [] as slot" #key="slot['slot']" class="y360-avatar-slot">
+                                    <img #if="slot['url'] !== ''" src="{{ slot['url'] }}" alt="Ảnh hiển thị {{ slot['slot'] + 2 }}">
+                                    <input class="y360-input" type="file" name="extra_avatars[{{ slot['slot'] }}]" accept="image/*" aria-label="Ảnh hiển thị {{ slot['slot'] + 2 }}">
+                                    <label #if="slot['url'] !== ''"><input type="radio" name="main_avatar" value="{{ slot['slot'] }}"> Đặt làm ảnh chính</label>
+                                    <label #if="slot['url'] !== ''"><input type="checkbox" name="remove_avatars[{{ slot['slot'] }}]" value="1"> Gỡ ảnh</label>
+                                </div>
+                            </fieldset>
                             <div class="y360-field">
                                 <label for="settings-theme">{{ trans('y360.profile.theme_label') }}</label>
                                 <select id="settings-theme" class="y360-select" name="theme">
@@ -96,6 +106,12 @@
                                 </div>
                             </div>
 
+                            <fieldset class="y360-field y360-interest-picker">
+                                <legend>Sở thích (chọn tối đa 10)</legend>
+                                <input type="hidden" name="has_interests" value="1">
+                                <label #foreach="interests as interest" #key="interest['id']"><input type="checkbox" name="interests[]" value="{{ interest['name'] }}" @checked(interest['checked'])> {{ interest['name'] }}</label>
+                            </fieldset>
+
                             <h3 style="margin:14px 0 8px;">{{ trans('y360.profile.lists') }} (mỗi dòng 1 mục)</h3>
                             <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
                                 <div #foreach="lists as list" #key="list['type']" class="y360-box" style="margin-bottom:0;">
@@ -111,8 +127,10 @@
                                 </div>
                             </div>
 
-                            <div style="margin-top:16px;">
-                                <button type="submit" class="y360-btn">{{ trans('y360.profile.save_settings') }}</button>
+                            <div class="y360-form-actions">
+                                <button type="submit" class="y360-btn">OK</button>
+                                <button type="reset" class="y360-btn y360-btn-secondary">Hủy</button>
+                                <a href="/{{ authUser['username'] ?? '' }}">Trở lại trang chủ</a>
                             </div>
                         </div>
                     </div>

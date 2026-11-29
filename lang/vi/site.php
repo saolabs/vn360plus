@@ -1311,7 +1311,7 @@ return array (
   ),
   'profile' => 
   array (
-    'title' => 'Hồ sơ cá nhân | Saola',
+    'title' => 'Hồ sơ cá nhân — VN 360plus',
     'heading' => 'Hồ sơ của bạn',
     'name' => 'Họ và tên',
     'email' => 'Địa chỉ email',

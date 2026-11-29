@@ -72,6 +72,16 @@ export class BlockEditorManager {
             });
         });
 
+        // Bấm ảnh trong album: thêm khối ảnh. Ủy quyền trên root vì danh sách ảnh do view vẽ.
+        root.addEventListener('click', (event) => {
+            const pick = (event.target as Element).closest<HTMLElement>('[data-album-photo]');
+            if (!pick) return;
+            this.doc.blocks.push({ type: 'image', data: { url: pick.dataset.albumPhoto || '', caption: pick.dataset.caption || '' } });
+            this.sync(blocksInput);
+            this.renderBlocks(listEl, blocksInput);
+            pick.closest('details')?.removeAttribute('open');
+        });
+
         const imgUploadInput = document.getElementById('y360-block-image-upload') as HTMLInputElement | null;
         imgUploadInput?.addEventListener('change', async () => {
             const file = imgUploadInput.files?.[0];

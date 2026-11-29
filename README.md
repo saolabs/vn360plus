@@ -135,6 +135,7 @@ Lần đầu cài: đặt `BROADCAST_CONNECTION=reverb` và tự sinh ba giá tr
 - Đánh giá (`/danh-gia`): phim, sách, nhạc, quán, sản phẩm, chấm 1–5 sao.
 - Trạng thái trực tuyến (hoạt động trong 5 phút), chỉ bạn bè thấy, tắt được ở Tùy chọn.
 - Mặt cười Yahoo! Messenger: gõ mã (`:)`, `=))`) hoặc chọn từ bảng. Ảnh và bảng mã (`resources/saola/web/app/services/emoticons.json`) lấy từ buzz-messenger; đây là hình của Yahoo, cân nhắc bản quyền trước khi công khai.
+- Ảnh trang chủ trong `public/static/saola/decor/classic/` lấy từ bản lưu 2011 của vn.360plus.yahoo.com trên Wayback Machine; cũng là hình của Yahoo.
 
 ## Bảng Routes chính
 

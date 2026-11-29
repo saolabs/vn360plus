@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $profile =  [], $themes =  [], $lists =  [], $googleLogin =  false, $googleLinked =  false)
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $profile =  [], $themes =  [], $lists =  [], $googleLogin =  false, $googleLinked =  false, $interests =  [])
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
@@ -47,19 +47,44 @@
                                 <label @class([$__VIEW_ID__ . '-scontent-111213121']) @attr(['for' => 'settings-avatar'])>@startMarker('output', 'scontent-111213121o1'){{ trans('y360.profile.avatar_label') }}@endMarker('output', 'scontent-111213121o1')</label>
                                 <input @class([$__VIEW_ID__ . '-scontent-111213122', 'y360-input']) @attr(['id' => 'settings-avatar', 'type' => 'file', 'name' => 'avatar', 'accept' => 'image/*'])>
                             </div>
-                            <div @class([$__VIEW_ID__ . '-scontent-11121313', 'y360-field'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-111213131']) @attr(['for' => 'settings-theme'])>@startMarker('output', 'scontent-111213131o1'){{ trans('y360.profile.theme_label') }}@endMarker('output', 'scontent-111213131o1')</label>
-                                <select @class([$__VIEW_ID__ . '-scontent-111213132', 'y360-select']) @attr(['id' => 'settings-theme', 'name' => 'theme'])>
-                                    @startMarker('reactive', 'scontent-111213132l1', ['stateKey' => ['themes'], 'type' => 'foreach'])
-                                    @foreach($themes as $item)
-<option @class([$__VIEW_ID__ . "-scontent-111213132l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($profile['theme'] === $item['key']) @disabled($item['locked'])>@startMarker('output', "scontent-111213132l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-111213132l11o1-{$item['key']}")</option>
+                            <fieldset @class([$__VIEW_ID__ . '-scontent-11121313', 'y360-field', 'y360-avatar-slots'])>
+                                <legend @class([$__VIEW_ID__ . '-scontent-111213131'])>Ảnh hiển thị khác (tối đa 3, mỗi ảnh 2 MB)</legend>
+                                @startMarker('reactive', 'scontent-11121313l1', ['stateKey' => ['profile'], 'type' => 'foreach'])
+                                @foreach($profile['extra_avatars'] ?? [] as $slot)
+<div @class([$__VIEW_ID__ . "-scontent-11121313l11-{$slot['slot']}", 'y360-avatar-slot'])>
+                                    @startMarker('reactive', "scontent-11121313l11r1-{$slot['slot']}", ['stateKey' => [], 'type' => 'if'])
+                                    @if($slot['url'] !== '')
+<img @class([$__VIEW_ID__ . "-scontent-11121313l11r1k11-{$slot['slot']}"]) @attr(['src' => $slot['url'], 'alt' => 'Ảnh hiển thị '.($slot['slot'] + 2)])>
+@endif
+@endMarker('reactive', "scontent-11121313l11r1-{$slot['slot']}")
+                                    <input @class([$__VIEW_ID__ . "-scontent-11121313l111-{$slot['slot']}", 'y360-input']) @attr(['type' => 'file', 'name' => 'extra_avatars['.($slot['slot']).']', 'accept' => 'image/*', 'aria-label' => 'Ảnh hiển thị '.($slot['slot'] + 2)])>
+                                    @startMarker('reactive', "scontent-11121313l11r2-{$slot['slot']}", ['stateKey' => [], 'type' => 'if'])
+                                    @if($slot['url'] !== '')
+<label @class([$__VIEW_ID__ . "-scontent-11121313l11r2k11-{$slot['slot']}"])><input @class([$__VIEW_ID__ . "-scontent-11121313l11r2k111-{$slot['slot']}"]) @attr(['type' => 'radio', 'name' => 'main_avatar', 'value' => $slot['slot']])> Đặt làm ảnh chính</label>
+@endif
+@endMarker('reactive', "scontent-11121313l11r2-{$slot['slot']}")
+                                    @startMarker('reactive', "scontent-11121313l11r3-{$slot['slot']}", ['stateKey' => [], 'type' => 'if'])
+                                    @if($slot['url'] !== '')
+<label @class([$__VIEW_ID__ . "-scontent-11121313l11r3k11-{$slot['slot']}"])><input @class([$__VIEW_ID__ . "-scontent-11121313l11r3k111-{$slot['slot']}"]) @attr(['type' => 'checkbox', 'name' => 'remove_avatars['.($slot['slot']).']', 'value' => '1'])> Gỡ ảnh</label>
+@endif
+@endMarker('reactive', "scontent-11121313l11r3-{$slot['slot']}")
+                                </div>
 @endforeach
-@endMarker('reactive', 'scontent-111213132l1')
+@endMarker('reactive', 'scontent-11121313l1')
+                            </fieldset>
+                            <div @class([$__VIEW_ID__ . '-scontent-11121314', 'y360-field'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-111213141']) @attr(['for' => 'settings-theme'])>@startMarker('output', 'scontent-111213141o1'){{ trans('y360.profile.theme_label') }}@endMarker('output', 'scontent-111213141o1')</label>
+                                <select @class([$__VIEW_ID__ . '-scontent-111213142', 'y360-select']) @attr(['id' => 'settings-theme', 'name' => 'theme'])>
+                                    @startMarker('reactive', 'scontent-111213142l1', ['stateKey' => ['themes'], 'type' => 'foreach'])
+                                    @foreach($themes as $item)
+<option @class([$__VIEW_ID__ . "-scontent-111213142l11-{$item['key']}"]) @attr(['value' => $item['key']]) @selected($profile['theme'] === $item['key']) @disabled($item['locked'])>@startMarker('output', "scontent-111213142l11o1-{$item['key']}"){{ $item['label'] }}@endMarker('output', "scontent-111213142l11o1-{$item['key']}")</option>
+@endforeach
+@endMarker('reactive', 'scontent-111213142l1')
                                 </select>
                             </div>
-                            <div @class([$__VIEW_ID__ . '-scontent-11121314', 'y360-field'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-111213141']) @attr(['for' => 'settings-header'])>@startMarker('output', 'scontent-111213141o1'){{ trans('y360.profile.header_image_label') }}@endMarker('output', 'scontent-111213141o1')</label>
-                                <input @class([$__VIEW_ID__ . '-scontent-111213142', 'y360-input']) @attr(['id' => 'settings-header', 'type' => 'file', 'name' => 'header_image', 'accept' => 'image/*'])>
+                            <div @class([$__VIEW_ID__ . '-scontent-11121315', 'y360-field'])>
+                                <label @class([$__VIEW_ID__ . '-scontent-111213151']) @attr(['for' => 'settings-header'])>@startMarker('output', 'scontent-111213151o1'){{ trans('y360.profile.header_image_label') }}@endMarker('output', 'scontent-111213151o1')</label>
+                                <input @class([$__VIEW_ID__ . '-scontent-111213152', 'y360-input']) @attr(['id' => 'settings-header', 'type' => 'file', 'name' => 'header_image', 'accept' => 'image/*'])>
                             </div>
                         </div>
 
@@ -104,27 +129,39 @@
                                 </div>
                             </div>
 
-                            <h3 @class([$__VIEW_ID__ . '-scontent-11121327']) @attr(['style' => 'margin:14px 0 8px;'])>@startMarker('output', 'scontent-11121327o1'){{ trans('y360.profile.lists') }}@endMarker('output', 'scontent-11121327o1') (mỗi dòng 1 mục)</h3>
-                            <div @class([$__VIEW_ID__ . '-scontent-11121328']) @attr(['style' => 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;'])>
-                                @startMarker('reactive', 'scontent-11121328l1', ['stateKey' => ['lists'], 'type' => 'foreach'])
+                            <fieldset @class([$__VIEW_ID__ . '-scontent-11121327', 'y360-field', 'y360-interest-picker'])>
+                                <legend @class([$__VIEW_ID__ . '-scontent-111213271'])>Sở thích (chọn tối đa 10)</legend>
+                                <input @class([$__VIEW_ID__ . '-scontent-111213272']) @attr(['type' => 'hidden', 'name' => 'has_interests', 'value' => '1'])>
+                                @startMarker('reactive', 'scontent-11121327l1', ['stateKey' => ['interests'], 'type' => 'foreach'])
+                                @foreach($interests as $interest)
+<label @class([$__VIEW_ID__ . "-scontent-11121327l11-{$interest['id']}"])><input @class([$__VIEW_ID__ . "-scontent-11121327l111-{$interest['id']}"]) @attr(['type' => 'checkbox', 'name' => 'interests[]', 'value' => $interest['name']]) @checked($interest['checked'])> @startMarker('output', "scontent-11121327l11o1-{$interest['id']}"){{ $interest['name'] }}@endMarker('output', "scontent-11121327l11o1-{$interest['id']}")</label>
+@endforeach
+@endMarker('reactive', 'scontent-11121327l1')
+                            </fieldset>
+
+                            <h3 @class([$__VIEW_ID__ . '-scontent-11121328']) @attr(['style' => 'margin:14px 0 8px;'])>@startMarker('output', 'scontent-11121328o1'){{ trans('y360.profile.lists') }}@endMarker('output', 'scontent-11121328o1') (mỗi dòng 1 mục)</h3>
+                            <div @class([$__VIEW_ID__ . '-scontent-11121329']) @attr(['style' => 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;'])>
+                                @startMarker('reactive', 'scontent-11121329l1', ['stateKey' => ['lists'], 'type' => 'foreach'])
                                 @foreach($lists as $list)
-<div @class([$__VIEW_ID__ . "-scontent-11121328l11-{$list['type']}", 'y360-box']) @attr(['style' => 'margin-bottom:0;'])>
-                                    <div @class([$__VIEW_ID__ . "-scontent-11121328l111-{$list['type']}", 'y360-box-body'])>
-                                        <div @class([$__VIEW_ID__ . "-scontent-11121328l1111-{$list['type']}", 'y360-field'])>
-                                            <label @class([$__VIEW_ID__ . "-scontent-11121328l11111-{$list['type']}"])>Tiêu đề (@startMarker('output', "scontent-11121328l11111o1-{$list['type']}"){{ $list['type'] }}@endMarker('output', "scontent-11121328l11111o1-{$list['type']}"))</label>
-                                            <input @class([$__VIEW_ID__ . "-scontent-11121328l11112-{$list['type']}", 'y360-input']) @attr(['type' => 'text', 'name' => 'lists['.($list['type']).'][title]', 'aria-label' => 'Tiêu đề danh sách '.($list['type']), 'value' => $list['title'], 'maxlength' => '100'])>
+<div @class([$__VIEW_ID__ . "-scontent-11121329l11-{$list['type']}", 'y360-box']) @attr(['style' => 'margin-bottom:0;'])>
+                                    <div @class([$__VIEW_ID__ . "-scontent-11121329l111-{$list['type']}", 'y360-box-body'])>
+                                        <div @class([$__VIEW_ID__ . "-scontent-11121329l1111-{$list['type']}", 'y360-field'])>
+                                            <label @class([$__VIEW_ID__ . "-scontent-11121329l11111-{$list['type']}"])>Tiêu đề (@startMarker('output', "scontent-11121329l11111o1-{$list['type']}"){{ $list['type'] }}@endMarker('output', "scontent-11121329l11111o1-{$list['type']}"))</label>
+                                            <input @class([$__VIEW_ID__ . "-scontent-11121329l11112-{$list['type']}", 'y360-input']) @attr(['type' => 'text', 'name' => 'lists['.($list['type']).'][title]', 'aria-label' => 'Tiêu đề danh sách '.($list['type']), 'value' => $list['title'], 'maxlength' => '100'])>
                                         </div>
-                                        <div @class([$__VIEW_ID__ . "-scontent-11121328l1112-{$list['type']}", 'y360-field']) @attr(['style' => 'margin-bottom:0;'])>
-                                            <textarea @class([$__VIEW_ID__ . "-scontent-11121328l11121-{$list['type']}", 'y360-textarea']) @attr(['name' => 'lists['.($list['type']).'][items_text]', 'aria-label' => 'Các mục trong danh sách '.($list['type']).', mỗi dòng một mục', 'rows' => '3', 'maxlength' => '2000'])>{{ $list['items_text'] }}</textarea>
+                                        <div @class([$__VIEW_ID__ . "-scontent-11121329l1112-{$list['type']}", 'y360-field']) @attr(['style' => 'margin-bottom:0;'])>
+                                            <textarea @class([$__VIEW_ID__ . "-scontent-11121329l11121-{$list['type']}", 'y360-textarea']) @attr(['name' => 'lists['.($list['type']).'][items_text]', 'aria-label' => 'Các mục trong danh sách '.($list['type']).', mỗi dòng một mục', 'rows' => '3', 'maxlength' => '2000'])>{{ $list['items_text'] }}</textarea>
                                         </div>
                                     </div>
                                 </div>
 @endforeach
-@endMarker('reactive', 'scontent-11121328l1')
+@endMarker('reactive', 'scontent-11121329l1')
                             </div>
 
-                            <div @class([$__VIEW_ID__ . '-scontent-11121329']) @attr(['style' => 'margin-top:16px;'])>
-                                <button @class([$__VIEW_ID__ . '-scontent-111213291', 'y360-btn']) @attr(['type' => 'submit'])>@startMarker('output', 'scontent-111213291o1'){{ trans('y360.profile.save_settings') }}@endMarker('output', 'scontent-111213291o1')</button>
+                            <div @class([$__VIEW_ID__ . '-scontent-1112132e10_', 'y360-form-actions'])>
+                                <button @class([$__VIEW_ID__ . '-scontent-1112132e10_1', 'y360-btn']) @attr(['type' => 'submit'])>OK</button>
+                                <button @class([$__VIEW_ID__ . '-scontent-1112132e10_2', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'reset'])>Hủy</button>
+                                <a @class([$__VIEW_ID__ . '-scontent-1112132e10_3']) @attr(['href' => '/'.($authUser['username'] ?? '')])>Trở lại trang chủ</a>
                             </div>
                         </div>
                     </div>

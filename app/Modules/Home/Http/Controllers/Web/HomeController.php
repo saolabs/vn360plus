@@ -92,7 +92,7 @@ class HomeController extends WebController
 
             $merged = $posts->concat($blasts)->sortByDesc('timestamp')->values();
             $page = max(1, (int) $request->query('page', 1));
-            $perPage = SiteSettings::itemsPerPage(15);
+            $perPage = SiteSettings::itemsPerPage(8);
             $paginator = new LengthAwarePaginator(
                 $merged->forPage($page, $perPage)->values(),
                 $merged->count(),
@@ -122,7 +122,7 @@ class HomeController extends WebController
             ], 'community');
         }
 
-        // Khách: trang giới thiệu. Dùng chung view với Cộng đồng vì router client chọn view theo URL.
+        // Khách: trang chủ như 360plus gốc. Dùng chung view với Cộng đồng vì router client chọn view theo URL.
         $page = $this->communityService->pageData();
 
         return $this->responseModule([
@@ -130,8 +130,9 @@ class HomeController extends WebController
             'showDashboard' => false,
             'showWelcome' => true,
             ...$this->pageMeta('y360.nav.home', true),
-            'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 6),
-            'latestPosts' => array_slice($page['latestPosts'], 0, 4),
+            ...$page,
+            'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 4),
+            'hotTopics' => [],
             'themeSamples' => collect($this->themeGallery->all())->take(6)
                 ->map(fn (array $t) => ['slug' => $t['slug'], 'name' => $t['name']])->all(),
         ], 'community');

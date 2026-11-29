@@ -12,7 +12,7 @@ body { background-color: #fdeef4; }
 ```
 
 2. Mở [Kho giao diện](/kho-giao-dien), kéo xuống ô **Xem thử CSS của bạn**, dán vào và bấm **Xem thử trên blog của tôi**. Nền trang thành hồng nhạt, thanh tiêu đề các khung thành hồng đậm.
-3. Ưng rồi thì mở **Thiết kế → Custom CSS Sandbox**, dán vào và bấm **Kiểm duyệt AST & Lưu Custom CSS**.
+3. Ưng rồi thì mở **Blog của tôi → Thiết kế blog → CSS tự tạo**, dán vào và bấm **Lưu CSS**.
 
 Xem thử không đổi gì trên blog. Muốn bỏ CSS đã lưu: xóa trắng ô đó rồi lưu lại.
 

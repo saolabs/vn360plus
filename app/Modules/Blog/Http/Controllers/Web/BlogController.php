@@ -234,6 +234,7 @@ class BlogController extends WebController
                 'published_at' => (string) old('published_at', ''),
             ],
             'moods' => $this->postService->moodOptions(),
+            'albumPhotos' => array_slice($this->portal->albumPhotos($blog, $viewer), 0, 60),
         ], 'editor');
     }
 
@@ -284,6 +285,7 @@ class BlogController extends WebController
                 'published_at' => (string) old('published_at', $post->published_at?->format('Y-m-d\TH:i') ?? ''),
             ],
             'moods' => $this->postService->moodOptions(),
+            'albumPhotos' => array_slice($this->portal->albumPhotos($blog, $viewer), 0, 60),
         ], 'editor');
     }
 

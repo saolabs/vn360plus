@@ -11,6 +11,7 @@ use App\Modules\Blog\Models\Post;
 use App\Modules\BlogPortal\Models\MediaAsset;
 use App\Modules\BlogPortal\Models\MediaComment;
 use App\Modules\BlogPortal\Services\AlbumAccess;
+use App\Modules\BlogPortal\Services\AlbumManager;
 use Illuminate\Validation\Rule;
 use App\Modules\BlogPortal\Services\BlogExportService;
 use App\Modules\BlogPortal\Services\BlogPortalService;
@@ -89,6 +90,8 @@ class BlogPortalController extends WebController
 
     public function previewDraft(Request $request)
     {
+        // Hộp thoại trên blog gửi ô "CSS tự tạo" với tên raw_custom_css.
+        $request->mergeIfMissing(['css' => $request->input('raw_custom_css')]);
         $data = $request->validate(['css' => ['required', 'string', 'max:'.(int) config('yahoo360.max_custom_css_bytes', 32768)]]);
         $request->session()->put(ThemeGalleryService::SESSION_KEY, $data['css']);
 
@@ -205,6 +208,73 @@ class BlogPortalController extends WebController
         $this->portal->invalidateBlogCache($blog);
 
         return redirect('/'.$blog->slug.'/album')->with('status', 'Đã đổi quyền xem album “'.$data['album'].'”.');
+    }
+
+    public function manageAlbums(Request $request, AlbumManager $albums)
+    {
+        $user = $request->user();
+        $blog = $this->portal->ensureBlogForUser($user);
+
+        return $this->responseModule([
+            'pageTheme' => $user->effectiveTheme(),
+            'authUser' => $user->toSummaryArray(),
+            'csrfToken' => csrf_token(),
+            'flashNotice' => (string) session('status', ''),
+            'formErrors' => session('errors')?->getBag('default')->all() ?? [],
+            'albums' => $albums->all($blog),
+            'categories' => config('yahoo360.album_categories', []),
+            'albumUrl' => '/'.$blog->slug.'/album',
+        ], 'album-manage');
+    }
+
+    public function createAlbum(Request $request, AlbumManager $albums)
+    {
+        $data = $request->validate($this->albumRules());
+        $blog = $this->portal->ensureBlogForUser($request->user());
+        $albums->create($blog, $data['name'], $data['category'] ?? null);
+
+        return $this->albumsSaved($blog, 'Đã thêm album “'.$data['name'].'”.');
+    }
+
+    public function updateAlbum(Request $request, AlbumManager $albums)
+    {
+        $data = $request->validate($this->albumRules() + [
+            'album' => ['required', 'string', 'max:80'],
+            'position' => ['required', 'integer', 'between:0,999'],
+            'visibility' => ['required', Rule::in(Post::VISIBILITIES)],
+        ]);
+        $blog = $this->portal->ensureBlogForUser($request->user());
+        $albums->update($blog, $data['album'], $data['name'], [
+            'category' => $data['category'] ?? null,
+            'position' => (int) $data['position'],
+            'visibility' => $data['visibility'],
+        ]);
+
+        return $this->albumsSaved($blog, 'Đã lưu album “'.$data['name'].'”.');
+    }
+
+    public function deleteAlbum(Request $request, AlbumManager $albums)
+    {
+        $data = $request->validate(['album' => ['required', 'string', 'max:80']]);
+        $blog = $this->portal->ensureBlogForUser($request->user());
+        $albums->delete($blog, $data['album']);
+
+        return $this->albumsSaved($blog, 'Đã xóa album trống.');
+    }
+
+    private function albumRules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:80'],
+            'category' => ['nullable', Rule::in(config('yahoo360.album_categories', []))],
+        ];
+    }
+
+    private function albumsSaved(Blog $blog, string $message)
+    {
+        $this->portal->invalidateBlogCache($blog);
+
+        return redirect('/cai-dat-blog/quan-ly-album')->with('status', $message);
     }
 
     private function visiblePhoto(Request $request, string $username, int $id): array
@@ -468,7 +538,8 @@ class BlogPortalController extends WebController
             ]);
         }
 
-        $redirect = redirect('/cai-dat-blog')->with('status', trans('y360.portal.theme_saved'));
+        $back = $request->input('return') === 'blog' ? '/'.$blog->slug : '/cai-dat-blog';
+        $redirect = redirect($back)->with('status', trans('y360.portal.theme_saved'));
         if ($result['warnings'] !== []) {
             $redirect->with('y360_css_warnings', $result['warnings']);
         }

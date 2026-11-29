@@ -71,6 +71,10 @@
                 <div class="y360-profile-card">
                     <a class="y360-gbtn" href="{{ blog['home_url'] }}">🏠 Trang chủ</a>
                     <img class="y360-avatar" src="{{ owner['avatar_url'] }}" alt="{{ owner['display_name'] }}" width="130" height="130">
+                    <div #if="count(owner['extra_avatars'] ?? []) > 0" class="y360-avatar-thumbs">
+                        <button type="button" data-avatar="{{ owner['avatar_url'] }}" aria-label="Xem ảnh chính"><img src="{{ owner['avatar_url'] }}" alt=""></button>
+                        <button #foreach="owner['extra_avatars'] as extra" type="button" data-avatar="{{ extra }}" aria-label="Xem ảnh khác"><img src="{{ extra }}" alt=""></button>
+                    </div>
                     <a class="y360-nick" href="{{ blog['profile_url'] }}">{{ owner['display_name'] }}</a>
                     <div class="y360-muted">{{ '@' + owner['username'] }}</div>
                     <div #if="ownerOnline" class="y360-online">Đang trực tuyến</div>
@@ -137,11 +141,22 @@
                 </ul>
             </div>
 
+            <div #if="mod['module_type'] === 'clock'">
+                <div class="y360-clock" role="img" aria-label="Đồng hồ">
+                    <b>12</b><b>3</b><b>6</b><b>9</b>
+                    <i class="is-hour"></i><i class="is-minute"></i><i class="is-second"></i>
+                </div>
+            </div>
+
             <div #if="mod['module_type'] === 'moods'">
                 <p #if="count(moodStrip) === 0" style="margin:0;color:var(--y360-muted);">Chưa có tâm trạng nào.</p>
-                <p #if="count(moodStrip) > 0" style="margin:0 0 8px;">Các bài gần đây (cũ → mới)</p>
-                <div class="y360-moods">
-                    <a #foreach="moodStrip as md" #key="md['id']" href="{{ md['url'] }}" title="{{ md['mood'] }} · {{ md['published_label'] }}" aria-label="{{ md['mood'] }}: {{ md['title'] }}">{{ md['mood_icon'] }}</a>
+                <p #if="count(moodStrip) > 0" style="margin:0 0 8px;">Từ {{ moodStrip[0]['published_day'] }} đến {{ moodStrip[count(moodStrip) - 1]['published_day'] }}</p>
+                <div class="y360-moodnav">
+                    <a #if="(mod['older_url'] ?? '') !== ''" class="y360-moodnav-btn" href="{{ mod['older_url'] }}" title="Cũ hơn" aria-label="Tâm trạng cũ hơn">◀</a>
+                    <div class="y360-moods">
+                        <a #foreach="moodStrip as md" #key="md['id']" href="{{ md['url'] }}" title="{{ md['mood'] }} · {{ md['published_label'] }}" aria-label="{{ md['mood'] }}: {{ md['title'] }}">{{ md['mood_icon'] }}</a>
+                    </div>
+                    <a #if="(mod['newer_url'] ?? '') !== ''" class="y360-moodnav-btn" href="{{ mod['newer_url'] }}" title="Mới hơn" aria-label="Tâm trạng mới hơn">▶</a>
                 </div>
             </div>
 
@@ -177,6 +192,10 @@
                 <div #if="owner['location'] !== ''"><strong>{{ trans('y360.profile.location') }}:</strong> {{ owner['location'] }}</div>
                 <div #if="owner['birthday'] !== ''"><strong>{{ trans('y360.profile.birthday') }}:</strong> {{ owner['birthday'] }}</div>
                 <div #if="owner['gender'] !== ''"><strong>{{ trans('y360.profile.gender') }}:</strong> {{ owner['gender'] }}</div>
+                <div #if="count(owner['interests'] ?? []) > 0" class="y360-interests">
+                    <strong>Sở thích:</strong>
+                    <span #foreach="owner['interests'] as interest" class="y360-badge">{{ interest }}</span>
+                </div>
             </div>
 
             <div #if="mod['module_type'] === 'lists'">

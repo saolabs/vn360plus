@@ -191,6 +191,7 @@ class Post extends Model
             'allow_comments' => (bool) $this->allow_comments,
             'is_highlighted' => (bool) $this->is_highlighted,
             'published_label' => SiteSettings::date($this->published_at ?? $this->created_at, true),
+            'published_day' => SiteSettings::date($this->published_at ?? $this->created_at),
             'is_scheduled' => $this->isScheduled(),
             'url' => $this->url(),
             'edit_url' => '/blog/'.$this->getKey().'/sua',

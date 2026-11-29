@@ -367,6 +367,8 @@ class BlogPortalService
             $bannerHeight = $asset?->height;
         }
 
+        [$moodStrip, $moodNav] = $this->moodPage($blog, $viewer, max(1, (int) $request->query('tam_trang', 1)));
+
         $modulePayloads = [];
         foreach ($modulesCollection as $key => $mod) {
             $domId = match ($mod->module_type) {
@@ -384,6 +386,7 @@ class BlogPortalService
                 'hide_title' => (bool) $mod->hide_title,
                 'is_visible' => (bool) $mod->is_visible,
                 'config' => is_array($mod->config) ? $mod->config : [],
+                ...($mod->module_type === 'moods' ? $moodNav : []),
             ];
         }
 
@@ -452,6 +455,8 @@ class BlogPortalService
             'audioConfig' => $audioConfig,
             'owner' => [
                 ...$owner->toSummaryArray(),
+                'interests' => array_values((array) $owner->interests),
+                'extra_avatars' => array_values(array_filter($owner->extraAvatarUrls())),
                 'about' => (string) ($owner->about ?? ''),
                 'video_id' => \App\Modules\Blog\Services\VideoEmbed::id($owner->intro_video),
                 'location' => (string) ($owner->location ?? ''),
@@ -476,12 +481,80 @@ class BlogPortalService
             'guestbookEntries' => $guestbook,
             'favoriteBlogs' => $favorites,
             'photos' => array_slice($this->albumPhotos($blog, $viewer), 0, 6),
-            // Dải tâm trạng: cũ → mới, lấy từ các bài đang hiển thị.
-            'moodStrip' => array_values(array_reverse(array_filter($recentPosts, fn (array $p) => $p['mood_icon'] !== ''))),
+            'moodStrip' => $moodStrip,
             'relationship' => $relationship = $this->friendService->relationshipStatus($viewer, $owner),
             'ownerOnline' => $relationship['status'] === 'accepted' && $owner->isOnline(),
             'isFavorite' => $isFavorite,
             'isOwner' => $isOwner,
+            // Hộp thoại "Đổi theme" ngay trên blog, chỉ chủ blog cần dữ liệu này.
+            'themeEditor' => $isOwner ? $this->themeEditorData($blog, $owner) : [],
+        ];
+    }
+
+    private function themeEditorData(Blog $blog, User $owner): array
+    {
+        $current = $owner->effectiveTheme();
+        $theme = $blog->activeTheme;
+        $tokens = array_merge(
+            $this->defaultTokensForTheme((string) ($theme?->base_preset_id ?? $current)),
+            is_array($theme?->design_tokens) ? $theme->design_tokens : []
+        );
+        $hex = fn ($value) => preg_match('/^#[0-9a-f]{6}$/i', (string) $value) === 1;
+
+        $themes = [];
+        foreach (config('yahoo360.themes', []) as $key => $meta) {
+            $look = $this->defaultTokensForTheme($key);
+            $themes[] = [
+                'key' => $key,
+                'label' => $meta['label'],
+                'locked' => (bool) ($meta['plus'] ?? false) && ! $owner->is_plus,
+                'current' => $key === $current,
+                'bg' => $hex($look['blog_bg_color']) ? $look['blog_bg_color'] : '#eeeeee',
+                'head' => $hex($look['module_title_color']) ? $look['module_title_color'] : '#cccccc',
+                'link' => $hex($look['blog_link_color']) ? $look['blog_link_color'] : '#1d4ed8',
+            ];
+        }
+
+        // Ô chọn màu chỉ nhận mã #rrggbb; màu kiểu khác không đưa ra để khỏi bị ghi đè thành đen.
+        $colors = [];
+        foreach ([
+            'blog_bg_color' => 'Nền trang',
+            'module_title_color' => 'Nền tiêu đề khung',
+            'module_title_text_color' => 'Chữ tiêu đề khung',
+            'blog_text_color' => 'Chữ nội dung',
+            'blog_link_color' => 'Liên kết',
+            'blog_border_color' => 'Viền khung',
+        ] as $name => $label) {
+            if ($hex($tokens[$name] ?? '')) {
+                $colors[] = ['name' => $name, 'label' => $label, 'value' => (string) $tokens[$name]];
+            }
+        }
+
+        return [
+            'current' => $current,
+            'themes' => $themes,
+            'colors' => $colors,
+            'css' => (string) ($theme?->raw_custom_css ?? ''),
+        ];
+    }
+
+    private const MOODS_PER_PAGE = 14;
+
+    /** Dải tâm trạng (cũ → mới) của một trang; mũi tên dẫn sang trang cũ hơn / mới hơn. */
+    private function moodPage(Blog $blog, ?User $viewer, int $page): array
+    {
+        $posts = Post::query()->with('user')->where('user_id', $blog->user_id)->visibleTo($viewer)
+            ->whereNotNull('mood')->where('mood', '!=', '')
+            ->orderByDesc('published_at')->orderByDesc('id')
+            ->skip((min($page, 1000) - 1) * self::MOODS_PER_PAGE)->take(self::MOODS_PER_PAGE + 1)->get();
+        $url = fn (int $n) => '/'.$blog->slug.($n > 1 ? '?tam_trang='.$n : '');
+
+        return [
+            $posts->take(self::MOODS_PER_PAGE)->reverse()->map(fn (Post $p) => $p->toSummaryArray())->values()->all(),
+            [
+                'older_url' => $posts->count() > self::MOODS_PER_PAGE ? $url($page + 1) : '',
+                'newer_url' => $page > 1 ? $url($page - 1) : '',
+            ],
         ];
     }
 
@@ -564,12 +637,15 @@ class BlogPortalService
         unset($base['guestbookEntries']);
         $active = trim((string) $request->query('album', ''));
         $settings = app(AlbumAccess::class)->settings($blog);
+        $order = array_column(app(AlbumManager::class)->all($blog), 'position', 'name');
 
         return [
             ...$base,
             'pageContext' => 'album',
             'activeAlbum' => $active,
-            'albums' => $this->visiblePhotos($blog, $viewer)->whereNotNull('album')->distinct()->orderBy('album')->pluck('album')
+            'albumNames' => $viewer?->getKey() === $blog->user_id ? array_column(app(AlbumManager::class)->all($blog), 'name') : [],
+            'albums' => $this->visiblePhotos($blog, $viewer)->whereNotNull('album')->distinct()->pluck('album')
+                ->sortBy(fn ($name) => [$order[$name] ?? 0, (string) $name])->values()
                 ->map(fn ($name) => [
                     'name' => (string) $name,
                     'url' => '/'.$blog->slug.'/album?album='.rawurlencode((string) $name),

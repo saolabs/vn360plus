@@ -61,6 +61,10 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
                 $module->post('/kho-giao-dien/xem-thu', 'previewDraft')->middleware(['session.auth', 'throttle:30,1'])->name('gallery.preview');
                 $module->get('/huong-dan-css', 'cssGuide')->name('css-guide')->viewModule('css-guide');
                 $module->get('/huong-dan-css/tai-ve', 'cssGuideDownload')->name('css-guide.download');
+                $module->get('/cai-dat-blog/quan-ly-album', 'manageAlbums')->middleware('session.auth')->name('album.manage')->viewModule('album-manage');
+                $module->post('/cai-dat-blog/quan-ly-album', 'createAlbum')->middleware(['session.auth', 'throttle:30,1'])->name('album.create');
+                $module->put('/cai-dat-blog/quan-ly-album', 'updateAlbum')->middleware('session.auth')->name('album.update');
+                $module->delete('/cai-dat-blog/quan-ly-album', 'deleteAlbum')->middleware('session.auth')->name('album.delete');
                 $module->post('/cai-dat-blog/album', 'storePhotos')->middleware(['session.auth', 'throttle:20,1'])->name('album.store');
                 $module->delete('/cai-dat-blog/album/{id}', 'deletePhoto')->middleware('session.auth')->where(['id' => '[0-9]+'])->name('album.destroy');
 

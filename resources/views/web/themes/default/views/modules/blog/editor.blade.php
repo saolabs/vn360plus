@@ -1,6 +1,6 @@
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
-@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $isEdit =  false, $actionUrl =  '/blog', $folders =  [], $postData =  [], $moods =  [], $quoteSource =  [])
+@vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $formErrors =  [], $isEdit =  false, $actionUrl =  '/blog', $folders =  [], $postData =  [], $moods =  [], $quoteSource =  [], $albumPhotos =  [])
 @await
 @extends($__layout__ . "y360", [ 'pageTheme'=> $pageTheme, 'authUser'=> $authUser, 'csrfToken'=> $csrfToken, 'flashNotice'=> $flashNotice ])
     @section('html:lang', 'vi')
@@ -69,7 +69,7 @@
                         <label @class([$__VIEW_ID__ . '-scontent-12181'])>{{ trans('y360.blog.content_label') }}</label>
                         <div @class([$__VIEW_ID__ . '-scontent-12182'])>
                         <div @class([$__VIEW_ID__ . '-scontent-121821']) @attr(['style' => 'display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;'])>
-                            <button @class([$__VIEW_ID__ . '-scontent-1218211', 'y360-tab-link', 'is-active']) @attr(['type' => 'button', 'id' => 'y360-mode-blocks-btn'])>Soạn theo Khối (JSON AST)</button>
+                            <button @class([$__VIEW_ID__ . '-scontent-1218211', 'y360-tab-link', 'is-active']) @attr(['type' => 'button', 'id' => 'y360-mode-blocks-btn'])>Soạn theo khối</button>
                             <button @class([$__VIEW_ID__ . '-scontent-1218212', 'y360-tab-link']) @attr(['type' => 'button', 'id' => 'y360-mode-html-btn'])>Trình HTML nâng cao</button>
                         </div>
 
@@ -86,6 +86,22 @@
                                 </label>
                                 <button @class([$__VIEW_ID__ . '-scontent-12182217']) @attr(['type' => 'button', 'data-add-block' => 'divider'])>— Ngăn cách</button>
                             </div>
+                            @startMarker('reactive', 'scontent-121822r1', ['stateKey' => ['albumPhotos'], 'type' => 'if'])
+                            @if(count($albumPhotos) > 0)
+<details @class([$__VIEW_ID__ . '-scontent-121822r1k11', 'y360-album-picker'])>
+                                <summary @class([$__VIEW_ID__ . '-scontent-121822r1k111'])>🖼 Chọn ảnh từ album</summary>
+                                <div @class([$__VIEW_ID__ . '-scontent-121822r1k112', 'y360-album-picker-grid'])>
+                                    @startMarker('reactive', 'scontent-121822r1k112l1', ['stateKey' => ['albumPhotos'], 'type' => 'foreach'])
+                                    @foreach($albumPhotos as $photo)
+<button @class([$__VIEW_ID__ . "-scontent-121822r1k112l11-{$photo['id']}"]) @attr(['type' => 'button', 'data-album-photo' => $photo['url'], 'data-caption' => $photo['caption'], 'title' => 'Chèn vào bài: '.($photo['caption']), 'aria-label' => 'Chèn ảnh '.($photo['caption'])])>
+                                        <img @class([$__VIEW_ID__ . "-scontent-121822r1k112l111-{$photo['id']}"]) @attr(['src' => $photo['url'], 'alt' => '', 'loading' => 'lazy'])>
+                                    </button>
+@endforeach
+@endMarker('reactive', 'scontent-121822r1k112l1')
+                                </div>
+                            </details>
+@endif
+@endMarker('reactive', 'scontent-121822r1')
                             <div @class([$__VIEW_ID__ . '-scontent-1218222', 'y360-block-list']) @attr(['id' => 'y360-block-list'])></div>
                         </div>
 

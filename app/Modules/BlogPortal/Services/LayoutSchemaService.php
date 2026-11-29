@@ -33,6 +33,7 @@ class LayoutSchemaService
             ['module_key' => 'mod_friends', 'module_type' => 'friends', 'title' => 'Bạn bè Blog', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
             ['module_key' => 'mod_visitors', 'module_type' => 'visitors', 'title' => 'Khách ghé thăm', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
             ['module_key' => 'mod_music', 'module_type' => 'music', 'title' => 'Góc Nhạc Nền', 'hide_title' => false, 'is_visible' => true, 'zone' => 'col_right', 'config' => []],
+            ['module_key' => 'mod_clock', 'module_type' => 'clock', 'title' => 'Đồng hồ', 'hide_title' => false, 'is_visible' => false, 'zone' => 'col_right', 'config' => []],
             ['module_key' => 'mod_guestbook_recent', 'module_type' => 'guestbook', 'title' => 'Bình luận nhanh', 'hide_title' => false, 'is_visible' => true, 'zone' => 'bottom', 'config' => []],
             ['module_key' => 'mod_banner_bottom', 'module_type' => 'banner_bottom', 'title' => 'Ảnh chân trang', 'hide_title' => true, 'is_visible' => false, 'zone' => 'bottom', 'config' => []],
         ];

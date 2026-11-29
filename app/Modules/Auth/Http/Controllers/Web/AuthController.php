@@ -58,7 +58,7 @@ class AuthController extends WebController
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 
-        return redirect()->intended('/')->with('status', 'Đăng nhập thành công!');
+        return redirect()->intended('/');
     }
 
     public function showRegister(Request $request)
@@ -168,6 +168,6 @@ class AuthController extends WebController
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('status', 'Bạn đã đăng xuất.');
+        return redirect('/');
     }
 }

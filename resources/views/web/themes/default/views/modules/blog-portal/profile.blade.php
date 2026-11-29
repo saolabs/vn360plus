@@ -65,6 +65,18 @@
 <div @class([$__VIEW_ID__ . '-scontent-1212r5k11'])><strong @class([$__VIEW_ID__ . '-scontent-1212r5k111'])>{{ trans('y360.profile.gender') }}:</strong> @startMarker('output', 'scontent-1212r5k11o1'){{ $owner['gender'] }}@endMarker('output', 'scontent-1212r5k11o1')</div>
 @endif
 @endMarker('reactive', 'scontent-1212r5')
+                        @startMarker('reactive', 'scontent-1212r6', ['stateKey' => ['owner'], 'type' => 'if'])
+                        @if(count($owner['interests'] ?? []) > 0)
+<div @class([$__VIEW_ID__ . '-scontent-1212r6k11', 'y360-interests'])>
+                            <strong @class([$__VIEW_ID__ . '-scontent-1212r6k111'])>Sở thích:</strong>
+                            @startMarker('reactive', 'scontent-1212r6k11l1', ['stateKey' => ['owner'], 'type' => 'foreach'])
+                            @foreach($owner['interests'] as $interest)
+<span @class([$__VIEW_ID__ . "-scontent-1212r6k11l11-{$loop->index}", 'y360-badge'])>@startMarker('output', "scontent-1212r6k11l11o1-{$loop->index}"){{ $interest }}@endMarker('output', "scontent-1212r6k11l11o1-{$loop->index}")</span>
+@endforeach
+@endMarker('reactive', 'scontent-1212r6k11l1')
+                        </div>
+@endif
+@endMarker('reactive', 'scontent-1212r6')
                     </div>
                 </section>
 

@@ -56,6 +56,8 @@ class User extends Authenticatable implements PermissionSubject
         'blog_modules',
         'intro_video',
         'show_online',
+        'interests',
+        'extra_avatars',
     ];
 
     protected $hidden = ['password', 'remember_token', 'google_id'];
@@ -106,6 +108,8 @@ class User extends Authenticatable implements PermissionSubject
             'last_seen_at' => 'datetime',
             'show_online' => 'boolean',
             'blog_modules' => 'array',
+            'interests' => 'array',
+            'extra_avatars' => 'array',
         ];
     }
 
@@ -258,6 +262,15 @@ class User extends Authenticatable implements PermissionSubject
     public function smallAvatarUrl(): string
     {
         return $this->avatar_path ? $this->avatarUrl() : '/static/saola/brand/default-avatar-small.svg';
+    }
+
+    /** Ảnh hiển thị phụ: 3 ô cố định, ô trống là chuỗi rỗng. @return list<string> địa chỉ ảnh */
+    public function extraAvatarUrls(): array
+    {
+        return array_map(
+            fn ($path) => $path ? Storage::disk('public')->url($path) : '',
+            array_replace(['', '', ''], (array) $this->extra_avatars)
+        );
     }
 
     public function headerImageUrl(): ?string

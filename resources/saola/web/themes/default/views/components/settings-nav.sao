@@ -18,7 +18,7 @@
             <a href="/{{ home }}?edit_layout=1">Bố trí trang</a>
             <a href="/kho-giao-dien">Kho giao diện</a>
             <a href="/{{ username }}/blog">Bài viết của tôi</a>
-            <a href="/{{ username }}/album">Quản lý album</a>
+            <a href="/cai-dat-blog/quan-ly-album" @attr({'aria-current': current === 'albums' ? 'page' : 'false'})>Quản lý album</a>
             <a href="/ban-be">Sổ bạn bè, sổ đen</a>
         </div>
     </nav>

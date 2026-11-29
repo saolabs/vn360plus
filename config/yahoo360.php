@@ -434,6 +434,16 @@ return [
         'fire' => ['label' => 'Nhiệt huyết', 'symbol' => '🔥'],
     ],
 
+    // Ô chọn sở thích ở trang thiết lập (tối đa 10).
+    'interests' => [
+        'Máy tính/Internet', 'Âm nhạc', 'Điện ảnh', 'Đọc sách', 'Du lịch', 'Thể thao',
+        'Game', 'Nhiếp ảnh', 'Hội họa', 'Thời trang', 'Ẩm thực', 'Mua sắm',
+        'Thú cưng', 'Cây cảnh', 'Khiêu vũ', 'Ô tô/Xe máy', 'Sưu tầm', 'Học ngoại ngữ',
+        'Hoạt động ngoài trời', 'Tán gẫu',
+    ],
+
+    'album_categories' => ['Gia đình', 'Bạn bè', 'Du lịch', 'Sự kiện', 'Phong cảnh', 'Khác'],
+
     'moods' => [
         'vui-ve' => 'Vui vẻ 😊',
         'hoai-niem' => 'Hoài niệm 🕰️',

@@ -56,6 +56,8 @@ class UserController extends WebController
         $user['email'] = old('email', $user['email']);
 
         return [
+            // Đầu trang dùng chung cần biết ai đang đăng nhập.
+            'authUser' => $request->user()->toSummaryArray(),
             'user' => $user,
             'profileUrl' => route('web.users.update-profile', [], false),
             'passwordUrl' => route('web.users.update-password', [], false),

@@ -16,7 +16,7 @@
             <a @class([$__VIEW_ID__ . '-e122']) @attr(['href' => '/'.($home).'?edit_layout=1'])>Bố trí trang</a>
             <a @class([$__VIEW_ID__ . '-e123']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a>
             <a @class([$__VIEW_ID__ . '-e124']) @attr(['href' => '/'.($username).'/blog'])>Bài viết của tôi</a>
-            <a @class([$__VIEW_ID__ . '-e125']) @attr(['href' => '/'.($username).'/album'])>Quản lý album</a>
+            <a @class([$__VIEW_ID__ . '-e125']) @attr(['href' => '/cai-dat-blog/quan-ly-album', 'aria-current'=> $current === 'albums' ? 'page' : 'false'])>Quản lý album</a>
             <a @class([$__VIEW_ID__ . '-e126']) @attr(['href' => '/ban-be'])>Sổ bạn bè, sổ đen</a>
         </div>
     </nav>

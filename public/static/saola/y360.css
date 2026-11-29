@@ -148,7 +148,8 @@ a:hover { text-decoration: underline; }
 .y360-greeting { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .y360-greeting form { display: inline; }
 .y360-greeting button { background: none; border: 0; padding: 0; color: #8fd0ef; font: inherit; cursor: pointer; }
-.y360-toplinks { margin-left: auto; }
+.y360-toplinks { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.y360-toplinks > * + *::before { content: "|"; display: inline-block; margin: 0 8px; color: #8a8a90; }
 .y360-menubar { background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-block: 1px solid #000; }
 .y360-menubar .y360-container { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .y360-nav { display: flex; flex-wrap: wrap; }
@@ -1112,10 +1113,6 @@ a:hover { text-decoration: underline; }
 }
 
 /* ===== Trang Cộng đồng (theo trang chủ 360° Plus 2009) ===== */
-.y360-community-search { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; }
-.y360-community-search label { font-weight: 700; }
-.y360-community-search input { flex: 0 1 360px; min-width: 160px; width: auto; }
-.y360-community-search select { width: auto; }
 .y360-community { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; align-items: start; }
 @media (max-width: 760px) { .y360-community { grid-template-columns: 1fr; } }
 .y360-result { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px dashed #ddd; }
@@ -1132,19 +1129,19 @@ a:hover { text-decoration: underline; }
 .y360-daily-pages label:hover { background: #ffe3a3; border-color: #d99a1e; }
 /* Chuyển trang bằng radio thuần CSS */
 .y360-daily:has(.y360-daily-r1:checked) .y360-daily-s1 { display: grid; }
-.y360-daily:has(.y360-daily-r1:checked) .y360-daily-l1 { background: #1c5f9e; border-color: #174f84; color: #fff; }
+.y360-daily:has(.y360-daily-r1:checked) .y360-daily-l1 { background: #555; border-color: #333; color: #fff; }
 .y360-daily:has(.y360-daily-r1:focus-visible) .y360-daily-l1 { outline: 2px solid #f08a00; }
 .y360-daily:has(.y360-daily-r2:checked) .y360-daily-s2 { display: grid; }
-.y360-daily:has(.y360-daily-r2:checked) .y360-daily-l2 { background: #1c5f9e; border-color: #174f84; color: #fff; }
+.y360-daily:has(.y360-daily-r2:checked) .y360-daily-l2 { background: #555; border-color: #333; color: #fff; }
 .y360-daily:has(.y360-daily-r2:focus-visible) .y360-daily-l2 { outline: 2px solid #f08a00; }
 .y360-daily:has(.y360-daily-r3:checked) .y360-daily-s3 { display: grid; }
-.y360-daily:has(.y360-daily-r3:checked) .y360-daily-l3 { background: #1c5f9e; border-color: #174f84; color: #fff; }
+.y360-daily:has(.y360-daily-r3:checked) .y360-daily-l3 { background: #555; border-color: #333; color: #fff; }
 .y360-daily:has(.y360-daily-r3:focus-visible) .y360-daily-l3 { outline: 2px solid #f08a00; }
 .y360-daily:has(.y360-daily-r4:checked) .y360-daily-s4 { display: grid; }
-.y360-daily:has(.y360-daily-r4:checked) .y360-daily-l4 { background: #1c5f9e; border-color: #174f84; color: #fff; }
+.y360-daily:has(.y360-daily-r4:checked) .y360-daily-l4 { background: #555; border-color: #333; color: #fff; }
 .y360-daily:has(.y360-daily-r4:focus-visible) .y360-daily-l4 { outline: 2px solid #f08a00; }
 .y360-daily:has(.y360-daily-r5:checked) .y360-daily-s5 { display: grid; }
-.y360-daily:has(.y360-daily-r5:checked) .y360-daily-l5 { background: #1c5f9e; border-color: #174f84; color: #fff; }
+.y360-daily:has(.y360-daily-r5:checked) .y360-daily-l5 { background: #555; border-color: #333; color: #fff; }
 .y360-daily:has(.y360-daily-r5:focus-visible) .y360-daily-l5 { outline: 2px solid #f08a00; }
 .y360-bloggers { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
 .y360-blogger { display: flex; gap: 10px; align-items: flex-start; }
@@ -1162,7 +1159,7 @@ a:hover { text-decoration: underline; }
 .y360-topic span { font-size: 12px; overflow-wrap: anywhere; }
 
 /* Logo đặt trong Admin → Thiết lập → Thương hiệu. */
-.y360-brand-logo { display: block; max-height: 36px; max-width: 220px; }
+.y360-brand-logo { display: block; width: auto; height: auto; max-height: 38px; max-width: min(250px, 100%); }
 
 
 /* Nội dung người dùng viết: trả lại kiểu chữ mà reset CSS đã xóa. :where() để theme riêng của blog vẫn đè được. */
@@ -1206,7 +1203,6 @@ a:hover { text-decoration: underline; }
 @media (max-width: 600px) {
   :root { --y360-ctl: 36px; --y360-ctl-mini: 32px; }
   .y360-shell :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select:is(select), textarea:is(textarea)) { font-size: 16px; }
-  .y360-community-search input { flex: 1 1 100%; }
 }
 
 /* ===== Kho giao diện, xem thử và trang hướng dẫn CSS ===== */
@@ -1269,15 +1265,12 @@ a:hover { text-decoration: underline; }
 .y360-hero h1 { margin: 0 0 8px; font-size: 24px; color: #1d5296; }
 .y360-hero p { font-size: 13.5px; }
 .y360-hero img { width: 100%; height: auto; }
-.y360-features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
-.y360-features .y360-box { margin: 0; }
 .y360-samples { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; text-align: center; }
 .y360-samples a { padding: 4px; }
 .y360-samples img { width: 100%; height: 64px; object-fit: cover; border: 1px solid #ccc; }
 .y360-samples span { display: block; }
 @media (max-width: 760px) {
   .y360-hero { grid-template-columns: 1fr; }
-  .y360-features { grid-template-columns: 1fr 1fr; }
   .y360-samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
@@ -1314,14 +1307,20 @@ a:hover { text-decoration: underline; }
 .y360-online::before, .y360-home-friends a.is-online span::before { content: '● '; color: #22c55e; }
 
 /* ===== Màu cho các trang chung (không đụng trang blog: ở đó theme và CSS của chủ blog quyết định) =====
-   Một tông duy nhất, đo từ ảnh chụp giao diện mặc định 360 Plus tháng 4/2008:
-   đầu khung xanh nhạt #c8d9e8, thân #edf2f5, thanh nhấn xanh thép #5c84a8, chữ xanh đậm. */
-.y360-shell:not(:has(#blog-canvas)) { background: #f1f5f8; }
-.y360-shell:not(:has(#blog-canvas)) .y360-box { background: #edf2f5; border-color: #c3d3e0; border-radius: 3px; box-shadow: none; }
-.y360-shell:not(:has(#blog-canvas)) .y360-box-head { background: #c8d9e8; color: #2f5578; padding: 6px 9px; border-bottom: 1px solid #b5c9da; margin-bottom: 3px; }
-.y360-stats a { background: #fff; border-color: #c3d3e0; }
-.y360-shell:not(:has(#blog-canvas)) .y360-hero { background: #5c84a8; border-color: #4d7395; color: #fff; }
-.y360-shell:not(:has(#blog-canvas)) .y360-hero :is(h1, h2, p) { color: #fff; }
+   Theo ảnh trang chủ 360plus Việt Nam: nền trắng, khung viền tím đầu tím, cột phụ đầu xám đậm, nút vàng. */
+.y360-shell:not(:has(#blog-canvas)) { background: #f3f3f3; }
+/* Nền tím và khung tím chỉ ở trang chủ; trang chức năng nền xám nhạt, khung xám đậm. */
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) { background: #f3f3f3 url(/static/saola/decor/classic/idx_bkgrnd.jpg) repeat-x; --y360-surface-alt: #f8f2fa; --y360-blast-bg: #faf4fc; --y360-blast-border: #c99ad3; --y360-badge-bg: #f1e3f5; --y360-badge-text: #6d2579; }
+.y360-shell:not(:has(#blog-canvas)) .y360-box { background: #fff; border: 2px solid #a45ab1; border-radius: 6px; box-shadow: none; }
+.y360-shell:not(:has(#blog-canvas)) .y360-box-head { background: linear-gradient(#b46dc0, #80308d); color: #fff; padding: 6px 9px; border-bottom: 1px solid #6f2a7b; margin-bottom: 3px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-box-head a { color: #fff; }
+.y360-shell:not(:has(#blog-canvas)) :is(aside, .y360-home > :not(.y360-home-main)) .y360-box-head { background: linear-gradient(#7c7c82, #4a4a4f); border-bottom-color: #3c3c40; }
+.y360-stats a { background: #fff; border-color: #d8bfe0; }
+.y360-shell:not(:has(#blog-canvas)) .y360-hero h1 { color: #1d5296; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-btn:not(.y360-btn-secondary, .y360-btn-danger),
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-tab-link.is-active { background: linear-gradient(#ffe690, #ffc021); border-color: #c99208; color: #3a2600; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-btn:not(.y360-btn-secondary, .y360-btn-danger):hover,
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-tab-link.is-active:hover { background: linear-gradient(#ffeeb0, #ffd052); border-color: #b07f00; color: #3a2600; }
 
 /* ===== Trang viết bài và thiết lập theo ảnh chụp 360 Plus 2008 ===== */
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-write { border-color: #bbb; }
@@ -1339,8 +1338,7 @@ a:hover { text-decoration: underline; }
 .y360-setnav div:last-child { background: #eee; }
 .y360-setnav a::before { content: "• "; }
 .y360-setnav a[aria-current="page"] { color: #555; font-weight: 700; }
-.y360-shell:not(:has(#blog-canvas)) .y360-classic-green .y360-box { border-color: #ccc; }
-.y360-shell:not(:has(#blog-canvas)) .y360-classic-green .y360-box > .y360-box-head { background: #009d74; color: #fff; font-size: 15px; padding: 9px 12px; border-color: #00805f; }
+.y360-shell:not(:has(#blog-canvas)) .y360-classic-green .y360-box > .y360-box-head { background: linear-gradient(#b46dc0, #80308d); color: #fff; font-size: 15px; padding: 9px 12px; border-color: #6f2a7b; }
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-green .y360-box-body h3 { background: #c4c4c4; color: #444; padding: 6px 9px; font-size: 13px; }
 .y360-shell:not(:has(#blog-canvas)) .y360-classic-green .y360-box .y360-box > .y360-box-head { background: #c4c4c4; color: #444; }
 @media (max-width: 720px) {
@@ -1385,10 +1383,10 @@ a:hover { text-decoration: underline; }
 .y360-zonemap label:has(:checked) { background: #ffd58c; border-color: #c97f00; font-weight: 700; }
 
 /* Đăng nhập Google: nút trắng viền xám theo quy cách của Google. */
-.y360-google { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; border: 1px solid #c3d3e0; border-radius: 4px; background: #fff; color: #3c4043; font-weight: 700; text-decoration: none; }
-.y360-google:hover { background: #f1f5f8; text-decoration: none; }
+.y360-google { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 14px; border: 1px solid #d8bfe0; border-radius: 4px; background: #fff; color: #3c4043; font-weight: 700; text-decoration: none; }
+.y360-google:hover { background: #f8f2fa; text-decoration: none; }
 .y360-or { display: flex; align-items: center; gap: 10px; margin: 14px 0; color: #7a8794; }
-.y360-or::before, .y360-or::after { content: ""; flex: 1; border-top: 1px solid #c3d3e0; }
+.y360-or::before, .y360-or::after { content: ""; flex: 1; border-top: 1px solid #d8bfe0; }
 .y360-remember { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .y360-remember label { margin: 0; font-weight: 400; }
 .y360-remember a { margin-left: auto; }
@@ -1413,6 +1411,287 @@ a:hover { text-decoration: underline; }
 .y360-footer-site address { display: flex; flex-direction: column; gap: 2px; font-style: normal; }
 .y360-footer-site strong { color: #fff; }
 .y360-footer-links { display: flex; flex-wrap: wrap; row-gap: 4px; }
-.y360-footer-links a + a::before { content: "|"; display: inline-block; margin: 0 8px; color: #8a8a90; }
+.y360-footer-links:not(:has(> a)) { display: none; }
+.y360-footer-links a + a::before { content: ""; display: inline-block; height: 12px; margin: 0 9px; border-left: 1px dotted #aaa; vertical-align: -1px; }
 /* CSS blog biên dịch trước đây còn tô nền trắng sau chân trang; nay khối chân trang tự đủ nền. */
 .y360-footer.platform-protected-island { background: transparent !important; border: 0; }
+
+/* Trình soạn bài: chọn ảnh đã có trong album */
+.y360-album-picker { margin-bottom: 8px; }
+.y360-album-picker summary { cursor: pointer; font-weight: 700; color: #2f5578; }
+.y360-album-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 8px; }
+.y360-album-picker-grid button { padding: 2px; border: 1px solid #d8bfe0; background: #fff; cursor: pointer; }
+.y360-album-picker-grid button:hover, .y360-album-picker-grid button:focus-visible { border-color: #80308d; }
+.y360-album-picker-grid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+/* Dải tâm trạng có mũi tên lật trang */
+.y360-moodnav { display: flex; align-items: center; gap: 8px; }
+.y360-moodnav .y360-moods { flex: 1; }
+.y360-main a.y360-moodnav-btn { flex: none; text-decoration: none; }
+
+/* Đồng hồ kim thay cho đồng hồ Flash ngày xưa */
+.y360-clock { position: relative; width: 100%; max-width: 140px; aspect-ratio: 1; margin: 0 auto; border: 4px solid #9fb4c8; border-radius: 50%; background: radial-gradient(circle, #2c4a73, #10203a); color: #fff; }
+.y360-clock b { position: absolute; font-size: 11px; line-height: 1; }
+.y360-clock b:nth-of-type(1) { top: 6px; left: 50%; transform: translateX(-50%); }
+.y360-clock b:nth-of-type(2) { right: 7px; top: 50%; transform: translateY(-50%); }
+.y360-clock b:nth-of-type(3) { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.y360-clock b:nth-of-type(4) { left: 7px; top: 50%; transform: translateY(-50%); }
+.y360-clock i { position: absolute; bottom: 50%; left: calc(50% - 1px); width: 2px; border-radius: 2px; background: #fff; transform-origin: 50% 100%; }
+.y360-clock .is-hour { height: 24%; width: 4px; left: calc(50% - 2px); }
+.y360-clock .is-minute { height: 34%; }
+.y360-clock .is-second { height: 38%; width: 1px; background: #ffd36a; }
+
+/* Ảnh hiển thị phụ, sở thích, quản lý album */
+.y360-avatar-thumbs { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
+.y360-avatar-thumbs button { padding: 1px; border: 1px solid #d8bfe0; background: #fff; cursor: pointer; }
+.y360-avatar-thumbs img { display: block; width: 26px; height: 26px; object-fit: cover; }
+.y360-avatar-slots, .y360-interest-picker { border: 1px solid #d8bfe0; padding: 8px; }
+.y360-avatar-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+.y360-avatar-slot img { width: 40px; height: 40px; object-fit: cover; }
+.y360-interest-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; }
+.y360-interest-picker label { display: flex; align-items: center; gap: 5px; margin: 0; font-weight: 400; }
+.y360-interests { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.y360-album-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.y360-album-row .y360-input, .y360-album-row .y360-select { width: auto; max-width: 200px; }
+.y360-album-row .y360-album-position { width: 64px; }
+.y360-album-item { padding: 8px 0; border-top: 1px dashed #d8bfe0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Thanh menu như trang gốc: mục xổ xuống nền trắng, ô tìm kiếm nằm bên phải */
+.y360-menu { position: relative; display: flex; }
+.y360-nav i { margin-left: 4px; font-style: normal; font-size: 9px; opacity: .7; }
+.y360-submenu { display: none; position: absolute; top: 100%; left: 0; z-index: 60; min-width: 170px; padding: 4px 0; background: #fff; border: 1px solid #999; box-shadow: 0 4px 12px rgba(0, 0, 0, .25); }
+.y360-menu:hover .y360-submenu, .y360-menu:focus-within .y360-submenu { display: flex; flex-direction: column; }
+.y360-topbar .y360-nav .y360-submenu a { padding: 5px 12px; border: 0; box-shadow: none; background: none; color: #0000bb; font-weight: 400; text-shadow: none; white-space: nowrap; }
+.y360-topbar .y360-nav .y360-submenu a:hover, .y360-topbar .y360-nav .y360-submenu a:focus-visible { background: #e4edf8; color: #0000bb; box-shadow: none; text-shadow: none; text-decoration: none; }
+.y360-topbar .y360-nav .y360-submenu a[aria-current="page"] { background: none; color: #555; font-weight: 700; box-shadow: none; text-shadow: none; }
+/* Cao hơn thông báo và các vùng bảo vệ (60) để menu xổ xuống không bị che. */
+.y360-topbar.platform-protected-island { position: relative; z-index: 70 !important; }
+/* Thông báo thành công tự ẩn sau vài giây; lỗi biểu mẫu thì giữ nguyên. */
+.y360-flash { overflow: hidden; max-height: 200px; animation: y360-flash-out .4s ease 4s forwards; }
+@keyframes y360-flash-out { to { opacity: 0; max-height: 0; margin: 0; padding-block: 0; border-width: 0; visibility: hidden; } }
+
+/* Trang chung theo ảnh chụp trang chủ 360plus: khung viền dày, cột phụ viền xám */
+/* Trang chức năng: khung phẳng, viền mảnh, không bo tròn lớn, không gradient. */
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box { border: 1px solid #d9d9de; border-radius: 2px; background: #fff; overflow: hidden; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box > .y360-box-head { background: #f1f1f3; color: #333; border: 0; border-bottom: 1px solid #d9d9de; font-size: 14px; padding: 7px 10px; margin: 0 0 4px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box > .y360-box-head a { color: #333; }
+.y360-shell:not(:has(#blog-canvas)):not(:has(.y360-welcome, .y360-home)) .y360-main .y360-btn:not(.y360-btn-secondary, .y360-btn-danger),
+.y360-shell:not(:has(#blog-canvas)):not(:has(.y360-welcome, .y360-home)) .y360-main .y360-tab-link.is-active { background: #ffc83d; }
+.y360-shell:not(:has(#blog-canvas)):not(:has(.y360-welcome, .y360-home)) .y360-main :is(.y360-btn.y360-btn-secondary, .y360-gbtn, .y360-mini-btn, .y360-tab-link:not(.is-active)) { background: #f4f4f5; }
+
+/* Trang chủ: khung kiểu bản gốc (viền 7px, đầu khung 31px). Đầu khung và viền là CÙNG MỘT nền
+   nên chuyển màu liền xuống hai mép, không có đường nối. */
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main { --frame: #934e9e; --frame-top: #b979cd; }
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main :is(aside, .y360-home > :not(.y360-home-main)) { --frame: #646464; --frame-top: #919091; }
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main .y360-box:has(> .y360-box-head) { border: 0; border-radius: 8px; padding: 0 7px 7px; background: linear-gradient(var(--frame-top), var(--frame) 36px) var(--frame); }
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main .y360-box:has(> .y360-box-head) > :not(.y360-box-head) { background-color: #fff; }
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main .y360-box > .y360-box-head { background: none; border: 0; color: #fff; font-size: 15px; min-height: 31px; padding: 5px 7px; margin: 0; }
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main .y360-box > .y360-box-head a { color: #fff; }
+.y360-shell:not(:has(#blog-canvas)):has(.y360-welcome, .y360-home) .y360-main .y360-welcome .y360-hero { border: 7px solid var(--frame); border-radius: 8px; }
+
+/* Trang chủ của khách */
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-box { margin-bottom: 12px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-hero { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 18px; }
+.y360-welcome .y360-hero > img { width: 96px; height: 96px; }
+.y360-welcome .y360-hero > div:not(.y360-hero-join) { flex: 1 1 220px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-hero h1 { margin: 0 0 8px; font-size: 17px; color: #1d7bd6; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-hero p { margin: 0; font-size: 12.5px; line-height: 1.3; color: #111; }
+.y360-hero-join { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12.5px; color: #111; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-hero-join .y360-btn { min-width: 140px; min-height: 34px; font-size: 15px; font-weight: 400; }
+.y360-welcome .y360-daily-slide { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 16px; row-gap: 6px; align-content: start; padding: 6px 18px 0; }
+.y360-welcome .y360-daily-slide > div { display: contents; }
+.y360-welcome .y360-daily-slide h2 { grid-column: 1 / -1; grid-row: 1; margin: 0 0 6px; font-size: 18px; }
+.y360-welcome .y360-daily-slide > a { grid-column: 1; grid-row: 2 / span 3; }
+.y360-welcome .y360-daily-slide > a img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.y360-welcome .y360-daily-slide p { grid-column: 2; grid-row: 2; margin: 0; color: #555; line-height: 1.55; }
+.y360-welcome .y360-daily-slide .y360-more { grid-column: 2; grid-row: 3; }
+.y360-welcome .y360-daily-slide small { grid-column: 2; grid-row: 4; align-self: start; }
+.y360-welcome .y360-main a, .y360-welcome .y360-box-body a { color: #1d7bd6; }
+.y360-welcome .y360-daily-pages { gap: 8px; margin: 14px 8px 4px 0; }
+.y360-welcome .y360-daily-pages label { min-width: 32px; padding: 4px 0; border-color: #ccc; background: linear-gradient(#fafafa, #e2e2e2); color: #1b7fa8; font-size: 15px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily:has(.y360-daily-radio:checked) .y360-daily-pages label:hover { border-color: #c49bd0; }
+.y360-welcome .y360-bloggers { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; padding: 12px; }
+.y360-welcome .y360-blogger img { width: 100px; height: 80px; padding: 1px; border: 1px solid #ccc; object-fit: cover; }
+.y360-welcome .y360-iconbody { display: grid; grid-template-columns: 54px minmax(0, 1fr); column-gap: 10px; align-content: start; }
+.y360-welcome .y360-iconbody::before { content: ""; grid-column: 1; grid-row: 1 / span 20; width: 54px; height: 42px; background: url(/static/saola/decor/classic/module_icons.png) -62px -9px no-repeat; }
+.y360-welcome .y360-iconbody.is-idea::before { height: 56px; background-position: -184px -5px; }
+.y360-welcome .y360-iconbody > * { grid-column: 2; }
+.y360-more-line { text-align: right; margin: 6px 0 0; }
+.y360-welcome aside .y360-samples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.y360-linkhub { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 8px; border: 1px solid #ccc; background: linear-gradient(#fafafa, #d9cbe2); }
+.y360-linkhub > div { display: flex; flex-direction: column; padding: 12px; }
+.y360-linkhub > div:first-child { margin: 12px; background: #f5f5f5; }
+.y360-linkhub > div:last-child { border-left: 1px solid #ccc; margin-block: 12px; padding-block: 0; }
+.y360-linkhub strong { color: #9450a0; text-transform: uppercase; font-size: 14px; margin-bottom: 8px; }
+.y360-linkhub ul { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin: 0; padding: 0 0 0 14px; list-style: square; color: #aaa; }
+.y360-main .y360-linkhub a { color: #3a3a9c; }
+.y360-linkhub-all { margin-top: auto; padding-top: 10px; text-align: right; }
+.y360-welcome .y360-daily:has(.y360-daily-r1:checked) .y360-daily-l1 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-welcome .y360-daily:has(.y360-daily-r2:checked) .y360-daily-l2 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-welcome .y360-daily:has(.y360-daily-r3:checked) .y360-daily-l3 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-welcome .y360-daily:has(.y360-daily-r4:checked) .y360-daily-l4 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-welcome .y360-daily:has(.y360-daily-r5:checked) .y360-daily-l5 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+
+/* Ảnh gốc: nút số trang và nút vàng "Đăng ký" */
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily-pages label { width: 33px; min-width: 33px; height: 26px; padding: 0; line-height: 26px; border: 0; border-radius: 0; background: url(/static/saola/decor/classic/module_icons.png) -162px -69px no-repeat; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily:has(.y360-daily-r1:checked) .y360-daily-pages .y360-daily-l1 { background: url(/static/saola/decor/classic/module_icons.png) -208px -69px no-repeat; color: #fff; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily:has(.y360-daily-r2:checked) .y360-daily-pages .y360-daily-l2 { background: url(/static/saola/decor/classic/module_icons.png) -208px -69px no-repeat; color: #fff; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily:has(.y360-daily-r3:checked) .y360-daily-pages .y360-daily-l3 { background: url(/static/saola/decor/classic/module_icons.png) -208px -69px no-repeat; color: #fff; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily:has(.y360-daily-r4:checked) .y360-daily-pages .y360-daily-l4 { background: url(/static/saola/decor/classic/module_icons.png) -208px -69px no-repeat; color: #fff; }
+.y360-shell:not(:has(#blog-canvas)) .y360-welcome .y360-daily:has(.y360-daily-r5:checked) .y360-daily-pages .y360-daily-l5 { background: url(/static/saola/decor/classic/module_icons.png) -208px -69px no-repeat; color: #fff; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-welcome .y360-hero-join a.y360-btn.y360-btn:not(.y360-btn-secondary),
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-welcome .y360-hero-join a.y360-btn.y360-btn:not(.y360-btn-secondary):hover { position: relative; width: 140px; height: 30px; min-height: 30px; padding: 0; border: 0; border-bottom: 1px solid #f2b632; border-radius: 4px; background: #ffda4f url(/static/saola/decor/classic/yel_btn_1.png) left top no-repeat; color: #111; }
+.y360-welcome .y360-hero-join a.y360-btn::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 7px; border-radius: 0 4px 4px 0; background: url(/static/saola/decor/classic/yel_btn_1.png) right top no-repeat; }
+@media (max-width: 600px) {
+  .y360-welcome .y360-daily-slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-inline: 6px; }
+  .y360-welcome .y360-daily-slide > a, .y360-welcome .y360-daily-slide p, .y360-welcome .y360-daily-slide small, .y360-welcome .y360-daily-slide .y360-more { grid-column: 1; grid-row: auto; }
+}
+
+/* ===== Đầu trang: giữ nguyên thiết kế đang chạy (thanh menu bóng, mục đang chọn màu cam), thêm ô chọn loại tìm kiếm ===== */
+.y360-search select { border: 1px solid #000; background: #fff; color: #111; }
+@media (min-width: 721px) {
+  .y360-shell .y360-menubar .y360-container { flex-wrap: nowrap; gap: 6px; padding: 0 10px; }
+  .y360-shell .y360-menubar .y360-nav { align-self: stretch; flex-wrap: nowrap; }
+    .y360-shell .y360-search { flex: 0 1 auto; min-width: 0; margin-left: auto; }
+  .y360-shell .y360-topbar .y360-search input { flex: 1 1 100px; width: 100px; min-width: 60px; padding: 0 6px; }
+  .y360-shell .y360-brand-logo { max-height: 32px; }
+  .y360-shell .y360-toplinks > * + *::before { margin: 0 6px; }
+}
+
+/* Trang thiết lập (xanh ngọc) và viết bài (xám) theo ảnh 360 Plus 2008, vẫn phẳng. */
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-box.y360-box > .y360-box-head { background: #009d74; color: #fff; padding: 9px 12px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-write.y360-box.y360-box > .y360-box-head { background: #7d7d7d; color: #fff; font-size: 18px; padding: 9px 12px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-box .y360-box.y360-box > .y360-box-head { background: #ececec; color: #444; font-size: 13px; }
+
+/* ===== Điện thoại: bố cục hiện đại, thanh ứng dụng + menu mở ra, thẻ phẳng, ẩn phần phụ ===== */
+.y360-navbtn { display: none; }
+@media (max-width: 720px) {
+  .y360-shell .y360-topbar { position: sticky !important; top: env(safe-area-inset-top, 0px); display: flex; flex-direction: column; margin: 0; padding: 0; background: #2f2f33; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); max-height: 100dvh; overflow-y: auto; }
+  .y360-shell .y360-topbar-inner { order: 1; position: sticky; top: 0; z-index: 80; justify-content: space-between; gap: 10px; padding: 8px 14px; margin: 0; background: #2f2f33; }
+  .y360-brand-logo { max-height: 30px; max-width: 190px; }
+  .y360-navbtn { display: inline-flex; flex-direction: column; justify-content: center; gap: 5px; width: 44px; height: 44px; padding: 0 11px; background: none; border: 0; border-radius: 10px; cursor: pointer; }
+  .y360-navbtn span { height: 2px; border-radius: 2px; background: #fff; }
+  .y360-navbtn[aria-expanded="true"] { background: rgba(255, 255, 255, .14); }
+  .y360-shell .y360-topbar:not(.is-menu-open) :is(.y360-greeting, .y360-toplinks, .y360-menubar) { display: none; }
+  .y360-shell .y360-greeting, .y360-shell .y360-toplinks { order: 3; flex: 1 1 100%; justify-content: flex-start; margin: 0; font-size: 13px; line-height: 2; }
+  .y360-shell .y360-menubar .y360-search { display: flex; gap: 8px; padding: 10px 14px; background: #f4f4f6; }
+  .y360-shell .y360-search :is(select, input, button) { height: 40px; border-radius: 10px; font-size: 14px; }
+  .y360-shell .y360-topbar .y360-search input { flex: 1; width: auto; min-width: 0; border: 1px solid #ccc; }
+  .y360-shell .y360-search select { border: 1px solid #ccc; }
+  .y360-shell .y360-menubar { order: 2; align-self: stretch; width: 100%; max-width: none; background: #fff; border: 0; }
+  .y360-shell .y360-menubar .y360-container { padding: 0; }
+  .y360-shell .y360-topbar .y360-homenav { flex-direction: column; width: 100%; padding: 6px 0; }
+  .y360-menu { flex-direction: column; }
+  .y360-shell .y360-menubar .y360-container { display: block; max-width: none; }
+  .y360-shell .y360-topbar .y360-homenav .y360-navgroup > a, .y360-shell .y360-topbar .y360-homenav .y360-menu > a, .y360-shell .y360-topbar .y360-homenav > .y360-menu:hover > a, .y360-shell .y360-topbar .y360-homenav > a[aria-current="page"], .y360-shell .y360-topbar .y360-homenav > .y360-menu > a[aria-current="page"] { color: #1d1d22; background: none; box-shadow: none; border: 0; font-weight: 700; }
+  .y360-shell .y360-topbar .y360-homenav a[aria-current="page"] { font-weight: 700; color: #7a2d87; }
+  .y360-shell .y360-topbar .y360-homenav a { display: flex; align-items: center; min-height: 44px; padding: 0 18px; color: #1d1d22; font-size: 15px; border: 0; box-shadow: none; background: none; text-shadow: none; }
+  .y360-nav i { display: none; }
+  .y360-submenu, .y360-menu:hover .y360-submenu, .y360-menu:focus-within .y360-submenu { display: flex; flex-direction: column; position: static; min-width: 0; padding: 0; border: 0; box-shadow: none; }
+  .y360-shell .y360-topbar .y360-homenav .y360-submenu a { min-height: 40px; padding-left: 34px; color: #55555e; font-size: 14px; font-weight: 400; }
+  /* mục con trùng với mục cha thì ẩn */
+  .y360-submenu a[href="/viet-bai"], .y360-submenu a[href="/cong-dong"] { display: none !important; }
+
+  .y360-shell:not(:has(#blog-canvas)) { background: #f4f4f6; }
+  .y360-main { padding-top: 10px; }
+  .y360-shell .y360-main .y360-container { padding: 0 10px; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box.y360-box.y360-box { border: 0; border-radius: 14px; padding: 0; margin-bottom: 12px; background: #fff; box-shadow: 0 1px 3px rgba(20, 20, 40, .08); }
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box.y360-box.y360-box > .y360-box-head { background: #fff; color: #1d1d22; border-bottom: 1px solid #eee; font-size: 16px; padding: 12px 14px 10px; min-height: 0; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box.y360-box.y360-box > .y360-box-head a { color: #1d1d22; }
+  .y360-shell:has(.y360-welcome, .y360-home):not(:has(#blog-canvas)) .y360-main .y360-box.y360-box.y360-box > .y360-box-head { color: #7a2d87; }
+  .y360-main .y360-box-body { padding: 12px 14px; }
+  .y360-main :is(.y360-btn, .y360-gbtn, .y360-tab-link, .y360-input, .y360-select, .y360-textarea) { border-radius: 10px; }
+
+  /* ẩn phần phụ trên màn hình nhỏ */
+  .y360-linkhub, .y360-welcome aside > section:not(:first-of-type), .y360-welcome .y360-promo { display: none !important; }
+  .y360-home > :first-child > .y360-box:nth-of-type(n+3) { display: none !important; }
+  .y360-welcome .y360-hero > img { width: 64px; height: 64px; }
+  .y360-footer { padding: 8px 10px 16px; }
+  .y360-footer .y360-footer-card { border-radius: 14px; padding: 12px 14px; }
+  .y360-footer-inner { flex-direction: column; }
+
+  /* menu trang thiết lập thành hàng nút cuộn ngang */
+  .y360-shell .y360-setnav { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 4px; background: none; border: 0; }
+  .y360-shell .y360-setnav div { flex-direction: row; gap: 6px; padding: 0; background: none; }
+  .y360-setnav strong { display: none; }
+  .y360-shell .y360-setnav a { flex: none; padding: 8px 14px; border-radius: 999px; background: #fff; white-space: nowrap; box-shadow: 0 1px 3px rgba(20, 20, 40, .1); }
+  .y360-shell .y360-setnav a::before { content: none; }
+  .y360-shell .y360-setnav a[aria-current="page"] { background: #009d74; color: #fff; }
+  /* trang viết bài: nhãn phẳng, ô nhập nằm trọn trong thẻ */
+  .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field { padding: 0; border-bottom: 0; margin-bottom: 12px; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field > label { background: none; padding: 0 0 6px; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-classic-write form > .y360-field > :not(label:first-child) { margin: 0; }
+  .y360-main :is(.y360-input, .y360-select, .y360-textarea) { max-width: 100%; }
+  .y360-shell:has(.y360-welcome) .y360-main .y360-welcome .y360-hero.y360-box { padding: 14px; justify-content: center; text-align: center; }
+  .y360-welcome .y360-hero > div:not(.y360-hero-join) { flex-basis: 100%; }
+  .y360-hero-join { width: 100%; }
+}
+
+/* Đầu trang sát mép trên, không để khe hở */
+.y360-shell .y360-topbar { margin-top: 0; }
+/* Bảng tin: khung Blog mỗi ngày nằm ở cột giữa hẹp hơn trang chủ của khách */
+.y360-home-main .y360-daily-slide { grid-template-columns: minmax(0, 150px) minmax(0, 1fr); }
+.y360-home-main .y360-daily-slide img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.y360-home-main .y360-daily-slide h2 { font-size: 16px; margin: 0 0 4px; }
+@media (max-width: 600px) { .y360-home-main .y360-daily-slide { grid-template-columns: minmax(0, 1fr); } }
+.y360-home-main .y360-daily:has(.y360-daily-r1:checked) .y360-daily-pages .y360-daily-l1 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-home-main .y360-daily:has(.y360-daily-r2:checked) .y360-daily-pages .y360-daily-l2 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-home-main .y360-daily:has(.y360-daily-r3:checked) .y360-daily-pages .y360-daily-l3 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-home-main .y360-daily:has(.y360-daily-r4:checked) .y360-daily-pages .y360-daily-l4 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+.y360-home-main .y360-daily:has(.y360-daily-r5:checked) .y360-daily-pages .y360-daily-l5 { background: linear-gradient(#e6cdec, #c99ad6); border-color: #c49bd0; color: #fff; }
+
+/* Biểu mẫu thiết lập như bản gốc: nhãn bên trái, ô bên phải, hàng ngăn bằng nét đứt, nút ở giữa. */
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-grid, .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-form-grid-2:not([style]) { display: block; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 14px; align-items: start; margin: 0; padding: 9px 0; border-bottom: 1px dashed #bbb; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > label:first-child, .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > legend { margin: 0; padding-top: 5px; text-align: right; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > :not(label:first-child) { grid-column: 2; margin: 0; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field:not([style]) { border-width: 0 0 1px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-form-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; position: relative; padding: 14px 0 4px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-form-actions a { margin-left: auto; }
+@media (max-width: 720px) {
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) { grid-template-columns: minmax(0, 1fr); }
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > label:first-child { text-align: left; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > :not(label:first-child) { grid-column: 1; }
+}
+/* Hộp thoại đổi theme trên blog */
+#blog-canvas .y360-theme-choices button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; background: #fff; border: 1px solid #c5d8e6; border-radius: 4px; color: #333; font: inherit; text-align: center; cursor: pointer; }
+#blog-canvas .y360-theme-choices button:hover, #blog-canvas .y360-theme-choices button:focus-visible { border-color: #5aa9d6; background: #eef8ff; }
+.y360-theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
+.y360-theme-grid label { display: flex; flex-direction: column; gap: 4px; padding: 5px; border: 1px solid #ddd; border-radius: 3px; font-size: 12px; font-weight: 400; cursor: pointer; }
+.y360-theme-grid label:has(:checked) { border-color: #c97f00; background: #fff3d6; }
+.y360-theme-grid label:has(:disabled) { opacity: .5; cursor: not-allowed; }
+.y360-theme-grid i { display: flex; flex-direction: column; justify-content: center; gap: 5px; height: 46px; padding: 0 10px; border: 1px solid #ccc; }
+.y360-theme-grid u { display: block; height: 8px; text-decoration: none; }
+.y360-theme-grid u + u { width: 55%; height: 4px; }
+.y360-color-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 16px; }
+.y360-color-table label { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 4px 0; border-bottom: 1px dashed #ccc; font-weight: 400; }
+.y360-css-box { font-weight: 700; }
+#blog-canvas .y360-dlg textarea { width: 100%; font-family: monospace; font-size: 12px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field > legend { float: left; width: 100%; padding: 0 0 6px; text-align: left; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-avatar-slots { display: block; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-avatar-slots .y360-avatar-slot { clear: both; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-interest-picker { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-interest-picker > * { grid-column: auto; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-interest-picker > legend { grid-column: 1 / -1; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > p:first-child { grid-column: 1 / -1; margin: 0; }
+.y360-shell .y360-topbar .y360-search input { background: #fff; color: #111; }
+
+/* ===== Thanh menu theo bản 2009: nhóm mục nền nổi nhẹ, gạch ngăn mảnh, mũi tên nằm dưới chữ; mục đang xem in đậm ===== */
+.y360-submenu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid #ccc; }
+@media (min-width: 721px) {
+  /* Một dải gradient liền suốt thanh (của bản đang chạy); mục và nhóm không có nền riêng. */
+  .y360-shell .y360-menubar { background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-radius: 0 0 6px 6px; }
+  .y360-shell .y360-menubar .y360-nav { align-items: stretch; gap: 10px; padding: 0; }
+  .y360-navgroup { display: flex; align-items: stretch; }
+  .y360-navgroup.is-extra { border-left: 1px solid #151516; box-shadow: inset 1px 0 rgba(255, 255, 255, .1); padding-left: 1px; }
+  .y360-shell .y360-topbar .y360-nav .y360-navgroup > a, .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu > a { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 10px; border: 0; border-right: 1px solid #1c1c1e; border-radius: 0; box-shadow: inset -1px 0 rgba(255, 255, 255, .08); background: none; color: #e4e4e6; font-size: 12px; font-weight: 400; line-height: 14px; text-shadow: 0 1px 1px #000; white-space: nowrap; }
+  .y360-shell .y360-topbar .y360-nav .y360-navgroup > a:hover, .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu:hover > a, .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu > a:focus-visible { background: none; color: #ffd36a; text-decoration: none; }
+  .y360-shell .y360-topbar .y360-nav .y360-navgroup > a[aria-current="page"], .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu > a[aria-current="page"] { background: none; color: #fff; font-weight: 700; }
+  .y360-shell .y360-topbar .y360-nav .y360-navgroup > a.y360-nav-home { font-weight: 700; }
+}
+@media (min-width: 721px) { .y360-shell .y360-navgroup .y360-menu > a i { margin-left: 5px; font-size: 11px; opacity: 1; color: #c9c9cd; } }
+/* Danh sách xổ xuống như bản gốc: chữ xanh, không in đậm */
+@media (min-width: 721px) {
+  .y360-shell .y360-topbar .y360-nav .y360-submenu a, .y360-shell .y360-topbar .y360-nav .y360-submenu a[aria-current="page"] { color: #4040c8; font-weight: 400; background: none; box-shadow: none; text-shadow: none; }
+  .y360-shell .y360-topbar .y360-nav .y360-submenu a:hover, .y360-shell .y360-topbar .y360-nav .y360-submenu a:focus-visible { background: #e8e8f6; color: #1a1a9a; }
+}

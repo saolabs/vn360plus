@@ -36,7 +36,7 @@
                 @startMarker('reactive', 'scontent-1112r2', ['stateKey' => ['cssWarnings'], 'type' => 'if'])
                 @if(count($cssWarnings) > 0)
 <div @class([$__VIEW_ID__ . '-scontent-1112r2k11', 'y360-alert', 'y360-alert-warn']) @attr(['role' => 'status'])>
-                    <strong @class([$__VIEW_ID__ . '-scontent-1112r2k111'])>Cảnh báo bảo mật Bộ lọc AST CSS:</strong>
+                    <strong @class([$__VIEW_ID__ . '-scontent-1112r2k111'])>Một số dòng CSS đã bị bỏ để an toàn:</strong>
                     @startMarker('reactive', 'scontent-1112r2k11l1', ['stateKey' => ['cssWarnings'], 'type' => 'foreach'])
                     @foreach($cssWarnings as $w)
 <div @class([$__VIEW_ID__ . "-scontent-1112r2k11l11-{$loop->index}"])>• @startMarker('output', "scontent-1112r2k11l11o1-{$loop->index}"){{ $w }}@endMarker('output', "scontent-1112r2k11l11o1-{$loop->index}")</div>
@@ -167,13 +167,17 @@
                             </div>
                         </div>
 
-                        <button @class([$__VIEW_ID__ . '-scontent-1112216', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.blog_settings.save_btn') }}</button>
+                        <div @class([$__VIEW_ID__ . '-scontent-1112216', 'y360-form-actions'])>
+                            <button @class([$__VIEW_ID__ . '-scontent-11122161', 'y360-btn']) @attr(['type' => 'submit'])>OK</button>
+                            <button @class([$__VIEW_ID__ . '-scontent-11122162', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'reset'])>Hủy</button>
+                            <a @class([$__VIEW_ID__ . '-scontent-11122163']) @attr(['href' => '/'.($blogSettings['blog_slug'] ?? '')])>Trở lại trang chủ</a>
+                        </div>
                     </form>
                 </div>
 
                 <div @class([$__VIEW_ID__ . '-scontent-11123']) @attr(['data-studio-panel' => 'layout', 'style' => 'display:none;'])>
                     <div @class([$__VIEW_ID__ . '-scontent-111231', 'y360-settings-section'])>
-                        <h3 @class([$__VIEW_ID__ . '-scontent-1112311'])>5 Mẫu Bố Cục 2–3 Cột (Yahoo! 360° Plus Portal)</h3>
+                        <h3 @class([$__VIEW_ID__ . '-scontent-1112311'])>Mẫu bố trí 2–3 cột</h3>
                         <form @class([$__VIEW_ID__ . '-scontent-1112312']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/layout', 'style' => 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;'])>
                             <input @class([$__VIEW_ID__ . '-scontent-11123121']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                             <input @class([$__VIEW_ID__ . '-scontent-11123122']) @attr(['type' => 'hidden', 'name' => '_method', 'value' => 'PUT'])>
@@ -190,7 +194,7 @@
                     </div>
 
                     <div @class([$__VIEW_ID__ . '-scontent-111232', 'y360-settings-section'])>
-                        <h3 @class([$__VIEW_ID__ . '-scontent-1112321'])>Thêm Module Tự Thiết Kế (@startMarker('output', 'scontent-1112321o1'){{ $customModuleCount }}@endMarker('output', 'scontent-1112321o1') / @startMarker('output', 'scontent-1112321o2'){{ $maxCustomModules }}@endMarker('output', 'scontent-1112321o2'))</h3>
+                        <h3 @class([$__VIEW_ID__ . '-scontent-1112321'])>Thêm module tự tạo (@startMarker('output', 'scontent-1112321o1'){{ $customModuleCount }}@endMarker('output', 'scontent-1112321o1') / @startMarker('output', 'scontent-1112321o2'){{ $maxCustomModules }}@endMarker('output', 'scontent-1112321o2'))</h3>
                         <form @class([$__VIEW_ID__ . '-scontent-1112322']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/modules'])>
                             <input @class([$__VIEW_ID__ . '-scontent-11123221']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                             <div @class([$__VIEW_ID__ . '-scontent-11123222', 'y360-form-grid-2'])>
@@ -210,7 +214,7 @@
                                 </div>
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-11123223', 'y360-field'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-111232231']) @attr(['for' => 'cm-content'])>Nội dung (lưu an toàn dưới dạng JSON AST)</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-111232231']) @attr(['for' => 'cm-content'])>Nội dung</label>
                                 <textarea @class([$__VIEW_ID__ . '-scontent-111232232', 'y360-textarea']) @attr(['id' => 'cm-content', 'name' => 'content_text', 'rows' => '3', 'maxlength' => '10000'])></textarea>
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-11123224', 'y360-field']) @attr(['style' => 'display:flex;justify-content:space-between;align-items:center;'])>
@@ -224,7 +228,7 @@
                     </div>
 
                     <div @class([$__VIEW_ID__ . '-scontent-111233', 'y360-settings-section'])>
-                        <h3 @class([$__VIEW_ID__ . '-scontent-1112331'])>Danh sách các Module hiện có</h3>
+                        <h3 @class([$__VIEW_ID__ . '-scontent-1112331'])>Các module hiện có</h3>
                         @startMarker('reactive', 'scontent-111233l1', ['stateKey' => ['portalModules'], 'type' => 'foreach'])
                         @foreach($portalModules as $m)
 <div @class([$__VIEW_ID__ . "-scontent-111233l11-{$m['module_key']}", 'y360-post-card'])>
@@ -279,10 +283,10 @@
                         <input @class([$__VIEW_ID__ . '-scontent-1112412']) @attr(['type' => 'hidden', 'name' => '_method', 'value' => 'PUT'])>
 
                         <div @class([$__VIEW_ID__ . '-scontent-1112413', 'y360-settings-section'])>
-                            <h3 @class([$__VIEW_ID__ . '-scontent-11124131'])>Bộ 22 Theme Mẫu &amp; Design Tokens</h3>
+                            <h3 @class([$__VIEW_ID__ . '-scontent-11124131'])>Chọn theme và chỉnh màu</h3>
                             <div @class([$__VIEW_ID__ . '-scontent-11124132', 'y360-form-grid-2'])>
                                 <div @class([$__VIEW_ID__ . '-scontent-111241321', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-1112413211']) @attr(['for' => 'ts-preset'])>Chọn Theme nền (22 mẫu)</label>
+                                    <label @class([$__VIEW_ID__ . '-scontent-1112413211']) @attr(['for' => 'ts-preset'])>Theme nền</label>
                                     <select @class([$__VIEW_ID__ . '-scontent-1112413212', 'y360-select']) @attr(['id' => 'ts-preset', 'name' => 'base_preset_id'])>
                                         @startMarker('reactive', 'scontent-1112413212l1', ['stateKey' => ['themes'], 'type' => 'foreach'])
                                         @foreach($themes as $t)
@@ -296,7 +300,7 @@
                                     </label>
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-111241322', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-1112413221']) @attr(['for' => 'ts-cursor'])>Con trỏ chuột (an toàn nội bộ)</label>
+                                    <label @class([$__VIEW_ID__ . '-scontent-1112413221']) @attr(['for' => 'ts-cursor'])>Con trỏ chuột</label>
                                     <select @class([$__VIEW_ID__ . '-scontent-1112413222', 'y360-select']) @attr(['id' => 'ts-cursor', 'name' => 'blog_cursor'])>
                                         @startMarker('reactive', 'scontent-1112413222l1', ['stateKey' => ['cursors'], 'type' => 'foreach'])
                                         @foreach($cursors as $cur)
@@ -359,7 +363,7 @@
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-111241342', 'y360-live-preview-box']) @attr(['id' => 'y360-live-preview-box'])>
                                     <div @class([$__VIEW_ID__ . '-scontent-1112413421', 'y360-preview-card'])>
-                                        <div @class([$__VIEW_ID__ . '-scontent-11124134211', 'y360-preview-head'])>Xem trước trực tiếp (Live Preview)</div>
+                                        <div @class([$__VIEW_ID__ . '-scontent-11124134211', 'y360-preview-head'])>Xem trước</div>
                                         <div @class([$__VIEW_ID__ . '-scontent-11124134212', 'y360-preview-body'])>
                                             Văn bản mẫu trên trang Blog 360° Plus và <a @class([$__VIEW_ID__ . '-scontent-111241342121']) @attr(['href' => '#preview'])>liên kết thử nghiệm</a>.
                                         </div>
@@ -367,7 +371,7 @@
                                 </div>
                             </div>
 
-                            <button @class([$__VIEW_ID__ . '-scontent-11124135', 'y360-btn']) @attr(['type' => 'submit'])>Lưu Theme &amp; Design Tokens</button>
+                            <button @class([$__VIEW_ID__ . '-scontent-11124135', 'y360-btn']) @attr(['type' => 'submit'])>Lưu giao diện</button>
                         </div>
                     </form>
                 </div>
@@ -379,25 +383,22 @@
                         <input @class([$__VIEW_ID__ . '-scontent-1112513']) @attr(['type' => 'hidden', 'name' => 'base_preset_id', 'value' => $blogSettings['theme']])>
 
                         <div @class([$__VIEW_ID__ . '-scontent-1112514', 'y360-settings-section'])>
-                            <h3 @class([$__VIEW_ID__ . '-scontent-11125141'])>Trình soạn thảo Custom CSS Sandbox (Lọc AST + @scope + Prefixing)</h3>
+                            <h3 @class([$__VIEW_ID__ . '-scontent-11125141'])>CSS tự tạo</h3>
                             <p @class([$__VIEW_ID__ . '-scontent-11125142']) @attr(['style' => 'font-size:12px;color:var(--y360-muted);'])>
-                                Hỗ trợ các bộ chọn chuẩn Yahoo! 360° Plus: <code @class([$__VIEW_ID__ . '-scontent-111251421'])>BODY.blog_my</code>, <code @class([$__VIEW_ID__ . '-scontent-111251422'])>BODY.guestbook</code>, <code @class([$__VIEW_ID__ . '-scontent-111251423'])>BODY.profile_view</code>,
-                                <code @class([$__VIEW_ID__ . '-scontent-111251424'])>#yblogtitle</code>, <code @class([$__VIEW_ID__ . '-scontent-111251425'])>.ycntmod</code>, <code @class([$__VIEW_ID__ . '-scontent-111251426'])>.ycntmod .rctop</code>, <code @class([$__VIEW_ID__ . '-scontent-111251427'])>.ycntmod .mbd</code>,
-                                <code @class([$__VIEW_ID__ . '-scontent-111251428'])>#folder .bd</code>, <code @class([$__VIEW_ID__ . '-scontent-111251429'])>#calendar .bd</code>, <code @class([$__VIEW_ID__ . '-scontent-11125142e10_'])>#comment_new .bd</code>.
-                                Bộ lọc AST tự động chặn <code @class([$__VIEW_ID__ . '-scontent-11125142e11_'])>@import</code>, <code @class([$__VIEW_ID__ . '-scontent-11125142e12_'])>@font-face</code>, bộ chọn thuộc tính rò rỉ dữ liệu, <code @class([$__VIEW_ID__ . '-scontent-11125142e13_'])>expression()</code>, <code @class([$__VIEW_ID__ . '-scontent-11125142e14_'])>url()</code> ngoài miền nội bộ và tự động cô lập bằng <code @class([$__VIEW_ID__ . '-scontent-11125142e15_'])>@scope</code>.
+                                Viết CSS để trang trí blog theo ý bạn. Những dòng có thể gây hại (tải tệp từ trang ngoài, che nút hệ thống…) sẽ tự bị bỏ.
                             </p>
                             <div @class([$__VIEW_ID__ . '-scontent-11125143', 'y360-field'])>
                                 <p @class([$__VIEW_ID__ . '-scontent-111251431'])>Chưa biết bắt đầu từ đâu? <a @class([$__VIEW_ID__ . '-scontent-1112514311']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn thiết kế blog</a> (tải được tệp .md để nhờ AI) · <a @class([$__VIEW_ID__ . '-scontent-1112514312']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a></p>
-                                <label @class([$__VIEW_ID__ . '-scontent-111251432']) @attr(['for' => 'raw-custom-css'])>Mã Custom CSS (tối đa 32 KB)</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-111251432']) @attr(['for' => 'raw-custom-css'])>Mã CSS (tối đa 32 KB)</label>
                                 <textarea @class([$__VIEW_ID__ . '-scontent-111251433', 'y360-textarea']) @attr(['id' => 'raw-custom-css', 'style' => 'font-family:monospace;', 'name' => 'raw_custom_css', 'rows' => '10'])>{{ $rawCustomCss }}</textarea>
                             </div>
-                            <button @class([$__VIEW_ID__ . '-scontent-11125144', 'y360-btn']) @attr(['type' => 'submit'])>Kiểm duyệt AST &amp; Lưu Custom CSS</button>
+                            <button @class([$__VIEW_ID__ . '-scontent-11125144', 'y360-btn']) @attr(['type' => 'submit'])>Lưu CSS</button>
                         </div>
 
                         @startMarker('reactive', 'scontent-111251r1', ['stateKey' => ['sanitizedCssPreview'], 'type' => 'if'])
                         @if($sanitizedCssPreview !== '')
 <div @class([$__VIEW_ID__ . '-scontent-111251r1k11', 'y360-settings-section'])>
-                            <h3 @class([$__VIEW_ID__ . '-scontent-111251r1k111'])>CSS đã làm sạch &amp; cô lập đang phát hành</h3>
+                            <h3 @class([$__VIEW_ID__ . '-scontent-111251r1k111'])>CSS đang áp dụng cho blog</h3>
                             <pre @class([$__VIEW_ID__ . '-scontent-111251r1k112', 'y360-code-preview'])>@startMarker('output', 'scontent-111251r1k112o1'){{ $sanitizedCssPreview }}@endMarker('output', 'scontent-111251r1k112o1')</pre>
                         </div>
 @endif
@@ -407,7 +408,7 @@
 
                 <div @class([$__VIEW_ID__ . '-scontent-11126']) @attr(['data-studio-panel' => 'audio', 'style' => 'display:none;'])>
                     <div @class([$__VIEW_ID__ . '-scontent-111261', 'y360-settings-section'])>
-                        <h3 @class([$__VIEW_ID__ . '-scontent-1112611'])>Trình phát nhạc nền bền vững hậu-Flash (Opt-In Ambient Dock)</h3>
+                        <h3 @class([$__VIEW_ID__ . '-scontent-1112611'])>Nhạc nền</h3>
                         <form @class([$__VIEW_ID__ . '-scontent-1112612']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/audio', 'enctype' => 'multipart/form-data'])>
                             <input @class([$__VIEW_ID__ . '-scontent-11126121']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                             <input @class([$__VIEW_ID__ . '-scontent-11126122']) @attr(['type' => 'hidden', 'name' => '_method', 'value' => 'PUT'])>
@@ -415,27 +416,27 @@
                             <div @class([$__VIEW_ID__ . '-scontent-11126123', 'y360-field']) @attr(['style' => 'display:flex;gap:16px;flex-wrap:wrap;'])>
                                 <label @class([$__VIEW_ID__ . '-scontent-111261231']) @attr(['style' => 'display:inline-flex;align-items:center;gap:6px;margin:0;'])>
                                     <input @class([$__VIEW_ID__ . '-scontent-1112612311']) @attr(['type' => 'checkbox', 'name' => 'audio_enabled', 'value' => '1']) @checked($audioConfig['enabled'])>
-                                    <span @class([$__VIEW_ID__ . '-scontent-1112612312'])>Bật trình phát nhạc xuyên trang trên Blog</span>
+                                    <span @class([$__VIEW_ID__ . '-scontent-1112612312'])>Bật nhạc nền trên blog</span>
                                 </label>
                                 <label @class([$__VIEW_ID__ . '-scontent-111261232']) @attr(['style' => 'display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;'])>
                                     <input @class([$__VIEW_ID__ . '-scontent-1112612321']) @attr(['type' => 'checkbox', 'name' => 'audio_autoplay_opt_in', 'value' => '1']) @checked($audioConfig['autoplay_opt_in'])>
-                                    <span @class([$__VIEW_ID__ . '-scontent-1112612322'])>Thử phát khi trình duyệt cho phép (HTML5 Audio)</span>
+                                    <span @class([$__VIEW_ID__ . '-scontent-1112612322'])>Tự phát khi trình duyệt cho phép</span>
                                 </label>
                             </div>
 
                             <div @class([$__VIEW_ID__ . '-scontent-11126124', 'y360-form-grid-2'])>
                                 <div @class([$__VIEW_ID__ . '-scontent-111261241', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-1112612411']) @attr(['for' => 'au-provider'])>Nguồn nhạc (4 bộ chuyển đổi hợp pháp)</label>
+                                    <label @class([$__VIEW_ID__ . '-scontent-1112612411']) @attr(['for' => 'au-provider'])>Nguồn nhạc</label>
                                     <select @class([$__VIEW_ID__ . '-scontent-1112612412', 'y360-select']) @attr(['id' => 'au-provider', 'name' => 'audio_provider'])>
                                         <option @class([$__VIEW_ID__ . '-scontent-11126124121']) @attr(['value' => 'none']) @selected($audioConfig['provider'] === 'none')>-- Tắt --</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-11126124122']) @attr(['value' => 'upload']) @selected($audioConfig['provider'] === 'upload')>Tải tệp MP3/OGG/WAV (HTML5 Audio + Visualizer)</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-11126124123']) @attr(['value' => 'spotify']) @selected($audioConfig['provider'] === 'spotify')>Spotify Official Embed (open.spotify.com)</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-11126124124']) @attr(['value' => 'soundcloud']) @selected($audioConfig['provider'] === 'soundcloud')>SoundCloud Widget (soundcloud.com)</option>
-                                        <option @class([$__VIEW_ID__ . '-scontent-11126124125']) @attr(['value' => 'youtube']) @selected($audioConfig['provider'] === 'youtube')>YouTube IFrame API (khung ≥ 220×200px)</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-11126124122']) @attr(['value' => 'upload']) @selected($audioConfig['provider'] === 'upload')>Tệp nhạc tải lên</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-11126124123']) @attr(['value' => 'spotify']) @selected($audioConfig['provider'] === 'spotify')>Spotify</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-11126124124']) @attr(['value' => 'soundcloud']) @selected($audioConfig['provider'] === 'soundcloud')>SoundCloud</option>
+                                        <option @class([$__VIEW_ID__ . '-scontent-11126124125']) @attr(['value' => 'youtube']) @selected($audioConfig['provider'] === 'youtube')>YouTube</option>
                                     </select>
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-scontent-111261242', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-1112612421']) @attr(['for' => 'au-url'])>Liên kết Spotify / SoundCloud / YouTube hoặc URL nội bộ</label>
+                                    <label @class([$__VIEW_ID__ . '-scontent-1112612421']) @attr(['for' => 'au-url'])>Liên kết Spotify / SoundCloud / YouTube hoặc địa chỉ tệp trên trang</label>
                                     <input @class([$__VIEW_ID__ . '-scontent-1112612422', 'y360-input']) @attr(['id' => 'au-url', 'type' => 'text', 'name' => 'audio_url', 'value' => $audioConfig['source_url'], 'placeholder' => 'https://open.spotify.com/track/...'])>
                                 </div>
                             </div>
@@ -452,7 +453,7 @@
                             </div>
 
                             <div @class([$__VIEW_ID__ . '-scontent-11126126', 'y360-field'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-111261261']) @attr(['for' => 'au-file'])>Hoặc tải tệp âm thanh từ máy (MP3/OGG/WAV/M4A, tối đa 15MB, kiểm tra Magic Bytes)</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-111261261']) @attr(['for' => 'au-file'])>Hoặc tải tệp âm thanh từ máy (MP3/OGG/WAV/M4A, tối đa 15MB)</label>
                                 <input @class([$__VIEW_ID__ . '-scontent-111261262', 'y360-input']) @attr(['id' => 'au-file', 'type' => 'file', 'name' => 'audio_file', 'accept' => 'audio/*'])>
                             </div>
 
@@ -461,7 +462,7 @@
                     </div>
 
                     <div @class([$__VIEW_ID__ . '-scontent-111262', 'y360-settings-section'])>
-                        <h3 @class([$__VIEW_ID__ . '-scontent-1112621'])>Thư mục phân loại bài viết (Folders)</h3>
+                        <h3 @class([$__VIEW_ID__ . '-scontent-1112621'])>Thư mục bài viết</h3>
                         <form @class([$__VIEW_ID__ . '-scontent-1112622']) @attr(['method' => 'post', 'action' => '/cai-dat-blog/folders', 'style' => 'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;'])>
                             <input @class([$__VIEW_ID__ . '-scontent-11126221']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $csrfToken])>
                             <input @class([$__VIEW_ID__ . '-scontent-11126222', 'y360-input']) @attr(['style' => 'max-width:240px;', 'type' => 'text', 'name' => 'name', 'required' => true, 'maxlength' => '80', 'placeholder' => 'Tên thư mục mới (vd: Nhật ký)'])>

@@ -44,6 +44,7 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             'flashNotice' => (string) session('status', ''),
             'owner' => [
                 ...$owner->toSummaryArray(),
+                'interests' => array_values((array) $owner->interests),
                 'about' => (string) ($owner->about ?? ''),
                 'location' => (string) ($owner->location ?? ''),
                 'birthday' => $owner->birthday?->format('d/m/Y') ?? '',
@@ -86,14 +87,47 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
                 'gender' => (string) old('gender', (string) ($user->gender ?? '')),
                 'theme' => (string) old('theme', $user->effectiveTheme()),
                 'avatar_url' => $user->avatarUrl(),
+                'extra_avatars' => array_map(fn (string $url, int $i) => ['slot' => $i, 'url' => $url], $user->extraAvatarUrls(), [0, 1, 2]),
                 'header_image_url' => $user->headerImageUrl() ?? '',
                 'is_plus' => (bool) $user->is_plus,
             ],
             'themes' => $themes,
+            // #key của view không được có dấu cách nên khóa theo số thứ tự, không theo tên.
+            'interests' => collect(config('yahoo360.interests', []))->values()->map(fn (string $name, int $i) => [
+                'id' => $i,
+                'name' => $name,
+                'checked' => in_array($name, (array) old('interests', (array) $user->interests), true),
+            ])->all(),
             'googleLogin' => \App\Modules\Auth\Services\GoogleAuth::enabled(),
             'googleLinked' => $user->google_id !== null,
             'lists' => $this->listService->editableListsForUser($user),
         ];
+    }
+
+    /** Tải lên, gỡ và đổi ảnh chính trong 3 ô ảnh hiển thị phụ. */
+    private function extraAvatarChanges(User $user, array $data, ?string $main): array
+    {
+        $slots = array_replace(['', '', ''], (array) $user->extra_avatars);
+        $before = $slots;
+        foreach ($slots as $i => $path) {
+            $file = $data['extra_avatars'][$i] ?? null;
+            if ($file === null && empty($data['remove_avatars'][$i])) {
+                continue;
+            }
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+            $slots[$i] = $file ? $file->store('avatars', 'public') : '';
+        }
+
+        $changes = [];
+        $pick = isset($data['main_avatar']) ? (int) $data['main_avatar'] : -1;
+        if (($slots[$pick] ?? '') !== '') {
+            $changes['avatar_path'] = $slots[$pick];
+            $slots[$pick] = (string) $main;
+        }
+
+        return $slots === $before ? $changes : [...$changes, 'extra_avatars' => $slots];
     }
 
     public function updateSettings(User $user, array $data, ?UploadedFile $avatar = null, ?UploadedFile $headerImage = null): User
@@ -130,6 +164,11 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             }
             $payload['header_image_path'] = $headerImage->store('headers', 'public');
         }
+
+        if (! empty($data['has_interests'])) {
+            $payload['interests'] = array_values(array_unique($data['interests'] ?? []));
+        }
+        $payload += $this->extraAvatarChanges($user, $data, $payload['avatar_path'] ?? $user->avatar_path);
 
         $user->update($payload);
 

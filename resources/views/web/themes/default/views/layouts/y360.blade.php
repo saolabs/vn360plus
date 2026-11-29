@@ -118,122 +118,122 @@
             </main>
 
             <footer @class([$__VIEW_ID__ . '-sshell-13', 'y360-footer', 'platform-shell', 'platform-protected-island'])>
-                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Khối tối khép trang, cùng khổ với đầu trang. -->
+                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Một khối tối gọn, cùng khổ với đầu trang. -->
                 <div @class([$__VIEW_ID__ . '-sshell-131', 'y360-footer-card'])>
-                    <nav @class([$__VIEW_ID__ . '-sshell-1311', 'y360-footer-links']) @attr(['aria-label' => 'Liên kết cuối trang'])>
-                        @startMarker('reactive', 'sshell-1311r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->about_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r1k11']) @attr(['href' => $__site->general->about_url])>Giới thiệu</a>
+                    <div @class([$__VIEW_ID__ . '-sshell-1311', 'y360-footer-site'])>
+                    @startMarker('reactive', 'sshell-1311r1', ['stateKey' => [], 'type' => 'if'])
+                    @if($__site->company->company_name !== '' || $__site->company->tax_code !== '')
+<address @class([$__VIEW_ID__ . '-sshell-1311r1k11'])>
+                        @startMarker('reactive', 'sshell-1311r1k11r1', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->company->company_name !== '')
+<strong @class([$__VIEW_ID__ . '-sshell-1311r1k11r1k11'])>{{ $__site->company->company_name }}</strong>
+@endif
+@endMarker('reactive', 'sshell-1311r1k11r1')
+                        @startMarker('reactive', 'sshell-1311r1k11r2', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->company->company_legal_name !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r1k11r2k11'])>{{ $__site->company->company_legal_name }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r1k11r2')
+                        @startMarker('reactive', 'sshell-1311r1k11r3', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->company->tax_code !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r1k11r3k11'])>Mã số thuế: {{ $__site->company->tax_code }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r1k11r3')
+                        @startMarker('reactive', 'sshell-1311r1k11r4', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->company->business_registration_number !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r1k11r4k11'])>Đăng ký kinh doanh: {{ $__site->company->business_registration_number }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r1k11r4')
+                        @startMarker('reactive', 'sshell-1311r1k11r5', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->company->legal_representative !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r1k11r5k11'])>Đại diện: {{ $__site->company->legal_representative }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r1k11r5')
+                        @startMarker('reactive', 'sshell-1311r1k11r6', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->company->company_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1311r1k11r6k11']) @attr(['href' => $__site->company->company_url, 'target' => '_blank', 'rel' => 'noopener'])>Trang công ty</a>
+@endif
+@endMarker('reactive', 'sshell-1311r1k11r6')
+                    </address>
 @endif
 @endMarker('reactive', 'sshell-1311r1')
-                        <a @class([$__VIEW_ID__ . '-sshell-13111']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-13112']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
-                        @startMarker('reactive', 'sshell-1311r2', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->facebook_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r2k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
+                    @startMarker('reactive', 'sshell-1311r2', ['stateKey' => [], 'type' => 'if'])
+                    @if($__site->contact->contact_email !== '' || $__site->contact->contact_phone !== '' || $__site->contact->address !== '' || $__site->contact->support_email !== '')
+<address @class([$__VIEW_ID__ . '-sshell-1311r2k11'])>
+                        @startMarker('reactive', 'sshell-1311r2k11r1', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->address !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r2k11r1k11'])>{{ $__site->contact->address }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r2k11r1')
+                        @startMarker('reactive', 'sshell-1311r2k11r2', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->contact_phone !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r2k11r2k11'])>Điện thoại: {{ $__site->contact->contact_phone }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r2k11r2')
+                        @startMarker('reactive', 'sshell-1311r2k11r3', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->contact_email !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r2k11r3k11'])>Email: <a @class([$__VIEW_ID__ . '-sshell-1311r2k11r3k111']) @attr(['href' => 'mailto:'.($__site->contact->contact_email)])>{{ $__site->contact->contact_email }}</a></span>
+@endif
+@endMarker('reactive', 'sshell-1311r2k11r3')
+                        @startMarker('reactive', 'sshell-1311r2k11r4', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->support_email !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r2k11r4k11'])>Hỗ trợ: <a @class([$__VIEW_ID__ . '-sshell-1311r2k11r4k111']) @attr(['href' => 'mailto:'.($__site->contact->support_email)])>{{ $__site->contact->support_email }}</a></span>
+@endif
+@endMarker('reactive', 'sshell-1311r2k11r4')
+                        @startMarker('reactive', 'sshell-1311r2k11r5', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->business_hours !== '')
+<span @class([$__VIEW_ID__ . '-sshell-1311r2k11r5k11'])>Giờ làm việc: {{ $__site->contact->business_hours }}</span>
+@endif
+@endMarker('reactive', 'sshell-1311r2k11r5')
+                    </address>
 @endif
 @endMarker('reactive', 'sshell-1311r2')
-                        @startMarker('reactive', 'sshell-1311r3', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->x_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r3k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
-@endif
-@endMarker('reactive', 'sshell-1311r3')
-                        @startMarker('reactive', 'sshell-1311r4', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->youtube_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r4k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
-@endif
-@endMarker('reactive', 'sshell-1311r4')
-                        @startMarker('reactive', 'sshell-1311r5', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->linkedin_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r5k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
-@endif
-@endMarker('reactive', 'sshell-1311r5')
-                        @startMarker('reactive', 'sshell-1311r6', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->tiktok_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1311r6k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
-@endif
-@endMarker('reactive', 'sshell-1311r6')
-                    </nav>
-                    <div @class([$__VIEW_ID__ . '-sshell-1312', 'y360-footer-site'])>
-                    @startMarker('reactive', 'sshell-1312r1', ['stateKey' => [], 'type' => 'if'])
-                    @if($__site->company->company_name !== '' || $__site->company->tax_code !== '')
-<address @class([$__VIEW_ID__ . '-sshell-1312r1k11'])>
-                        @startMarker('reactive', 'sshell-1312r1k11r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->company->company_name !== '')
-<strong @class([$__VIEW_ID__ . '-sshell-1312r1k11r1k11'])>{{ $__site->company->company_name }}</strong>
-@endif
-@endMarker('reactive', 'sshell-1312r1k11r1')
-                        @startMarker('reactive', 'sshell-1312r1k11r2', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->company->company_legal_name !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r1k11r2k11'])>{{ $__site->company->company_legal_name }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r1k11r2')
-                        @startMarker('reactive', 'sshell-1312r1k11r3', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->company->tax_code !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r1k11r3k11'])>Mã số thuế: {{ $__site->company->tax_code }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r1k11r3')
-                        @startMarker('reactive', 'sshell-1312r1k11r4', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->company->business_registration_number !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r1k11r4k11'])>Đăng ký kinh doanh: {{ $__site->company->business_registration_number }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r1k11r4')
-                        @startMarker('reactive', 'sshell-1312r1k11r5', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->company->legal_representative !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r1k11r5k11'])>Đại diện: {{ $__site->company->legal_representative }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r1k11r5')
-                        @startMarker('reactive', 'sshell-1312r1k11r6', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->company->company_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r1k11r6k11']) @attr(['href' => $__site->company->company_url, 'target' => '_blank', 'rel' => 'noopener'])>Trang công ty</a>
-@endif
-@endMarker('reactive', 'sshell-1312r1k11r6')
-                    </address>
+                    </div>
+                    <div @class([$__VIEW_ID__ . '-sshell-1312', 'y360-footer-inner'])>
+                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
+                        @startMarker('reactive', 'sshell-1312r1', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->general->copyright !== '')
+<div @class([$__VIEW_ID__ . '-sshell-1312r1k11'])>@startMarker('output', 'sshell-1312r1k11o1'){!! $__site->general->copyright !!}@endMarker('output', 'sshell-1312r1k11o1')</div>
+                        @else
+<div @class([$__VIEW_ID__ . '-sshell-1312r1k21'])>VN 360plus - Cộng đồng Blogger được phát triển bởi <a @class([$__VIEW_ID__ . '-sshell-1312r1k211']) @attr(['href' => 'https://saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>SaoLabs</a></div>
 @endif
 @endMarker('reactive', 'sshell-1312r1')
-                    @startMarker('reactive', 'sshell-1312r2', ['stateKey' => [], 'type' => 'if'])
-                    @if($__site->contact->contact_email !== '' || $__site->contact->contact_phone !== '' || $__site->contact->address !== '' || $__site->contact->support_email !== '')
-<address @class([$__VIEW_ID__ . '-sshell-1312r2k11'])>
-                        @startMarker('reactive', 'sshell-1312r2k11r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->address !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r2k11r1k11'])>{{ $__site->contact->address }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r2k11r1')
-                        @startMarker('reactive', 'sshell-1312r2k11r2', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->contact_phone !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r2k11r2k11'])>Điện thoại: {{ $__site->contact->contact_phone }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r2k11r2')
-                        @startMarker('reactive', 'sshell-1312r2k11r3', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->contact_email !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r2k11r3k11'])>Email: <a @class([$__VIEW_ID__ . '-sshell-1312r2k11r3k111']) @attr(['href' => 'mailto:'.($__site->contact->contact_email)])>{{ $__site->contact->contact_email }}</a></span>
-@endif
-@endMarker('reactive', 'sshell-1312r2k11r3')
-                        @startMarker('reactive', 'sshell-1312r2k11r4', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->support_email !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r2k11r4k11'])>Hỗ trợ: <a @class([$__VIEW_ID__ . '-sshell-1312r2k11r4k111']) @attr(['href' => 'mailto:'.($__site->contact->support_email)])>{{ $__site->contact->support_email }}</a></span>
-@endif
-@endMarker('reactive', 'sshell-1312r2k11r4')
-                        @startMarker('reactive', 'sshell-1312r2k11r5', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->business_hours !== '')
-<span @class([$__VIEW_ID__ . '-sshell-1312r2k11r5k11'])>Giờ làm việc: {{ $__site->contact->business_hours }}</span>
-@endif
-@endMarker('reactive', 'sshell-1312r2k11r5')
-                    </address>
-@endif
-@endMarker('reactive', 'sshell-1312r2')
+                        <div @class([$__VIEW_ID__ . '-sshell-13121'])>Được phát triển bằng <a @class([$__VIEW_ID__ . '-sshell-131211']) @attr(['href' => 'https://saola.saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>Saola Framework</a></div>
                     </div>
-                    <div @class([$__VIEW_ID__ . '-sshell-1313', 'y360-footer-inner'])>
-                        <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
+                    <nav @class([$__VIEW_ID__ . '-sshell-1313', 'y360-footer-links']) @attr(['aria-label' => 'Liên kết cuối trang'])>
                         @startMarker('reactive', 'sshell-1313r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->copyright !== '')
-<div @class([$__VIEW_ID__ . '-sshell-1313r1k11'])>@startMarker('output', 'sshell-1313r1k11o1'){!! $__site->general->copyright !!}@endMarker('output', 'sshell-1313r1k11o1')</div>
-                        @else
-<div @class([$__VIEW_ID__ . '-sshell-1313r1k21'])>VN 360plus - Cộng đồng Blogger được phát triển bởi <a @class([$__VIEW_ID__ . '-sshell-1313r1k211']) @attr(['href' => 'https://saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>SaoLabs</a></div>
+                        @if($__site->general->about_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1313r1k11']) @attr(['href' => $__site->general->about_url])>Giới thiệu</a>
 @endif
 @endMarker('reactive', 'sshell-1313r1')
-                        <a @class([$__VIEW_ID__ . '-sshell-13131']) @attr(['href' => 'https://saola.saolabs.org', 'target' => '_blank', 'rel' => 'noopener'])>Saola Framework</a>
-                    </div>
+                        <a @class([$__VIEW_ID__ . '-sshell-13131']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13132']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
+                        @startMarker('reactive', 'sshell-1313r2', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->facebook_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1313r2k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
+@endif
+@endMarker('reactive', 'sshell-1313r2')
+                        @startMarker('reactive', 'sshell-1313r3', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->x_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1313r3k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
+@endif
+@endMarker('reactive', 'sshell-1313r3')
+                        @startMarker('reactive', 'sshell-1313r4', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->youtube_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1313r4k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
+@endif
+@endMarker('reactive', 'sshell-1313r4')
+                        @startMarker('reactive', 'sshell-1313r5', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->linkedin_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1313r5k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
+@endif
+@endMarker('reactive', 'sshell-1313r5')
+                        @startMarker('reactive', 'sshell-1313r6', ['stateKey' => [], 'type' => 'if'])
+                        @if($__site->contact->tiktok_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1313r6k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
+@endif
+@endMarker('reactive', 'sshell-1313r6')
+                    </nav>
                 </div>
             </footer>
         </div>

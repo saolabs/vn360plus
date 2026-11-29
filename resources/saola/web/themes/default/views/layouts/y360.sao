@@ -68,18 +68,8 @@
             </main>
 
             <footer class="y360-footer platform-shell platform-protected-island">
-                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Khối tối khép trang, cùng khổ với đầu trang. -->
+                <!-- Admin → Thiết lập → Website. Ô nào trống thì không hiện. Một khối tối gọn, cùng khổ với đầu trang. -->
                 <div class="y360-footer-card">
-                    <nav class="y360-footer-links" aria-label="Liên kết cuối trang">
-                        <a #if="__site.general.about_url !== ''" href="{{ __site.general.about_url }}">Giới thiệu</a>
-                        <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách bảo mật</a>
-                        <a href="{{ __site.general.terms_url !== '' ? __site.general.terms_url : '/dieu-khoan' }}">Điều khoản dịch vụ</a>
-                        <a #if="__site.contact.facebook_url !== ''" href="{{ __site.contact.facebook_url }}" target="_blank" rel="noopener">Facebook</a>
-                        <a #if="__site.contact.x_url !== ''" href="{{ __site.contact.x_url }}" target="_blank" rel="noopener">X</a>
-                        <a #if="__site.contact.youtube_url !== ''" href="{{ __site.contact.youtube_url }}" target="_blank" rel="noopener">YouTube</a>
-                        <a #if="__site.contact.linkedin_url !== ''" href="{{ __site.contact.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
-                        <a #if="__site.contact.tiktok_url !== ''" href="{{ __site.contact.tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
-                    </nav>
                     <div class="y360-footer-site">
                     <address #if="__site.company.company_name !== '' || __site.company.tax_code !== ''">
                         <strong #if="__site.company.company_name !== ''">{{ __site.company.company_name }}</strong>
@@ -101,8 +91,18 @@
                         <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->
                         <div #if="__site.general.copyright !== ''">{!! __site.general.copyright !!}</div>
                         <div #else>VN 360plus - Cộng đồng Blogger được phát triển bởi <a href="https://saolabs.org" target="_blank" rel="noopener">SaoLabs</a></div>
-                        <a href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a>
+                        <div>Được phát triển bằng <a href="https://saola.saolabs.org" target="_blank" rel="noopener">Saola Framework</a></div>
                     </div>
+                    <nav class="y360-footer-links" aria-label="Liên kết cuối trang">
+                        <a #if="__site.general.about_url !== ''" href="{{ __site.general.about_url }}">Giới thiệu</a>
+                        <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách bảo mật</a>
+                        <a href="{{ __site.general.terms_url !== '' ? __site.general.terms_url : '/dieu-khoan' }}">Điều khoản dịch vụ</a>
+                        <a #if="__site.contact.facebook_url !== ''" href="{{ __site.contact.facebook_url }}" target="_blank" rel="noopener">Facebook</a>
+                        <a #if="__site.contact.x_url !== ''" href="{{ __site.contact.x_url }}" target="_blank" rel="noopener">X</a>
+                        <a #if="__site.contact.youtube_url !== ''" href="{{ __site.contact.youtube_url }}" target="_blank" rel="noopener">YouTube</a>
+                        <a #if="__site.contact.linkedin_url !== ''" href="{{ __site.contact.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
+                        <a #if="__site.contact.tiktok_url !== ''" href="{{ __site.contact.tiktok_url }}" target="_blank" rel="noopener">TikTok</a>
+                    </nav>
                 </div>
             </footer>
         </div>

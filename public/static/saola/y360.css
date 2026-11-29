@@ -1400,19 +1400,19 @@ a:hover { text-decoration: underline; }
 .y360-agree { margin: 12px 0 0; font-size: 12px; color: #5b6b7a; }
 .y360-legal ul { list-style: disc; margin: 6px 0; padding-left: 22px; }
 
-/* Chân trang: hàng liên kết ngăn bằng gạch nối; dưới là bản quyền (trái) và nền tảng (phải).
-   Giữ nền nhạt riêng để vẫn đọc được trên hình nền blog tự chọn. */
-.y360-footer { padding: 16px 16px 20px; color: #5b6b7a; }
-.y360-footer-card { display: flex; flex-direction: column; gap: 6px; max-width: var(--y360-w); margin: 0 auto; padding: 12px 14px; border-top: 1px solid #c8d9e8; background: #edf2f5; text-align: left; }
-.y360-footer .y360-footer-card a { color: #2f5578; text-decoration: underline; }
-.y360-footer .y360-footer-card a:hover, .y360-footer .y360-footer-card a:focus-visible { color: #5c84a8; }
+/* Chân trang theo thanh xám đậm của 360plus gốc: hàng liên kết ngăn bằng gạch đứng; dưới là bản quyền (trái) và nền tảng (phải).
+   Nền riêng nên vẫn đọc được trên hình nền blog tự chọn. */
+.y360-footer { padding: 16px 16px 20px; color: #c9c9cd; }
+.y360-footer-card { display: flex; flex-direction: column; gap: 6px; max-width: var(--y360-w); margin: 0 auto; padding: 8px 10px; background: #47474a; text-align: left; }
+.y360-footer .y360-footer-card a { color: #8fd0ef; text-decoration: none; }
+.y360-footer .y360-footer-card a:hover, .y360-footer .y360-footer-card a:focus-visible { color: #ffd36a; text-decoration: underline; }
 .y360-footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
 .y360-footer-inner p { margin: 0; }
 .y360-footer-site { display: flex; flex-wrap: wrap; gap: 8px 32px; }
 .y360-footer-site:not(:has(> address)) { display: none; }
 .y360-footer-site address { display: flex; flex-direction: column; gap: 2px; font-style: normal; }
-.y360-footer-site strong { color: #2f5578; }
+.y360-footer-site strong { color: #fff; }
 .y360-footer-links { display: flex; flex-wrap: wrap; row-gap: 4px; }
-.y360-footer-links a + a::before { content: "-"; display: inline-block; margin: 0 6px; color: #5b6b7a; }
+.y360-footer-links a + a::before { content: "|"; display: inline-block; margin: 0 8px; color: #8a8a90; }
 /* CSS blog biên dịch trước đây còn tô nền trắng sau chân trang; nay khối chân trang tự đủ nền. */
 .y360-footer.platform-protected-island { background: transparent !important; border: 0; }

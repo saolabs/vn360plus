@@ -6,6 +6,7 @@ import { initThemeStudio, syncBlogThemeStylesheet } from './services/ThemeStudio
 import { bindCopyButtons } from './services/CopyButtons';
 import { bindEmoticons } from './services/Emoticons';
 import { bindWidgets } from './services/Widgets';
+import { loginRedirect } from './services/LoginRedirect';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -66,6 +67,7 @@ export default defineBundle({
         bindCopyButtons();
         bindEmoticons();
         bindWidgets();
+        app.Http.addInterceptor(loginRedirect(() => app.Router.getFullUrl()));
 
         app.Router.beforeEach((_to, _from, path) => {
             activePathname = new URL(path, location.href).pathname;

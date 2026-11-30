@@ -35,13 +35,11 @@
                         <span>]</span>
                     </div>
                     <div class="y360-toplinks">
-                        <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}">Trang chủ Blog</a>
+                        <a href="/gioi-thieu">Giới thiệu</a>
                         <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn</a>
                         <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
                         <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
                         <a href="/huong-dan-css">Hướng dẫn</a>
-                        <a href="/kho-giao-dien">Kho giao diện</a>
-                        <a href="/gioi-thieu">Giới thiệu</a>
                     </div>
                 </div>
                 <div class="y360-menubar">
@@ -149,9 +147,9 @@
                     </address>
                     </div>
                     <nav class="y360-footer-links" aria-label="Liên kết cuối trang">
+                        <a href="{{ __site.general.about_url !== '' ? __site.general.about_url : '/gioi-thieu' }}">Giới thiệu</a>
                         <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách Quyền Riêng tư</a>
                         <a href="{{ __site.general.terms_url !== '' ? __site.general.terms_url : '/dieu-khoan' }}">Điều khoản Sử dụng Dịch vụ</a>
-                        <a href="{{ __site.general.about_url !== '' ? __site.general.about_url : '/gioi-thieu' }}">Giới thiệu</a>
                         <a #if="__site.contact.facebook_url !== ''" href="{{ __site.contact.facebook_url }}" target="_blank" rel="noopener">Facebook</a>
                         <a #if="__site.contact.x_url !== ''" href="{{ __site.contact.x_url }}" target="_blank" rel="noopener">X</a>
                         <a #if="__site.contact.youtube_url !== ''" href="{{ __site.contact.youtube_url }}" target="_blank" rel="noopener">YouTube</a>

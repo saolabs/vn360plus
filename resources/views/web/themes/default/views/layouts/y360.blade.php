@@ -39,29 +39,23 @@
 @endif
 @endMarker('reactive', 'sshell-111r2')
                     <div @class([$__VIEW_ID__ . '-sshell-1112', 'y360-toplinks'])>
+                        <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => '/gioi-thieu'])>Giới thiệu</a>
                         @startMarker('reactive', 'sshell-1112r1', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r1k11']) @attr(['href' => '/'.($authUser['username'])])>Trang chủ Blog</a>
+<a @class([$__VIEW_ID__ . '-sshell-1112r1k11']) @attr(['href' => '/tin-nhan'])>Tin nhắn</a>
 @endif
 @endMarker('reactive', 'sshell-1112r1')
                         @startMarker('reactive', 'sshell-1112r2', ['stateKey' => ['authUser'], 'type' => 'if'])
-                        @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r2k11']) @attr(['href' => '/tin-nhan'])>Tin nhắn</a>
+                        @if(count($authUser) === 0)
+<a @class([$__VIEW_ID__ . '-sshell-1112r2k11']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r2')
                         @startMarker('reactive', 'sshell-1112r3', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) === 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r3k11']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a>
+<a @class([$__VIEW_ID__ . '-sshell-1112r3k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r3')
-                        @startMarker('reactive', 'sshell-1112r4', ['stateKey' => ['authUser'], 'type' => 'if'])
-                        @if(count($authUser) === 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r4k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
-@endif
-@endMarker('reactive', 'sshell-1112r4')
-                        <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-11123']) @attr(['href' => '/gioi-thieu'])>Giới thiệu</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn</a>
                     </div>
                 </div>
                 <div @class([$__VIEW_ID__ . '-sshell-112', 'y360-menubar'])>
@@ -272,9 +266,9 @@
 @endMarker('reactive', 'sshell-1311r2')
                     </div>
                     <nav @class([$__VIEW_ID__ . '-sshell-1312', 'y360-footer-links']) @attr(['aria-label' => 'Liên kết cuối trang'])>
-                        <a @class([$__VIEW_ID__ . '-sshell-13121']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách Quyền Riêng tư</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-13122']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản Sử dụng Dịch vụ</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-13123']) @attr(['href' => $__site->general->about_url !== '' ? $__site->general->about_url : '/gioi-thieu'])>Giới thiệu</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13121']) @attr(['href' => $__site->general->about_url !== '' ? $__site->general->about_url : '/gioi-thieu'])>Giới thiệu</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13122']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách Quyền Riêng tư</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13123']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản Sử dụng Dịch vụ</a>
                         @startMarker('reactive', 'sshell-1312r1', ['stateKey' => [], 'type' => 'if'])
                         @if($__site->contact->facebook_url !== '')
 <a @class([$__VIEW_ID__ . '-sshell-1312r1k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>

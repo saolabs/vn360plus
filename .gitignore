@@ -69,3 +69,6 @@ pnpm-debug.log*
 
 # Script triển khai chỉ giữ trên máy.
 /scripts/deploy.sh
+
+# Ảnh tham khảo giao diện gốc (bản quyền bên thứ ba, chỉ để đối chiếu)
+/docs/research/anh-goc/

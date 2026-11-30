@@ -492,32 +492,33 @@
 @endif
 @endMarker('reactive', 'scontent-r2k1111r2')
 
-                    @startMarker('reactive', 'scontent-r2k1111r3', ['stateKey' => ['showWelcome'], 'type' => 'if'])
-                    @if(!$showWelcome)
-<section @class([$__VIEW_ID__ . '-scontent-r2k1111r3k11', 'y360-box'])>
-                        <div @class([$__VIEW_ID__ . '-scontent-r2k1111r3k111', 'y360-box-head'])><span @class([$__VIEW_ID__ . '-scontent-r2k1111r3k1111'])>Bài mới nhất</span></div>
-                        <div @class([$__VIEW_ID__ . '-scontent-r2k1111r3k112', 'y360-box-body'])>
-                            @startMarker('reactive', 'scontent-r2k1111r3k112r1', ['stateKey' => ['latestPosts'], 'type' => 'if'])
+                    <section @class([$__VIEW_ID__ . '-scontent-r2k11112', 'y360-box'])>
+                        <div @class([$__VIEW_ID__ . '-scontent-r2k111121', 'y360-box-head'])><span @class([$__VIEW_ID__ . '-scontent-r2k1111211'])>Bài mới nhất</span></div>
+                        <div @class([$__VIEW_ID__ . '-scontent-r2k111122', 'y360-box-body'])>
+                            @startMarker('reactive', 'scontent-r2k111122r1', ['stateKey' => ['latestPosts'], 'type' => 'if'])
                             @if(count($latestPosts) === 0)
-<p @class([$__VIEW_ID__ . '-scontent-r2k1111r3k112r1k11'])>Chưa có bài viết nào.</p>
+<p @class([$__VIEW_ID__ . '-scontent-r2k111122r1k11'])>Chưa có bài viết nào.</p>
 @endif
-@endMarker('reactive', 'scontent-r2k1111r3k112r1')
-                            @startMarker('reactive', 'scontent-r2k1111r3k112l2', ['stateKey' => ['latestPosts'], 'type' => 'foreach'])
+@endMarker('reactive', 'scontent-r2k111122r1')
+                            @startMarker('reactive', 'scontent-r2k111122l2', ['stateKey' => ['latestPosts'], 'type' => 'foreach'])
                             @foreach($latestPosts as $p)
-<article @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l21-{$p['id']}", 'y360-latest'])>
-                                <a @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l211-{$p['id']}"]) @attr(['href' => $p['author_url']])><img @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l2111-{$p['id']}", 'y360-avatar-sm']) @attr(['src' => $p['avatar'], 'alt' => $p['author_name']])></a>
-                                <div @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l212-{$p['id']}"])>
-                                    <small @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l2121-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l21211-{$p['id']}"]) @attr(['href' => $p['author_url']])>@startMarker('output', "scontent-r2k1111r3k112l21211o1-{$p['id']}"){{ $p['author_name'] }}@endMarker('output', "scontent-r2k1111r3k112l21211o1-{$p['id']}")</a> · @startMarker('output', "scontent-r2k1111r3k112l2121o1-{$p['id']}"){{ $p['time_label'] }}@endMarker('output', "scontent-r2k1111r3k112l2121o1-{$p['id']}")</small>
-                                    <h3 @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l2122-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l21221-{$p['id']}"]) @attr(['href' => $p['url']])>@startMarker('output', "scontent-r2k1111r3k112l21221o1-{$p['id']}"){{ $p['title'] }}@endMarker('output', "scontent-r2k1111r3k112l21221o1-{$p['id']}")</a></h3>
-                                    <p @class([$__VIEW_ID__ . "-scontent-r2k1111r3k112l2123-{$p['id']}"])>@startMarker('output', "scontent-r2k1111r3k112l2123o1-{$p['id']}"){{ $p['excerpt'] }}@endMarker('output', "scontent-r2k1111r3k112l2123o1-{$p['id']}")</p>
+<article @class([$__VIEW_ID__ . "-scontent-r2k111122l21-{$p['id']}", 'y360-latest'])>
+                                <a @class([$__VIEW_ID__ . "-scontent-r2k111122l211-{$p['id']}"]) @attr(['href' => $p['author_url']])><img @class([$__VIEW_ID__ . "-scontent-r2k111122l2111-{$p['id']}", 'y360-avatar-sm']) @attr(['src' => $p['avatar'], 'alt' => $p['author_name']])></a>
+                                <div @class([$__VIEW_ID__ . "-scontent-r2k111122l212-{$p['id']}"])>
+                                    <small @class([$__VIEW_ID__ . "-scontent-r2k111122l2121-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k111122l21211-{$p['id']}"]) @attr(['href' => $p['author_url']])>@startMarker('output', "scontent-r2k111122l21211o1-{$p['id']}"){{ $p['author_name'] }}@endMarker('output', "scontent-r2k111122l21211o1-{$p['id']}")</a> · @startMarker('output', "scontent-r2k111122l2121o1-{$p['id']}"){{ $p['time_label'] }}@endMarker('output', "scontent-r2k111122l2121o1-{$p['id']}")</small>
+                                    <h3 @class([$__VIEW_ID__ . "-scontent-r2k111122l2122-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k111122l21221-{$p['id']}"]) @attr(['href' => $p['url']])>@startMarker('output', "scontent-r2k111122l21221o1-{$p['id']}"){{ $p['title'] }}@endMarker('output', "scontent-r2k111122l21221o1-{$p['id']}")</a></h3>
+                                    <p @class([$__VIEW_ID__ . "-scontent-r2k111122l2123-{$p['id']}"])>@startMarker('output', "scontent-r2k111122l2123o1-{$p['id']}"){{ $p['excerpt'] }}@endMarker('output', "scontent-r2k111122l2123o1-{$p['id']}")</p>
                                 </div>
                             </article>
 @endforeach
-@endMarker('reactive', 'scontent-r2k1111r3k112l2')
+@endMarker('reactive', 'scontent-r2k111122l2')
+                            @startMarker('reactive', 'scontent-r2k111122r3', ['stateKey' => ['latestPosts', 'showWelcome'], 'type' => 'if'])
+                            @if($showWelcome && count($latestPosts) > 0)
+<p @class([$__VIEW_ID__ . '-scontent-r2k111122r3k11']) @attr(['style' => 'text-align:right;margin:8px 0 0;'])><a @class([$__VIEW_ID__ . '-scontent-r2k111122r3k111']) @attr(['href' => '/cong-dong'])>Xem thêm »</a></p>
+@endif
+@endMarker('reactive', 'scontent-r2k111122r3')
                         </div>
                     </section>
-@endif
-@endMarker('reactive', 'scontent-r2k1111r3')
                 </div>
 
                 <aside @class([$__VIEW_ID__ . '-scontent-r2k1112'])>

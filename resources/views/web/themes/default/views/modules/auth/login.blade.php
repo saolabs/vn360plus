@@ -6,7 +6,7 @@
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.auth.login_title') . ' — ' . $__site['general']['website_name'])
     @block('content')
-        <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box']) @attr(['style' => 'max-width:460px;margin:16px auto;'])>
+        <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box', 'y360-classic-write', 'y360-auth'])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])>
                 <span @class([$__VIEW_ID__ . '-scontent-111'])>{{ trans('y360.auth.submit_login') }}</span>
             </div>
@@ -37,7 +37,7 @@
                         <label @class([$__VIEW_ID__ . '-scontent-12142']) @attr(['for' => 'remember-field'])>{{ trans('y360.auth.remember') }}</label>
                         <a @class([$__VIEW_ID__ . '-scontent-12143']) @attr(['href' => '/quen-mat-khau'])>Quên mật khẩu?</a>
                     </div>
-                    <div @class([$__VIEW_ID__ . '-scontent-1215']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1215', 'y360-auth-actions'])>
                         <button @class([$__VIEW_ID__ . '-scontent-12151', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_login') }}</button>
                         <span @class([$__VIEW_ID__ . '-scontent-12152'])>{{ trans('y360.auth.no_account') }} <a @class([$__VIEW_ID__ . '-scontent-121521']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a></span>
                     </div>

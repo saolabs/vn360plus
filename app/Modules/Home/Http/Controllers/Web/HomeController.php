@@ -132,6 +132,7 @@ class HomeController extends WebController
             ...$this->pageMeta('y360.nav.home', true),
             ...$page,
             'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 4),
+            'latestPosts' => array_slice($page['latestPosts'], 0, 5),
             'hotTopics' => [],
             'themeSamples' => collect($this->themeGallery->all())->take(6)
                 ->map(fn (array $t) => ['slug' => $t['slug'], 'name' => $t['name']])->all(),

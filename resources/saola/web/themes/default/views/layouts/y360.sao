@@ -49,7 +49,7 @@
                             <div class="y360-navgroup">
                                 <a class="y360-nav-home" href="/">{{ trans('y360.nav.home') }}</a>
                                 <div class="y360-menu">
-                                    <a href="{{ count(authUser) > 0 ? '/' + authUser['username'] : '/dang-nhap' }}">Blog của tôi <i aria-hidden="true">▾</i></a>
+                                    <a href="{{ count(authUser) > 0 ? '/' + authUser['username'] : '/cai-dat-blog' }}">Blog của tôi <i aria-hidden="true">▾</i></a>
                                     <div #if="count(authUser) > 0" class="y360-submenu">
                                         <a href="/">Cập nhật</a>
                                         <a href="/">Đổi câu blast</a>
@@ -79,7 +79,7 @@
                                     </div>
                                 </div>
                                 <div class="y360-menu">
-                                    <a href="{{ count(authUser) > 0 ? '/' + authUser['username'] + '/album' : '/dang-nhap' }}">Hình ảnh <i aria-hidden="true">▾</i></a>
+                                    <a href="{{ count(authUser) > 0 ? '/' + authUser['username'] + '/album' : '/cai-dat-blog/quan-ly-album' }}">Hình ảnh <i aria-hidden="true">▾</i></a>
                                     <div #if="count(authUser) > 0" class="y360-submenu">
                                         <a href="/{{ authUser['username'] }}/album">Tải ảnh</a>
                                         <a href="/cai-dat-blog/quan-ly-album">Quản lý album</a>
@@ -168,4 +168,4 @@
     @endblock
 </template>
 
-<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zf">
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zi">

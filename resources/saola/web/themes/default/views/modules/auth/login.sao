@@ -13,7 +13,7 @@
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.auth.login_title') + ' — ' + __site['general']['website_name'])
     @block('content')
-        <section class="y360-box" style="max-width:460px;margin:16px auto;">
+        <section class="y360-box y360-classic-write y360-auth">
             <div class="y360-box-head">
                 <span>{{ trans('y360.auth.submit_login') }}</span>
             </div>
@@ -36,7 +36,7 @@
                         <label for="remember-field">{{ trans('y360.auth.remember') }}</label>
                         <a href="/quen-mat-khau">Quên mật khẩu?</a>
                     </div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                    <div class="y360-auth-actions">
                         <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_login') }}</button>
                         <span>{{ trans('y360.auth.no_account') }} <a href="/dang-ky">{{ trans('y360.nav.register') }}</a></span>
                     </div>

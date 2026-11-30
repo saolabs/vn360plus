@@ -318,7 +318,7 @@
                         </div>
                     </section>
 
-                    <section #if="!showWelcome" class="y360-box">
+                    <section class="y360-box">
                         <div class="y360-box-head"><span>Bài mới nhất</span></div>
                         <div class="y360-box-body">
                             <p #if="count(latestPosts) === 0">Chưa có bài viết nào.</p>
@@ -330,6 +330,7 @@
                                     <p>{{ p['excerpt'] }}</p>
                                 </div>
                             </article>
+                            <p #if="showWelcome && count(latestPosts) > 0" style="text-align:right;margin:8px 0 0;"><a href="/cong-dong">Xem thêm »</a></p>
                         </div>
                     </section>
                 </div>

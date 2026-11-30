@@ -7,7 +7,7 @@
     @section('meta:title', trans('y360.auth.register_title') . ' — ' . $__site['general']['website_name'])
     @section('meta:description', 'Đăng ký miễn phí để có blog cá nhân của riêng bạn.')
     @block('content')
-        <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box']) @attr(['style' => 'max-width:500px;margin:16px auto;'])>
+        <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box', 'y360-classic-write', 'y360-auth'])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])>
                 <span @class([$__VIEW_ID__ . '-scontent-111'])>{{ trans('y360.auth.submit_register') }}</span>
             </div>
@@ -46,12 +46,11 @@
                         <label @class([$__VIEW_ID__ . '-scontent-12161']) @attr(['for' => 'reg-password-confirm'])>{{ trans('y360.auth.password_confirmation') }}</label>
                         <input @class([$__VIEW_ID__ . '-scontent-12162', 'y360-input']) @attr(['id' => 'reg-password-confirm', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'minlength' => '8', 'maxlength' => '255', 'autocomplete' => 'new-password'])>
                     </div>
-                    <div @class([$__VIEW_ID__ . '-scontent-1217']) @attr(['style' => 'display:flex;align-items:center;justify-content:space-between;gap:12px;'])>
+                    <div @class([$__VIEW_ID__ . '-scontent-1217', 'y360-auth-actions'])>
                         <button @class([$__VIEW_ID__ . '-scontent-12171', 'y360-btn']) @attr(['type' => 'submit'])>{{ trans('y360.auth.submit_register') }}</button>
                         <span @class([$__VIEW_ID__ . '-scontent-12172'])>{{ trans('y360.auth.has_account') }} <a @class([$__VIEW_ID__ . '-scontent-121721']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a></span>
                     </div>
                 </form>
-                <p @class([$__VIEW_ID__ . '-scontent-122', 'y360-agree'])>Khi tạo tài khoản, bạn đồng ý với <a @class([$__VIEW_ID__ . '-scontent-1221']) @attr(['href' => '/dieu-khoan'])>Điều khoản dịch vụ</a> và <a @class([$__VIEW_ID__ . '-scontent-1222']) @attr(['href' => '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>.</p>
                 @startMarker('reactive', 'scontent-12r2', ['stateKey' => ['googleLogin'], 'type' => 'if'])
                 @if($googleLogin)
 <div @class([$__VIEW_ID__ . '-scontent-12r2k11'])>
@@ -62,6 +61,7 @@
                 </div>
 @endif
 @endMarker('reactive', 'scontent-12r2')
+                <p @class([$__VIEW_ID__ . '-scontent-122', 'y360-agree'])>Khi tạo tài khoản, bạn đồng ý với <a @class([$__VIEW_ID__ . '-scontent-1221']) @attr(['href' => '/dieu-khoan'])>Điều khoản dịch vụ</a> và <a @class([$__VIEW_ID__ . '-scontent-1222']) @attr(['href' => '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>.</p>
             </div>
         </section>
     @endblock

@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261130zf')
+@addCssLink('/static/saola/y360.css?v=20261130zi')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')
@@ -65,7 +65,7 @@
                             <div @class([$__VIEW_ID__ . '-sshell-112111', 'y360-navgroup'])>
                                 <a @class([$__VIEW_ID__ . '-sshell-1121111', 'y360-nav-home']) @attr(['href' => '/'])>{{ trans('y360.nav.home') }}</a>
                                 <div @class([$__VIEW_ID__ . '-sshell-1121112', 'y360-menu'])>
-                                    <a @class([$__VIEW_ID__ . '-sshell-11211121']) @attr(['href' => count($authUser) > 0 ? '/' . $authUser['username'] : '/dang-nhap'])>Blog của tôi <i @class([$__VIEW_ID__ . '-sshell-112111211']) @attr(['aria-hidden' => 'true'])>▾</i></a>
+                                    <a @class([$__VIEW_ID__ . '-sshell-11211121']) @attr(['href' => count($authUser) > 0 ? '/' . $authUser['username'] : '/cai-dat-blog'])>Blog của tôi <i @class([$__VIEW_ID__ . '-sshell-112111211']) @attr(['aria-hidden' => 'true'])>▾</i></a>
                                     @startMarker('reactive', 'sshell-1121112r1', ['stateKey' => ['authUser'], 'type' => 'if'])
                                     @if(count($authUser) > 0)
 <div @class([$__VIEW_ID__ . '-sshell-1121112r1k11', 'y360-submenu'])>
@@ -108,7 +108,7 @@
                                     </div>
                                 </div>
                                 <div @class([$__VIEW_ID__ . '-sshell-1121114', 'y360-menu'])>
-                                    <a @class([$__VIEW_ID__ . '-sshell-11211141']) @attr(['href' => count($authUser) > 0 ? '/' . $authUser['username'] . '/album' : '/dang-nhap'])>Hình ảnh <i @class([$__VIEW_ID__ . '-sshell-112111411']) @attr(['aria-hidden' => 'true'])>▾</i></a>
+                                    <a @class([$__VIEW_ID__ . '-sshell-11211141']) @attr(['href' => count($authUser) > 0 ? '/' . $authUser['username'] . '/album' : '/cai-dat-blog/quan-ly-album'])>Hình ảnh <i @class([$__VIEW_ID__ . '-sshell-112111411']) @attr(['aria-hidden' => 'true'])>▾</i></a>
                                     @startMarker('reactive', 'sshell-1121114r1', ['stateKey' => ['authUser'], 'type' => 'if'])
                                     @if(count($authUser) > 0)
 <div @class([$__VIEW_ID__ . '-sshell-1121114r1k11', 'y360-submenu'])>

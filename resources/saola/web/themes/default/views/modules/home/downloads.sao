@@ -22,6 +22,7 @@
                         <a href="{{ app['releases'] }}" target="_blank" rel="noopener">Mọi phiên bản trên GitHub</a>
                     </p>
 
+                    <div class="y360-dl-block">
                     <h2>Tải từ VN 360plus</h2>
                     <p #if="count(app['files']) === 0">Bộ cài chưa có trên máy chủ này. Bạn tải ở trang phiên bản trên GitHub.</p>
                     <table #else>
@@ -32,8 +33,9 @@
                             </tr>
                         </tbody>
                     </table>
+                    </div>
 
-                    <div #if="count(app['files']) > 0">
+                    <div #if="count(app['files']) > 0" class="y360-dl-block y360-dl-install">
                         <h2>Cài bằng một lệnh</h2>
                         <p>macOS và Linux, dán vào Terminal:</p>
                         <pre><code>{{ app['shellCommand'] }}</code></pre>

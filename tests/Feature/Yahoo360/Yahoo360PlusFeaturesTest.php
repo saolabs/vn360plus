@@ -93,7 +93,9 @@ test('folders CRUD, filtering, highlighted posts, JSON AST XSS escaping, and blo
     // Report endpoint + protected island presence + CSP header
     expect($showRes->headers->get('Content-Security-Policy'))
         ->toContain("object-src 'none'")
-        ->toContain('https://www.youtube-nocookie.com');
+        ->toContain('https://www.youtube-nocookie.com')
+        ->toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com")
+        ->toContain('https://*.google-analytics.com');
 
     $this->postJson('/ast_blogger/bao-cao', [
         'reason' => 'spam',

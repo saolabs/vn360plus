@@ -27,18 +27,22 @@ class SecurityHeadersMiddleware
         $hotScript = $isHot ? ' http://127.0.0.1:5173 http://localhost:5173' : '';
         $hotConnect = $isHot ? ' http://127.0.0.1:5173 http://localhost:5173 ws://127.0.0.1:5173 ws://localhost:5173' : '';
 
+        // Google Tag Manager và GA4 (mã dán ở Admin → Thiết lập), theo hướng dẫn CSP của Google.
+        $gtm = 'https://www.googletagmanager.com';
+        $gaConnect = 'https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';
+
         $csp = implode('; ', [
             "default-src 'self'",
             "object-src 'none'",
             "base-uri 'self'",
             "frame-ancestors 'self'",
-            'frame-src \'self\' https://open.spotify.com https://w.soundcloud.com https://www.youtube-nocookie.com',
+            'frame-src \'self\' https://open.spotify.com https://w.soundcloud.com https://www.youtube-nocookie.com '.$gtm,
             "img-src 'self' data: blob: https:",
             "media-src 'self' blob:",
             "font-src 'self' data:",
             "style-src 'self' 'unsafe-inline'{$hotScript}",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'{$hotScript}",
-            "connect-src 'self'{$hotConnect}",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' {$gtm}{$hotScript}",
+            "connect-src 'self' {$gaConnect}{$hotConnect}",
         ]);
 
         if (! $response->headers->has('Content-Security-Policy')) {

@@ -1,0 +1,48 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    apps: Array<Record<string, any>> = []
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Tải về — ' + __site['general']['website_name'])
+    @section('meta:description', 'Tải Buzz! Messenger và Retro Browser cho macOS, Windows và Linux.')
+    @block('content')
+        <div class="y360-downloads">
+            <section #foreach="apps as app" #key="app['slug']" class="y360-box y360-legal" id="{{ app['slug'] }}">
+                <div class="y360-box-head"><span>{{ app['name'] }} {{ app['version'] }}</span></div>
+                <div class="y360-box-body">
+                    <p>{{ app['description'] }}</p>
+                    <p>
+                        <a href="{{ app['github'] }}" target="_blank" rel="noopener">Mã nguồn trên GitHub</a> ·
+                        <a href="{{ app['releases'] }}" target="_blank" rel="noopener">Mọi phiên bản trên GitHub</a>
+                    </p>
+
+                    <h2>Tải từ VN 360plus</h2>
+                    <p #if="count(app['files']) === 0">Bộ cài chưa có trên máy chủ này. Bạn tải ở trang phiên bản trên GitHub.</p>
+                    <table #else>
+                        <tbody>
+                            <tr #foreach="app['files'] as file" #key="file['name']">
+                                <td>{{ file['label'] }}</td>
+                                <td><a href="{{ file['url'] }}" download>Tải về ({{ file['size'] }})</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div #if="count(app['files']) > 0">
+                        <h2>Cài bằng một lệnh</h2>
+                        <p>macOS và Linux, dán vào Terminal:</p>
+                        <pre><code>{{ app['shellCommand'] }}</code></pre>
+                        <p>Windows, dán vào PowerShell:</p>
+                        <pre><code>{{ app['powershellCommand'] }}</code></pre>
+                        <p><em>Bộ cài chưa được ký bằng chứng chỉ của Apple hay Microsoft. Lệnh trên kiểm mã SHA-256 rồi cài, nên macOS không chặn bằng Gatekeeper. Chỉ chạy lệnh lấy từ trang này; bạn có thể mở <a href="/install.sh" download>install.sh</a> hoặc <a href="/install.ps1" download>install.ps1</a> để đọc trước. Nếu tải tệp bằng trình duyệt mà macOS chặn, vào System Settings → Privacy &amp; Security → Open Anyway.</em></p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    @endblock
+</template>

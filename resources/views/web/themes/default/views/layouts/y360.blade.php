@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261130zu')
+@addCssLink('/static/saola/y360.css?v=20261201b')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')
@@ -165,6 +165,9 @@
                                         <a @class([$__VIEW_ID__ . '-sshell-112111522']) @attr(['href' => '/nhom'])>Nhóm sở thích</a>
                                         <a @class([$__VIEW_ID__ . '-sshell-112111523']) @attr(['href' => '/danh-gia'])>Đánh giá</a>
                                     </div>
+                                </div>
+                                <div @class([$__VIEW_ID__ . '-sshell-1121116', 'y360-menu'])>
+                                    <a @class([$__VIEW_ID__ . '-sshell-11211161']) @attr(['href' => '/tai-ve'])>Tải về</a>
                                 </div>
                             </div>
                         </nav>

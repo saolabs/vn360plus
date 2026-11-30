@@ -64,3 +64,18 @@ Artisan::command('y360:role {username} {role : admin, editor hoặc none}', func
     return 0;
 })->purpose('Cấp hoặc gỡ vai trò quản trị cho một tài khoản');
 
+
+Artisan::command('y360:downloads:sync', function () {
+    $failed = 0;
+    foreach (array_keys(config('downloads.apps')) as $slug) {
+        try {
+            $this->info("{$slug}: ".\App\Support\Downloads::sync($slug));
+        } catch (\Throwable $e) {
+            // Bản đã chép trước đó vẫn dùng được.
+            $this->error("{$slug}: {$e->getMessage()}");
+            $failed = 1;
+        }
+    }
+
+    return $failed;
+})->purpose('Chép bộ cài mới nhất từ GitHub về trang Tải về');

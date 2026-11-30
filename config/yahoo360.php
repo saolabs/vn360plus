@@ -4,7 +4,7 @@ return [
     // Blog nằm ngay gốc (/ten-blog) nên mọi đường dẫn hệ thống phải có tên ở đây
     // (tests/Feature/Yahoo360/RootUrlTest.php kiểm tra điều này theo danh sách route).
     'reserved_usernames' => [
-        'cong-dong', 'thong-bao', 'blast-tra-loi', 'anh-binh-luan', 'nhom', 'nhom-chu-de', 'nhom-tra-loi', 'danh-gia', 'loi-gioi-thieu', 'dieu-khoan', 'chinh-sach-bao-mat', 'quen-mat-khau', 'dat-lai-mat-khau', 'broadcasting', 'kho-giao-dien', 'huong-dan-css', '_saola', 'sanctum', 'saola', 'sw.js', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt',
+        'cong-dong', 'tai-ve', 'install.sh', 'install.ps1', 'thong-bao', 'blast-tra-loi', 'anh-binh-luan', 'nhom', 'nhom-chu-de', 'nhom-tra-loi', 'danh-gia', 'loi-gioi-thieu', 'dieu-khoan', 'chinh-sach-bao-mat', 'quen-mat-khau', 'dat-lai-mat-khau', 'broadcasting', 'kho-giao-dien', 'huong-dan-css', '_saola', 'sanctum', 'saola', 'sw.js', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'apple-touch-icon.png', 'robots.txt',
         'sitemap.xml', 'index.php', 'landing.html', 'brand-preview.html', 'reload-dev.js', 'hot', 'build', 'vendor', 'docs',
         'admin', 'api', 'app', 'auth', 'ban-be', 'bao-cao', 'binh-luan', 'blast', 'blog',
         'cai-dat', 'cai-dat-blog', 'dang-ky', 'dang-ky-google', 'dang-nhap', 'dang-xuat', 'docs', 'feed', 'friends',

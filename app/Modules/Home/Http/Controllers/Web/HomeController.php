@@ -2,6 +2,7 @@
 
 namespace App\Modules\Home\Http\Controllers\Web;
 
+use App\Support\Downloads;
 use App\Support\SiteSettings;
 use App\Http\Controllers\WebController;
 use App\Modules\Blast\Models\Blast;
@@ -139,6 +140,11 @@ class HomeController extends WebController
         ], 'community');
     }
 
+    public function downloads(Request $request): View|JsonResponse
+    {
+        return $this->staticPage($request, 'downloads', ['apps' => Downloads::page()]);
+    }
+
     public function terms(Request $request): View|JsonResponse
     {
         return $this->staticPage($request, 'terms');
@@ -149,7 +155,7 @@ class HomeController extends WebController
         return $this->staticPage($request, 'privacy');
     }
 
-    private function staticPage(Request $request, string $view): View|JsonResponse
+    private function staticPage(Request $request, string $view, array $data = []): View|JsonResponse
     {
         $viewer = $request->user();
 
@@ -158,6 +164,7 @@ class HomeController extends WebController
             'authUser' => $viewer?->toSummaryArray() ?? [],
             'csrfToken' => csrf_token(),
             'flashNotice' => (string) session('status', ''),
+            ...$data,
         ], $view);
     }
 

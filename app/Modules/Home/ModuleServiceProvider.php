@@ -53,6 +53,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
             ->group(function ($module) {
                 $module->get('/', 'index')->name('index')->viewModule('community');
                 $module->get('/cong-dong', 'community')->name('community')->viewModule('community');
+                $module->get('/tai-ve', 'downloads')->name('downloads')->viewModule('downloads');
                 $module->get('/dieu-khoan', 'terms')->name('terms')->viewModule('terms');
                 $module->get('/chinh-sach-bao-mat', 'privacy')->name('privacy')->viewModule('privacy');
                 $module->get('/thong-bao', 'notices')->middleware('session.auth')->name('notices')->viewModule('notices');

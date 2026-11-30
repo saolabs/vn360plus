@@ -101,6 +101,9 @@
                                         <a href="/danh-gia">Đánh giá</a>
                                     </div>
                                 </div>
+                                <div class="y360-menu">
+                                    <a href="/tai-ve">Tải về</a>
+                                </div>
                             </div>
                         </nav>
                         <form class="y360-search y360-homesearch" method="get" action="/cong-dong" role="search">
@@ -166,4 +169,4 @@
     @endblock
 </template>
 
-<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zu">
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261201b">

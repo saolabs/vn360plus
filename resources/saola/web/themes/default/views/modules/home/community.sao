@@ -398,35 +398,42 @@
                 </aside>
             </div>
 
-            <nav #if="showWelcome" class="y360-linkhub" aria-label="Khám phá">
-                <div>
-                    <strong>Cùng trên 360plus</strong>
-                    <ul>
-                        <li><a href="/">Trang chủ 360plus</a></li>
-                        <li><a href="/dang-nhap">Blog của tôi</a></li>
-                        <li><a href="/viet-bai">Viết blog</a></li>
-                        <li><a href="/cong-dong">Mạng lưới blog</a></li>
-                        <li><a href="/ban-be">Kết nối</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <strong>Khám phá</strong>
-                    <ul>
-                        <li><a href="/nhom">Nhóm sở thích</a></li>
-                        <li><a href="/danh-gia">Đánh giá</a></li>
-                        <li><a href="/kho-giao-dien">Kho giao diện</a></li>
-                    </ul>
-                    <a class="y360-linkhub-all" href="/cong-dong">Tất cả blog trên 360plus</a>
-                </div>
-                <div>
-                    <strong>Dịch vụ nổi bật</strong>
-                    <ul>
-                        <li><a href="/dang-ky">Đăng ký</a></li>
-                        <li><a href="/dang-nhap">Đăng nhập</a></li>
-                        <li><a href="/quen-mat-khau">Quên mật khẩu</a></li>
-                    </ul>
-                </div>
-            </nav>
         </div>
+
+        <!-- Khối liên kết cuối trang chủ, cho cả khách lẫn thành viên. -->
+        <nav #if="showWelcome || showDashboard" class="y360-linkhub" aria-label="Khám phá">
+            <div>
+                <strong>Cùng trên 360plus</strong>
+                <ul>
+                    <li><a href="/">Trang chủ 360plus</a></li>
+                    <li><a href="{{ count(authUser) > 0 ? '/' + authUser['username'] : '/dang-nhap' }}">Blog của tôi</a></li>
+                    <li><a href="/viet-bai">Viết blog</a></li>
+                    <li><a href="/cong-dong">Mạng lưới blog</a></li>
+                    <li><a href="/ban-be">Kết nối</a></li>
+                </ul>
+            </div>
+            <div>
+                <strong>Khám phá</strong>
+                <ul>
+                    <li><a href="/nhom">Nhóm sở thích</a></li>
+                    <li><a href="/danh-gia">Đánh giá</a></li>
+                    <li><a href="/kho-giao-dien">Kho giao diện</a></li>
+                </ul>
+                <a class="y360-linkhub-all" href="/cong-dong">Tất cả blog trên 360plus</a>
+            </div>
+            <div>
+                <strong>Dịch vụ nổi bật</strong>
+                <ul #if="count(authUser) > 0">
+                    <li><a href="/cai-dat">Cài đặt trang</a></li>
+                    <li><a href="/tin-nhan">Tin nhắn</a></li>
+                    <li><a href="/cai-dat#doi-mat-khau">Đổi mật khẩu</a></li>
+                </ul>
+                <ul #else>
+                    <li><a href="/dang-ky">Đăng ký</a></li>
+                    <li><a href="/dang-nhap">Đăng nhập</a></li>
+                    <li><a href="/quen-mat-khau">Quên mật khẩu</a></li>
+                </ul>
+            </div>
+        </nav>
     @endblock
 </template>

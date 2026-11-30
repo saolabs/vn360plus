@@ -626,40 +626,52 @@
                 </aside>
             </div>
 
-            @startMarker('reactive', 'scontent-r2k11r3', ['stateKey' => ['showWelcome'], 'type' => 'if'])
-            @if($showWelcome)
-<nav @class([$__VIEW_ID__ . '-scontent-r2k11r3k11', 'y360-linkhub']) @attr(['aria-label' => 'Khám phá'])>
-                <div @class([$__VIEW_ID__ . '-scontent-r2k11r3k111'])>
-                    <strong @class([$__VIEW_ID__ . '-scontent-r2k11r3k1111'])>Cùng trên 360plus</strong>
-                    <ul @class([$__VIEW_ID__ . '-scontent-r2k11r3k1112'])>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11121'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k111211']) @attr(['href' => '/'])>Trang chủ 360plus</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11122'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k111221']) @attr(['href' => '/dang-nhap'])>Blog của tôi</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11123'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k111231']) @attr(['href' => '/viet-bai'])>Viết blog</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11124'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k111241']) @attr(['href' => '/cong-dong'])>Mạng lưới blog</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11125'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k111251']) @attr(['href' => '/ban-be'])>Kết nối</a></li>
-                    </ul>
-                </div>
-                <div @class([$__VIEW_ID__ . '-scontent-r2k11r3k112'])>
-                    <strong @class([$__VIEW_ID__ . '-scontent-r2k11r3k1121'])>Khám phá</strong>
-                    <ul @class([$__VIEW_ID__ . '-scontent-r2k11r3k1122'])>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11221'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k112211']) @attr(['href' => '/nhom'])>Nhóm sở thích</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11222'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k112221']) @attr(['href' => '/danh-gia'])>Đánh giá</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11223'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k112231']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a></li>
-                    </ul>
-                    <a @class([$__VIEW_ID__ . '-scontent-r2k11r3k1123', 'y360-linkhub-all']) @attr(['href' => '/cong-dong'])>Tất cả blog trên 360plus</a>
-                </div>
-                <div @class([$__VIEW_ID__ . '-scontent-r2k11r3k113'])>
-                    <strong @class([$__VIEW_ID__ . '-scontent-r2k11r3k1131'])>Dịch vụ nổi bật</strong>
-                    <ul @class([$__VIEW_ID__ . '-scontent-r2k11r3k1132'])>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11321'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k113211']) @attr(['href' => '/dang-ky'])>Đăng ký</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11322'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k113221']) @attr(['href' => '/dang-nhap'])>Đăng nhập</a></li>
-                        <li @class([$__VIEW_ID__ . '-scontent-r2k11r3k11323'])><a @class([$__VIEW_ID__ . '-scontent-r2k11r3k113231']) @attr(['href' => '/quen-mat-khau'])>Quên mật khẩu</a></li>
-                    </ul>
-                </div>
-            </nav>
-@endif
-@endMarker('reactive', 'scontent-r2k11r3')
         </div>
 @endif
 @endMarker('reactive', 'scontent-r2')
+
+        <!-- Khối liên kết cuối trang chủ, cho cả khách lẫn thành viên. -->
+        @startMarker('reactive', 'scontent-r3', ['stateKey' => ['showDashboard', 'showWelcome'], 'type' => 'if'])
+        @if($showWelcome || $showDashboard)
+<nav @class([$__VIEW_ID__ . '-scontent-r3k11', 'y360-linkhub']) @attr(['aria-label' => 'Khám phá'])>
+            <div @class([$__VIEW_ID__ . '-scontent-r3k111'])>
+                <strong @class([$__VIEW_ID__ . '-scontent-r3k1111'])>Cùng trên 360plus</strong>
+                <ul @class([$__VIEW_ID__ . '-scontent-r3k1112'])>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11121'])><a @class([$__VIEW_ID__ . '-scontent-r3k111211']) @attr(['href' => '/'])>Trang chủ 360plus</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11122'])><a @class([$__VIEW_ID__ . '-scontent-r3k111221']) @attr(['href' => count($authUser) > 0 ? '/' . $authUser['username'] : '/dang-nhap'])>Blog của tôi</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11123'])><a @class([$__VIEW_ID__ . '-scontent-r3k111231']) @attr(['href' => '/viet-bai'])>Viết blog</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11124'])><a @class([$__VIEW_ID__ . '-scontent-r3k111241']) @attr(['href' => '/cong-dong'])>Mạng lưới blog</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11125'])><a @class([$__VIEW_ID__ . '-scontent-r3k111251']) @attr(['href' => '/ban-be'])>Kết nối</a></li>
+                </ul>
+            </div>
+            <div @class([$__VIEW_ID__ . '-scontent-r3k112'])>
+                <strong @class([$__VIEW_ID__ . '-scontent-r3k1121'])>Khám phá</strong>
+                <ul @class([$__VIEW_ID__ . '-scontent-r3k1122'])>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11221'])><a @class([$__VIEW_ID__ . '-scontent-r3k112211']) @attr(['href' => '/nhom'])>Nhóm sở thích</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11222'])><a @class([$__VIEW_ID__ . '-scontent-r3k112221']) @attr(['href' => '/danh-gia'])>Đánh giá</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k11223'])><a @class([$__VIEW_ID__ . '-scontent-r3k112231']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a></li>
+                </ul>
+                <a @class([$__VIEW_ID__ . '-scontent-r3k1123', 'y360-linkhub-all']) @attr(['href' => '/cong-dong'])>Tất cả blog trên 360plus</a>
+            </div>
+            <div @class([$__VIEW_ID__ . '-scontent-r3k113'])>
+                <strong @class([$__VIEW_ID__ . '-scontent-r3k1131'])>Dịch vụ nổi bật</strong>
+                @startMarker('reactive', 'scontent-r3k113r1', ['stateKey' => ['authUser'], 'type' => 'if'])
+                @if(count($authUser) > 0)
+<ul @class([$__VIEW_ID__ . '-scontent-r3k113r1k11'])>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k113r1k111'])><a @class([$__VIEW_ID__ . '-scontent-r3k113r1k1111']) @attr(['href' => '/cai-dat'])>Cài đặt trang</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k113r1k112'])><a @class([$__VIEW_ID__ . '-scontent-r3k113r1k1121']) @attr(['href' => '/tin-nhan'])>Tin nhắn</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k113r1k113'])><a @class([$__VIEW_ID__ . '-scontent-r3k113r1k1131']) @attr(['href' => '/cai-dat#doi-mat-khau'])>Đổi mật khẩu</a></li>
+                </ul>
+                @else
+<ul @class([$__VIEW_ID__ . '-scontent-r3k113r1k21'])>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k113r1k211'])><a @class([$__VIEW_ID__ . '-scontent-r3k113r1k2111']) @attr(['href' => '/dang-ky'])>Đăng ký</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k113r1k212'])><a @class([$__VIEW_ID__ . '-scontent-r3k113r1k2121']) @attr(['href' => '/dang-nhap'])>Đăng nhập</a></li>
+                    <li @class([$__VIEW_ID__ . '-scontent-r3k113r1k213'])><a @class([$__VIEW_ID__ . '-scontent-r3k113r1k2131']) @attr(['href' => '/quen-mat-khau'])>Quên mật khẩu</a></li>
+                </ul>
+@endif
+@endMarker('reactive', 'scontent-r3k113r1')
+            </div>
+        </nav>
+@endif
+@endMarker('reactive', 'scontent-r3')
     @endblock

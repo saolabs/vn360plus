@@ -140,5 +140,5 @@ it('shows members their own numbers, news on their blog and people to meet', fun
         ->and(array_column($data['myPosts'], 'title'))->toBe(['Bài Của Tôi'])
         ->and(array_column($data['latestPosts'], 'title'))->not->toContain('Bài Của Tôi');
 
-    $this->actingAs($me)->get('/')->assertOk()->assertSee('Mới trên blog của bạn')->assertSee('Ghé đọc nè')->assertDontSee('y360-linkhub', false);
+    $this->actingAs($me)->get('/')->assertOk()->assertSee('Mới trên blog của bạn')->assertSee('Ghé đọc nè')->assertSee('y360-linkhub', false)->assertSee('href="/tin-nhan"', false);
 });

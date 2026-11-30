@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261130zq')
+@addCssLink('/static/saola/y360.css?v=20261130zr')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')
@@ -59,8 +59,8 @@
 <a @class([$__VIEW_ID__ . '-sshell-1112r4k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r4')
-                        <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
-                        <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a>
                     </div>
                 </div>
                 <div @class([$__VIEW_ID__ . '-sshell-112', 'y360-menubar'])>
@@ -166,10 +166,6 @@
                                         <a @class([$__VIEW_ID__ . '-sshell-112111523']) @attr(['href' => '/danh-gia'])>Đánh giá</a>
                                     </div>
                                 </div>
-                            </div>
-                            <div @class([$__VIEW_ID__ . '-sshell-112112', 'y360-navgroup', 'is-extra'])>
-                                <a @class([$__VIEW_ID__ . '-sshell-1121121']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a>
-                                <a @class([$__VIEW_ID__ . '-sshell-1121122']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn</a>
                             </div>
                         </nav>
                         <form @class([$__VIEW_ID__ . '-sshell-11212', 'y360-search', 'y360-homesearch']) @attr(['method' => 'get', 'action' => '/cong-dong', 'role' => 'search'])>

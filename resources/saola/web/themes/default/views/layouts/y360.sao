@@ -39,8 +39,8 @@
                         <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn</a>
                         <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
                         <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
-                        <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách bảo mật</a>
-                        <a href="{{ __site.general.terms_url !== '' ? __site.general.terms_url : '/dieu-khoan' }}">Điều khoản dịch vụ</a>
+                        <a href="/huong-dan-css">Hướng dẫn</a>
+                        <a href="/kho-giao-dien">Kho giao diện</a>
                     </div>
                 </div>
                 <div class="y360-menubar">
@@ -101,10 +101,6 @@
                                         <a href="/danh-gia">Đánh giá</a>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="y360-navgroup is-extra">
-                                <a href="/kho-giao-dien">Kho giao diện</a>
-                                <a href="/huong-dan-css">Hướng dẫn</a>
                             </div>
                         </nav>
                         <form class="y360-search y360-homesearch" method="get" action="/cong-dong" role="search">
@@ -170,4 +166,4 @@
     @endblock
 </template>
 
-<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zq">
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zr">

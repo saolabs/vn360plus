@@ -1689,7 +1689,6 @@ a:hover { text-decoration: underline; }
   .y360-shell .y360-menubar { background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-radius: 0 0 6px 6px; }
   .y360-shell .y360-menubar .y360-nav { align-items: stretch; gap: 10px; padding: 0; }
   .y360-navgroup { display: flex; align-items: stretch; }
-  .y360-navgroup.is-extra { border-left: 1px solid #151516; box-shadow: inset 1px 0 rgba(255, 255, 255, .1); padding-left: 1px; }
   .y360-shell .y360-topbar .y360-nav .y360-navgroup > a, .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu > a { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 10px; border: 0; border-right: 1px solid #1c1c1e; border-radius: 0; box-shadow: inset -1px 0 rgba(255, 255, 255, .08); background: none; color: #e4e4e6; font-size: 12px; font-weight: 400; line-height: 14px; text-shadow: 0 1px 1px #000; white-space: nowrap; }
   .y360-shell .y360-topbar .y360-nav .y360-navgroup > a:hover, .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu:hover > a, .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu > a:focus-visible { background: none; color: #ffd36a; text-decoration: none; }
   .y360-shell .y360-topbar .y360-nav .y360-navgroup > a[aria-current="page"], .y360-shell .y360-topbar .y360-nav .y360-navgroup > .y360-menu > a[aria-current="page"] { background: none; color: #fff; font-weight: 700; }

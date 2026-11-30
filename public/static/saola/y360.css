@@ -1705,6 +1705,7 @@ a:hover { text-decoration: underline; }
 
 /* Đăng nhập, đăng ký, quên mật khẩu: bố cục và khung của trang chủ (y360-welcome), biểu mẫu bên trong khung tím */
 .y360-shell .y360-auth .y360-box-body { padding: 14px 18px; }
+.y360-auth p + form { margin-top: 14px; }
 .y360-auth-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .y360-welcome .y360-auth a.y360-google { color: #3c4043; }
 .y360-auth .y360-remember { display: flex; align-items: center; gap: 8px; }

@@ -49,6 +49,7 @@ it('shows a logo uploaded in the admin to guests', function () {
 
 it('publishes the terms and privacy pages and links them from the footer', function () {
     $this->get('/cong-dong')->assertSee('href="/dieu-khoan"', false)->assertSee('href="/chinh-sach-bao-mat"', false);
+    $this->get('/gioi-thieu')->assertOk()->assertSee('Có gì ở VN 360plus')->assertSee('href="/gioi-thieu"', false);
     $this->get('/dieu-khoan')->assertOk()->assertSee('Những điều không được làm');
     $this->get('/chinh-sach-bao-mat')->assertOk()->assertSee('Đăng nhập bằng Google')->assertDontSee('noindex', false);
 });

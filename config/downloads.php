@@ -1,12 +1,51 @@
 <?php
 
 // Phần mềm ở trang /tai-ve. `y360:downloads:sync` chép bản phát hành mới nhất từ GitHub về đĩa public.
+// Hướng dẫn cài theo hệ điều hành ở trang chi tiết: `platforms`.
+// Khóa `files`: tệp đầu tiên của mỗi hệ điều hành là bản cho nút tải nhanh.
 // Khóa `files`: phần đuôi tên tệp => nhãn hiển thị. public/install.sh và install.ps1 chọn tệp theo cùng phần đuôi.
 return [
+    'platforms' => [
+        'mac' => ['name' => 'macOS', 'steps' => [
+            'Chọn tệp đúng máy: menu Apple → Giới thiệu về máy Mac này. Chip Apple M thì lấy bản Apple Silicon, chip Intel thì lấy bản Intel.',
+            'Mở tệp DMG rồi kéo ứng dụng vào thư mục Applications (bản ZIP: giải nén rồi kéo vào Applications).',
+            'Nếu macOS chặn mở: vào System Settings → Privacy & Security → Open Anyway.',
+        ]],
+        'windows' => ['name' => 'Windows', 'steps' => [
+            'Tải bộ cài .exe (dùng cho Windows 64-bit).',
+            'Mở tệp vừa tải. Nếu SmartScreen cảnh báo, chọn More info → Run anyway.',
+            'Làm theo hướng dẫn trên màn hình. Bản portable (nếu có) mở là chạy, không cần cài.',
+        ]],
+        'linux' => ['name' => 'Linux', 'steps' => [
+            'AppImage: cấp quyền chạy bằng chmod +x ten-tep.AppImage rồi mở. Nếu thiếu FUSE, cài gói libfuse2 (hoặc libfuse2t64).',
+            'Debian, Ubuntu: sudo apt install ./ten-tep.deb',
+            'Fedora, openSUSE (khi có bản RPM): sudo dnf install ./ten-tep.rpm',
+        ]],
+    ],
     'apps' => [
         'buzz-messenger' => [
             'name' => 'Buzz! Messenger',
             'repo' => 'saolabs/buzz-messenger',
+            'icon' => '/static/saola/apps/buzz-messenger.svg',
+            'features' => [
+                'Danh sách bạn bè có ảnh đại diện, tìm tên có dấu hoặc không dấu',
+                'Cửa sổ chat riêng cho từng người, gom thành tab khi muốn',
+                'BUZZ! rung cửa sổ, kèm âm báo tin nhắn quen thuộc',
+                '95 biểu tượng cảm xúc Yahoo như :)) =)) :-* >:D<',
+                '12 giao diện cổ điển, mặc định màu tím',
+                'Gửi ảnh, tệp bằng nút đính kèm hoặc kéo thả; chat nhóm',
+            ],
+            'screenshots' => [
+                ['src' => '/static/saola/apps/buzz-buddy-list.png', 'alt' => 'Danh sách bạn bè của Buzz! Messenger'],
+                ['src' => '/static/saola/apps/buzz-chat.png', 'alt' => 'Cửa sổ chat có biểu tượng cảm xúc và BUZZ!'],
+            ],
+            'usage' => [
+                'Mở ứng dụng và đăng nhập. Chọn Remember nếu muốn giữ thông tin cho lần sau.',
+                'Nếu đăng nhập bằng Facebook và được hỏi mã xác minh hoặc PIN, hoàn tất trong cửa sổ Messenger hiện ra.',
+                'Nhấp đúp một người trong danh sách bạn bè để mở cửa sổ chat.',
+                'Nhấn Enter để gửi, Shift + Enter để xuống dòng; bấm BUZZ! để rung cửa sổ.',
+            ],
+            'notes' => 'Bản macOS và Windows chưa ký số bằng chứng chỉ của Apple, Microsoft. Bản Windows và Linux chưa được chạy thử trên máy thật.',
             'description' => 'Ứng dụng nhắn tin trên máy tính theo phong cách Yahoo! Messenger: danh sách bạn, cửa sổ chat riêng, biểu tượng cảm xúc và BUZZ!',
             'files' => [
                 'mac-arm64.dmg' => 'macOS (Apple Silicon), bản DMG',
@@ -22,6 +61,22 @@ return [
         'retro-browser' => [
             'name' => 'Retro Browser',
             'repo' => 'saolabs/retro-browser',
+            'icon' => '/static/saola/apps/retro-browser.png',
+            'features' => [
+                'Khung cửa sổ, thanh công cụ, thẻ và nút điều hướng kiểu IE8',
+                'Nhiều thẻ, Back/Forward theo từng thẻ, Quick Tabs, mở lại thẻ vừa đóng',
+                'Favorites, thu phóng trang, in và ô tìm kiếm Google',
+                'Menu chuột phải cho thẻ, Favorites, thanh công cụ và nội dung trang',
+                'Ẩn hoặc hiện thanh công cụ, chỉnh cỡ giao diện',
+            ],
+            'screenshots' => [],
+            'usage' => [
+                'Gõ địa chỉ vào thanh địa chỉ (Ctrl/⌘ + L) rồi nhấn Enter.',
+                'Ctrl/⌘ + T mở thẻ mới, Ctrl/⌘ + W đóng thẻ, Ctrl/⌘ + Shift + T mở lại thẻ vừa đóng.',
+                'Ctrl/⌘ + D thêm trang vào Favorites, Ctrl/⌘ + R tải lại trang.',
+                'Trên Windows và Linux, phím tắt chỉ có tác dụng khi đang thao tác trên thanh công cụ.',
+            ],
+            'notes' => 'Trang web hiển thị bằng WebView của hệ điều hành. Bản Windows và Linux được dựng tự động, chưa chạy thử trên máy thật. Dự án không chính thức, không liên kết với Microsoft.',
             'description' => 'Trình duyệt trên máy tính mang giao diện Internet Explorer 8 của thời Windows XP.',
             'files' => [
                 'aarch64.dmg' => 'macOS (Apple Silicon), bản DMG',

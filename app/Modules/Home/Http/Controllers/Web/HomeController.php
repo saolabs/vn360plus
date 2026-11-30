@@ -142,7 +142,20 @@ class HomeController extends WebController
 
     public function downloads(Request $request): View|JsonResponse
     {
-        return $this->staticPage($request, 'downloads', ['apps' => Downloads::page()]);
+        return $this->staticPage($request, 'downloads', ['apps' => Downloads::page(Downloads::os((string) $request->userAgent()))]);
+    }
+
+    public function downloadApp(Request $request, string $slug): View|JsonResponse
+    {
+        abort_unless(array_key_exists($slug, config('downloads.apps')), 404);
+        $item = Downloads::app($slug, Downloads::os((string) $request->userAgent()));
+
+        return $this->staticPage($request, 'download-app', ['item' => $item, 'pageTitle' => 'Tải '.$item['name']]);
+    }
+
+    public function about(Request $request): View|JsonResponse
+    {
+        return $this->staticPage($request, 'about');
     }
 
     public function terms(Request $request): View|JsonResponse

@@ -1421,6 +1421,31 @@ a:hover { text-decoration: underline; }
 .y360-downloads td:last-child { text-align: right; white-space: nowrap; padding-right: 0; }
 .y360-downloads pre { margin: 4px 0 10px; padding: 9px 10px; background: #2b2b31; color: #f4f4f4; border: 1px solid #111; border-left: 4px solid #ffc021; border-radius: 4px; overflow-x: auto; user-select: all; font: 12px/1.5 Menlo, Consolas, monospace; }
 .y360-downloads pre code { color: inherit; background: none; }
+.y360-downloads ol { list-style: decimal; margin: 6px 0; padding-left: 22px; }
+.y360-dl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.y360-dl-grid > .y360-box { display: flex; flex-direction: column; min-width: 0; }
+.y360-downloads .y360-dl-card { flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 14px 10px; }
+.y360-dl-icon { width: 96px; height: 96px; object-fit: contain; flex: none; }
+.y360-dl-meta { color: #666; font-size: 12px; margin-top: 6px; }
+.y360-dl-desc { flex: 1; }
+.y360-dl-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 12px; }
+.y360-main a.y360-dl-button { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px; border: 1px solid #c88a00; border-radius: 6px; background: linear-gradient(#ffe27a, #ffc021); color: #3d2600; text-align: left; text-decoration: none; }
+.y360-main a.y360-dl-button:hover { background: #ffd24a; text-decoration: none; }
+.y360-dl-button strong { display: block; font-size: 14px; }
+.y360-dl-button small { display: block; font-size: 11px; }
+.y360-dl-button svg { flex: none; }
+.y360-dl-hero { display: flex; gap: 16px; align-items: flex-start; }
+.y360-dl-hero .y360-dl-actions { justify-content: flex-start; }
+.y360-dl-shots { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin: 10px 0; }
+.y360-dl-shots img { max-width: 100%; max-height: 420px; height: auto; border: 1px solid #ccc; }
+.y360-downloads td small { display: block; color: #777; font-size: 11px; overflow-wrap: anywhere; }
+.y360-dl-current { margin-left: 6px; padding: 1px 7px; border-radius: 8px; background: #ffc021; color: #3d2600; font-size: 11px; font-weight: 700; }
+@media (max-width: 720px) {
+  .y360-dl-grid { grid-template-columns: minmax(0, 1fr); }
+  .y360-dl-actions { flex-direction: column; align-self: stretch; }
+  .y360-dl-hero { flex-direction: column; align-items: center; }
+  .y360-downloads td:last-child { white-space: normal; }
+}
 
 /* Chân trang theo thanh xám đậm của 360plus gốc: hàng liên kết ngăn bằng gạch đứng; dưới là bản quyền (trái) và nền tảng (phải).
    Nền riêng nên vẫn đọc được trên hình nền blog tự chọn. */

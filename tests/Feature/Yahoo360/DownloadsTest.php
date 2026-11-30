@@ -52,5 +52,16 @@ it('shows GitHub links before any sync and file links after it', function () {
     fakeRelease('v1', 'one');
     Downloads::sync('retro-browser');
     expect($page()['retro-browser']['files'][0]['url'])->toBe('/storage/downloads/retro-browser/v1/Retro-Browser_v1_aarch64.dmg');
-    $this->get('/tai-ve')->assertOk()->assertSee('install.sh | sh -s retro-browser', false);
+    $this->get('/tai-ve/retro-browser')->assertOk()->assertSee('install.sh | sh -s retro-browser', false);
+});
+
+it('offers the quick download matching the visitor and 404s unknown apps', function () {
+    fakeRelease('v1', 'one');
+    Downloads::sync('retro-browser');
+    $quick = fn (string $ua) => $this->getJson('/tai-ve/retro-browser', ['User-Agent' => $ua])->assertOk()->json('data.item.quick');
+
+    expect($quick('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)')[0]['platform'])->toBe('macOS')
+        ->and($quick('Mozilla/5.0 (Windows NT 10.0)'))->toBe([])
+        ->and($quick('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'))->toHaveCount(1);
+    $this->get('/tai-ve/khong-co')->assertNotFound();
 });

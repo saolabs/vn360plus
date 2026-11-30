@@ -63,30 +63,69 @@ class Downloads
         return $tag;
     }
 
-    /** Dữ liệu cho trang /tai-ve. Chưa đồng bộ thì chỉ còn liên kết GitHub. */
-    public static function page(): array
+    /** Hệ điều hành của người xem; rỗng nếu là điện thoại, máy tính bảng hoặc không rõ. */
+    public static function os(string $userAgent): string
     {
-        $apps = [];
-        foreach (config('downloads.apps') as $slug => $app) {
-            $release = json_decode((string) Storage::disk('public')->get("downloads/{$slug}/release.json"), true) ?: [];
-            $apps[] = [
-                'slug' => $slug,
-                'name' => $app['name'],
-                'description' => $app['description'],
-                'github' => "https://github.com/{$app['repo']}",
-                'releases' => "https://github.com/{$app['repo']}/releases",
-                'version' => (string) ($release['tag'] ?? ''),
-                'files' => array_map(fn (array $f) => [
-                    'name' => $f['name'],
-                    'label' => $f['label'],
-                    'size' => number_format($f['size'] / 1048576, 1, ',', '.').' MB',
-                    'url' => "/storage/downloads/{$slug}/{$release['tag']}/{$f['name']}",
-                ], $release['files'] ?? []),
-                'shellCommand' => 'curl -fsSL '.url('/install.sh')." | sh -s {$slug}",
-                'powershellCommand' => "\$env:VN360_APP='{$slug}'; irm ".url('/install.ps1').' | iex',
-            ];
-        }
+        return match (true) {
+            (bool) preg_match('/Android|iPhone|iPad|iPod/i', $userAgent) => '',
+            str_contains($userAgent, 'Windows') => 'windows',
+            str_contains($userAgent, 'Mac OS X') => 'mac',
+            str_contains($userAgent, 'Linux') => 'linux',
+            default => '',
+        };
+    }
 
-        return $apps;
+    /** Dữ liệu cho trang /tai-ve và trang chi tiết. Chưa đồng bộ thì chỉ còn liên kết GitHub. */
+    public static function page(string $os = ''): array
+    {
+        return array_map(fn (string $slug) => self::app($slug, $os), array_keys(config('downloads.apps')));
+    }
+
+    public static function app(string $slug, string $os = ''): array
+    {
+        $app = config("downloads.apps.{$slug}");
+        $release = json_decode((string) Storage::disk('public')->get("downloads/{$slug}/release.json"), true) ?: [];
+        $files = array_map(fn (array $f) => [
+            'name' => $f['name'],
+            'label' => $f['label'],
+            'os' => str_starts_with($f['label'], 'macOS') ? 'mac' : (str_starts_with($f['label'], 'Windows') ? 'windows' : 'linux'),
+            'size' => number_format($f['size'] / 1048576, 1, ',', '.').' MB',
+            'sha256' => $f['sha256'],
+            'url' => "/storage/downloads/{$slug}/{$release['tag']}/{$f['name']}",
+        ], $release['files'] ?? []);
+        $shell = 'curl -fsSL '.url('/install.sh')." | sh -s {$slug}";
+        $powershell = "\$env:VN360_APP='{$slug}'; irm ".url('/install.ps1').' | iex';
+
+        // Hệ điều hành của người xem đứng đầu.
+        $platforms = collect(config('downloads.platforms'))->map(fn (array $p, string $key) => [
+            ...$p,
+            'os' => $key,
+            'current' => $key === $os,
+            'files' => array_values(array_filter($files, fn (array $f) => $f['os'] === $key)),
+            'command' => $key === 'windows' ? $powershell : $shell,
+            'terminal' => $key === 'windows' ? 'PowerShell' : 'Terminal',
+        ])->sortByDesc('current')->values()->all();
+
+        return [
+            'slug' => $slug,
+            'name' => $app['name'],
+            'description' => $app['description'],
+            'icon' => $app['icon'],
+            'features' => $app['features'],
+            'screenshots' => $app['screenshots'],
+            'usage' => $app['usage'],
+            'notes' => $app['notes'],
+            'url' => "/tai-ve/{$slug}",
+            'github' => "https://github.com/{$app['repo']}",
+            'releases' => "https://github.com/{$app['repo']}/releases",
+            'version' => (string) ($release['tag'] ?? ''),
+            'files' => $files,
+            'platforms' => $platforms,
+            // Nút tải nhanh: một nút đúng máy; không nhận ra máy thì mỗi hệ điều hành một nút.
+            'quick' => array_values(array_map(
+                fn (array $p) => [...$p['files'][0], 'platform' => $p['name']],
+                array_filter($platforms, fn (array $p) => $p['files'] !== [] && ($os === '' || $p['current'])),
+            )),
+        ];
     }
 }

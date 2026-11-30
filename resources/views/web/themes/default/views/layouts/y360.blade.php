@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261201d')
+@addCssLink('/static/saola/y360.css?v=20261201e')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')
@@ -61,6 +61,7 @@
 @endMarker('reactive', 'sshell-1112r4')
                         <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn</a>
                         <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-11123']) @attr(['href' => '/gioi-thieu'])>Giới thiệu</a>
                     </div>
                 </div>
                 <div @class([$__VIEW_ID__ . '-sshell-112', 'y360-menubar'])>
@@ -273,36 +274,32 @@
                     <nav @class([$__VIEW_ID__ . '-sshell-1312', 'y360-footer-links']) @attr(['aria-label' => 'Liên kết cuối trang'])>
                         <a @class([$__VIEW_ID__ . '-sshell-13121']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách Quyền Riêng tư</a>
                         <a @class([$__VIEW_ID__ . '-sshell-13122']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản Sử dụng Dịch vụ</a>
+                        <a @class([$__VIEW_ID__ . '-sshell-13123']) @attr(['href' => $__site->general->about_url !== '' ? $__site->general->about_url : '/gioi-thieu'])>Giới thiệu</a>
                         @startMarker('reactive', 'sshell-1312r1', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->general->about_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r1k11']) @attr(['href' => $__site->general->about_url])>Giới thiệu</a>
+                        @if($__site->contact->facebook_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r1k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
 @endif
 @endMarker('reactive', 'sshell-1312r1')
                         @startMarker('reactive', 'sshell-1312r2', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->facebook_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r2k11']) @attr(['href' => $__site->contact->facebook_url, 'target' => '_blank', 'rel' => 'noopener'])>Facebook</a>
+                        @if($__site->contact->x_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r2k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
 @endif
 @endMarker('reactive', 'sshell-1312r2')
                         @startMarker('reactive', 'sshell-1312r3', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->x_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r3k11']) @attr(['href' => $__site->contact->x_url, 'target' => '_blank', 'rel' => 'noopener'])>X</a>
+                        @if($__site->contact->youtube_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r3k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
 @endif
 @endMarker('reactive', 'sshell-1312r3')
                         @startMarker('reactive', 'sshell-1312r4', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->youtube_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r4k11']) @attr(['href' => $__site->contact->youtube_url, 'target' => '_blank', 'rel' => 'noopener'])>YouTube</a>
+                        @if($__site->contact->linkedin_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r4k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
 @endif
 @endMarker('reactive', 'sshell-1312r4')
                         @startMarker('reactive', 'sshell-1312r5', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->linkedin_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r5k11']) @attr(['href' => $__site->contact->linkedin_url, 'target' => '_blank', 'rel' => 'noopener'])>LinkedIn</a>
+                        @if($__site->contact->tiktok_url !== '')
+<a @class([$__VIEW_ID__ . '-sshell-1312r5k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
 @endif
 @endMarker('reactive', 'sshell-1312r5')
-                        @startMarker('reactive', 'sshell-1312r6', ['stateKey' => [], 'type' => 'if'])
-                        @if($__site->contact->tiktok_url !== '')
-<a @class([$__VIEW_ID__ . '-sshell-1312r6k11']) @attr(['href' => $__site->contact->tiktok_url, 'target' => '_blank', 'rel' => 'noopener'])>TikTok</a>
-@endif
-@endMarker('reactive', 'sshell-1312r6')
                     </nav>
                     <div @class([$__VIEW_ID__ . '-sshell-1313', 'y360-footer-inner'])>
                         <!-- Bản quyền do server lọc (RichText) trước khi lưu. -->

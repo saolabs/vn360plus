@@ -54,6 +54,8 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
                 $module->get('/', 'index')->name('index')->viewModule('community');
                 $module->get('/cong-dong', 'community')->name('community')->viewModule('community');
                 $module->get('/tai-ve', 'downloads')->name('downloads')->viewModule('downloads');
+                $module->get('/tai-ve/{slug}', 'downloadApp')->name('downloads.app')->viewModule('download-app');
+                $module->get('/gioi-thieu', 'about')->name('about')->viewModule('about');
                 $module->get('/dieu-khoan', 'terms')->name('terms')->viewModule('terms');
                 $module->get('/chinh-sach-bao-mat', 'privacy')->name('privacy')->viewModule('privacy');
                 $module->get('/thong-bao', 'notices')->middleware('session.auth')->name('notices')->viewModule('notices');

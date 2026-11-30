@@ -1409,18 +1409,15 @@ a:hover { text-decoration: underline; }
 .y360-agree { margin: 12px 0 0; font-size: 12px; color: #5b6b7a; }
 .y360-legal ul { list-style: disc; margin: 6px 0; padding-left: 22px; }
 
-/* ===== Trang Tải về: khối viền tím, bên trong chia khối tím (tải tệp) và vàng (cài bằng lệnh) ===== */
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-downloads .y360-box { margin-bottom: 12px; border: 2px solid #80308d; border-radius: 8px; background: #fff; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-downloads .y360-box.y360-box.y360-box > .y360-box-head { background: linear-gradient(#b46dc0, #80308d); color: #fff; border: 0; font-size: 15px; padding: 8px 12px; margin: 0; }
-.y360-downloads .y360-box-body { padding: 10px; }
-.y360-downloads .y360-box-body > p { margin-bottom: 8px; }
-.y360-downloads .y360-dl-block { margin-top: 10px; padding: 0 10px 6px; border: 1px solid #c99ad3; border-radius: 6px; background: #faf4fc; }
-.y360-downloads .y360-dl-block h2 { margin: 0 -10px 6px; padding: 5px 10px; background: #f1e3f5; border-bottom: 1px solid #c99ad3; border-radius: 5px 5px 0 0; color: #6d2579; }
-.y360-downloads .y360-dl-install { border-color: #d9a520; background: #fffaea; }
-.y360-downloads .y360-dl-install h2 { background: #ffe690; border-color: #d9a520; color: #3a2600; }
+/* ===== Trang Tải về: khung như khối trang chủ (viền 7px cùng nền với đầu khung), ruột trắng.
+   Độ ưu tiên thấp hơn quy tắc thẻ phẳng trên điện thoại. ===== */
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-downloads .y360-box { margin-bottom: 12px; border: 0; border-radius: 8px; padding: 0 7px 7px; background: linear-gradient(#b979cd, #934e9e 36px) #934e9e; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-downloads .y360-box > .y360-box-head { background: none; border: 0; color: #fff; font-size: 15px; min-height: 31px; padding: 5px 7px; margin: 0; }
+.y360-downloads .y360-box-body { padding: 8px 10px; background: #fff; }
+.y360-downloads .y360-box-body p { margin-bottom: 8px; }
+.y360-downloads h2 { color: #7a2d87; }
 .y360-downloads table { width: 100%; border-collapse: collapse; }
-.y360-downloads td { padding: 5px 8px 5px 0; border-bottom: 1px dashed #d8bfe0; vertical-align: top; }
-.y360-downloads tr:last-child td { border-bottom: 0; }
+.y360-downloads td { padding: 5px 8px 5px 0; border-bottom: 1px dashed #ccc; vertical-align: top; }
 .y360-downloads td:last-child { text-align: right; white-space: nowrap; padding-right: 0; }
 .y360-downloads pre { margin: 4px 0 10px; padding: 9px 10px; background: #2b2b31; color: #f4f4f4; border: 1px solid #111; border-left: 4px solid #ffc021; border-radius: 4px; overflow-x: auto; user-select: all; font: 12px/1.5 Menlo, Consolas, monospace; }
 .y360-downloads pre code { color: inherit; background: none; }

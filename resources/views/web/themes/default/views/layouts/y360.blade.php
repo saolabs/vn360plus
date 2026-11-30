@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261130zr')
+@addCssLink('/static/saola/y360.css?v=20261130zu')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')

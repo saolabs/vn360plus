@@ -1212,7 +1212,14 @@ a:hover { text-decoration: underline; }
 
 /* ===== Kho giao diện, xem thử và trang hướng dẫn CSS ===== */
 .y360-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-.y360-gallery > .y360-box { margin: 0; }
+.y360-gallery > .y360-box { margin: 0; display: flex; flex-direction: column; }
+.y360-gallery + .y360-box { margin-top: 12px; }
+.y360-theme-card .y360-box-body { flex: 1; display: flex; flex-direction: column; }
+.y360-theme-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-top: auto; }
+.y360-shell .y360-theme-actions > .y360-btn { text-align: center; }
+.y360-shell .y360-theme-actions > .y360-btn:first-child { grid-column: 1 / -1; }
+#thu-css p { margin: 0 0 8px; }
+#thu-css textarea + p { margin: 10px 0 0; }
 .y360-theme-card h2 { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
 .y360-theme-card p { margin: 0 0 8px; min-height: 3em; }
 .y360-theme-card summary { cursor: pointer; margin-top: 8px; }
@@ -1222,7 +1229,6 @@ a:hover { text-decoration: underline; }
 .y360-theme-mock i { display: block; height: 12px; }
 .y360-theme-mock b { display: block; height: 6px; margin: 0 8px; border-radius: 3px; background: #c9c9c9; }
 .y360-theme-mock b:first-of-type { width: 55%; }
-.y360-theme-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .y360-textarea.y360-code { font-family: Consolas, "Courier New", monospace; }
 .y360-preview-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 10px; margin-bottom: 10px; background: #fff6cc; border: 1px solid #d9a600; border-radius: 4px; color: #3a2e00; font: 13px Arial, sans-serif; }
 .y360-preview-bar > span { margin-right: auto; }
@@ -1478,8 +1484,8 @@ a:hover { text-decoration: underline; }
 /* Trang chung theo ảnh chụp trang chủ 360plus: khung viền dày, cột phụ viền xám */
 /* Trang chức năng: khung phẳng, viền mảnh, không bo tròn lớn, không gradient. */
 .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box { border: 1px solid #d9d9de; border-radius: 2px; background: #fff; overflow: hidden; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box > .y360-box-head { background: #f1f1f3; color: #333; border: 0; border-bottom: 1px solid #d9d9de; font-size: 14px; padding: 7px 10px; margin: 0 0 4px; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box > .y360-box-head a { color: #333; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box > .y360-box-head { background: linear-gradient(#8e8e8e, #6d6d6d); color: #fff; border: 0; border-bottom: 1px solid #5c5c5c; font-size: 14px; padding: 7px 10px; margin: 0 0 4px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-box > .y360-box-head a { color: #fff; }
 .y360-shell:not(:has(#blog-canvas)):not(:has(.y360-welcome, .y360-home, .y360-subtabs)) .y360-main .y360-btn:not(.y360-btn-secondary, .y360-btn-danger),
 .y360-shell:not(:has(#blog-canvas)):not(:has(.y360-welcome, .y360-home, .y360-subtabs)) .y360-main .y360-tab-link.is-active { background: #ffc83d; }
 .y360-shell:not(:has(#blog-canvas)):not(:has(.y360-welcome, .y360-home, .y360-subtabs)) .y360-main :is(.y360-btn.y360-btn-secondary, .y360-gbtn, .y360-mini-btn, .y360-tab-link:not(.is-active)) { background: #f4f4f5; }

@@ -22,7 +22,7 @@
         "mews/purifier": "^3.4",
         "saola/admin": "0.1.0-alpha.16",
         "saola/compiler": "^3.10.0",
-        "saola/core": "^2.13.1",
+        "saola/core": "^2.13.2",
         "saola/permission": "^0.2"
     },
     "require-dev": {

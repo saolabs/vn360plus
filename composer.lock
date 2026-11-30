@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "43605331fcc05e5f9a4459740da66b39",
+    "content-hash": "0695040c5a29a2451e2a5c05b3a84ed7",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -4798,16 +4798,16 @@
         },
         {
             "name": "saola/core",
-            "version": "v2.13.1",
+            "version": "v2.13.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/saolabs/core.git",
-                "reference": "4e9c1e43834067245d9511038721a19e0b7c6d84"
+                "reference": "086bff938b6c6e4df625eedd4a5600c181bba94f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/saolabs/core/zipball/4e9c1e43834067245d9511038721a19e0b7c6d84",
-                "reference": "4e9c1e43834067245d9511038721a19e0b7c6d84",
+                "url": "https://api.github.com/repos/saolabs/core/zipball/086bff938b6c6e4df625eedd4a5600c181bba94f",
+                "reference": "086bff938b6c6e4df625eedd4a5600c181bba94f",
                 "shasum": ""
             },
             "require": {
@@ -4861,9 +4861,9 @@
             "description": "Saola — Laravel Core Library for building reactive full-stack applications",
             "support": {
                 "issues": "https://github.com/saolabs/core/issues",
-                "source": "https://github.com/saolabs/core/tree/v2.13.1"
+                "source": "https://github.com/saolabs/core/tree/v2.13.2"
             },
-            "time": "2026-11-18T17:54:50+00:00"
+            "time": "2026-11-26T13:48:21+00:00"
         },
         {
             "name": "saola/permission",
@@ -11419,5 +11419,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.9.0"
 }

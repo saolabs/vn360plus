@@ -4,7 +4,7 @@ import faces from './emoticons.json';
  * Bảng mặt cười Yahoo! Messenger hiện dưới ô đang gõ: bấm hình để chèn mã (":)", "=))"…).
  * Server đổi mã thành ảnh khi hiển thị (App\\Support\\Emoticons dùng chung bảng mã).
  */
-const TARGETS = 'textarea[name="content"], #y360-block-list textarea, #y360-editor-area';
+const TARGETS = 'textarea[name="content"], #y360-block-list textarea, #y360-editor-area, [data-chat-input]';
 
 function insert(field: HTMLElement, code: string): void {
     field.focus();

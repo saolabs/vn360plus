@@ -7,6 +7,7 @@ import { bindCopyButtons } from './services/CopyButtons';
 import { bindEmoticons } from './services/Emoticons';
 import { bindWidgets } from './services/Widgets';
 import { loginRedirect } from './services/LoginRedirect';
+import { mountChatPage } from './services/ChatPage';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -102,6 +103,7 @@ export default defineBundle({
             persistentAudioDock.syncFromDom();
             portalLayoutEditor.mount();
             blockEditor.mount();
+            mountChatPage();
             initThemeStudio();
             // Menu "Đổi theme", "Thêm module", "Dàn trang lại" mở trang blog kèm ?dlg=…: bật sẵn hộp thoại.
             const wanted = new URLSearchParams(location.search).get('dlg');

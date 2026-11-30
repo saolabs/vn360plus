@@ -117,7 +117,8 @@ class ChatController extends ApiController
     private function actor(Request $request): User
     {
         $user = $request->user();
-        abort_unless($user instanceof User && $user->tokenCan(self::ABILITY), 403);
+        // Không có mã truy cập nghĩa là phiên web (/tin-nhan); có mã thì mã phải có quyền chat.
+        abort_unless($user instanceof User && ($user->currentAccessToken() === null || $user->tokenCan(self::ABILITY)), 403);
 
         return $user;
     }

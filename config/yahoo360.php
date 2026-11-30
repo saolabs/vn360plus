@@ -9,7 +9,7 @@ return [
         'admin', 'api', 'app', 'auth', 'ban-be', 'bao-cao', 'binh-luan', 'blast', 'blog',
         'cai-dat', 'cai-dat-blog', 'dang-ky', 'dang-nhap', 'dang-xuat', 'docs', 'feed', 'friends',
         'guestbook', 'home', 'login', 'logout', 'media', 'profile', 'register', 'rss', 'settings',
-        'static', 'storage', 'system', 'theme.css', 'u', 'up', 'user', 'users', 'viet-bai', 'yeu-thich',
+        'static', 'storage', 'system', 'theme.css', 'u', 'up', 'user', 'users', 'tin-nhan', 'viet-bai', 'yeu-thich',
     ],
 
     'themes' => [

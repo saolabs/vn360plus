@@ -13,40 +13,47 @@
     @section('html:lang', 'vi')
     @section('meta:title', trans('y360.auth.login_title') + ' — ' + __site['general']['website_name'])
     @block('content')
-        <section class="y360-box y360-classic-write y360-auth">
-            <div class="y360-box-head">
-                <span>{{ trans('y360.auth.submit_login') }}</span>
+        <div class="y360-community y360-welcome">
+            <div>
+                <section class="y360-box y360-auth">
+                    <div class="y360-box-head">
+                        <span>{{ trans('y360.auth.submit_login') }}</span>
+                    </div>
+                    <div class="y360-box-body">
+                        <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                            <div #foreach="formErrors as err">{{ err }}</div>
+                        </div>
+                        <form method="post" action="/dang-nhap">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <div class="y360-field">
+                                <label for="login-field">{{ trans('y360.auth.login_label') }}</label>
+                                <input id="login-field" class="y360-input" name="login" type="text" value="{{ oldLogin }}" required autocomplete="username">
+                            </div>
+                            <div class="y360-field">
+                                <label for="password-field">{{ trans('y360.auth.password') }}</label>
+                                <input id="password-field" class="y360-input" name="password" type="password" required autocomplete="current-password">
+                            </div>
+                            <div class="y360-field y360-remember">
+                                <input id="remember-field" type="checkbox" name="remember" value="1">
+                                <label for="remember-field">{{ trans('y360.auth.remember') }}</label>
+                                <a href="/quen-mat-khau">Quên mật khẩu?</a>
+                            </div>
+                            <div class="y360-auth-actions">
+                                <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_login') }}</button>
+                                <span>{{ trans('y360.auth.no_account') }} <a href="/dang-ky">{{ trans('y360.nav.register') }}</a></span>
+                            </div>
+                        </form>
+                        <div #if="googleLogin">
+                            <div class="y360-or">hoặc</div>
+                            @include(__base__ + 'components.google-button', {label: 'Đăng nhập bằng Google'})
+                            <p class="y360-agree">Khi tiếp tục bằng Google, bạn đồng ý với <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
+                        </div>
+                    </div>
+                </section>
             </div>
-            <div class="y360-box-body">
-                <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
-                    <div #foreach="formErrors as err">{{ err }}</div>
-                </div>
-                <form method="post" action="/dang-nhap">
-                    <input type="hidden" name="_token" value="{{ csrfToken }}">
-                    <div class="y360-field">
-                        <label for="login-field">{{ trans('y360.auth.login_label') }}</label>
-                        <input id="login-field" class="y360-input" name="login" type="text" value="{{ oldLogin }}" required autocomplete="username">
-                    </div>
-                    <div class="y360-field">
-                        <label for="password-field">{{ trans('y360.auth.password') }}</label>
-                        <input id="password-field" class="y360-input" name="password" type="password" required autocomplete="current-password">
-                    </div>
-                    <div class="y360-field y360-remember">
-                        <input id="remember-field" type="checkbox" name="remember" value="1">
-                        <label for="remember-field">{{ trans('y360.auth.remember') }}</label>
-                        <a href="/quen-mat-khau">Quên mật khẩu?</a>
-                    </div>
-                    <div class="y360-auth-actions">
-                        <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_login') }}</button>
-                        <span>{{ trans('y360.auth.no_account') }} <a href="/dang-ky">{{ trans('y360.nav.register') }}</a></span>
-                    </div>
-                </form>
-                <div #if="googleLogin">
-                    <div class="y360-or">hoặc</div>
-                    @include(__base__ + 'components.google-button', {label: 'Đăng nhập bằng Google'})
-                    <p class="y360-agree">Khi tiếp tục bằng Google, bạn đồng ý với <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
-                </div>
-            </div>
-        </section>
+            <aside>
+                @include(__base__ + 'components.auth-aside', {showLogin: false})
+            </aside>
+        </div>
     @endblock
 </template>

@@ -81,7 +81,7 @@
                                 <img class="y360-avatar-sm" src="{{ friend['avatar_url'] }}" alt="">
                                 <div>
                                     <div><a href="{{ friend['profile_url'] }}"><strong>{{ friend['display_name'] }}</strong></a> ({{ '@' + friend['username'] }}) <span #if="friend['online']" class="y360-online">Đang trực tuyến</span></div>
-                                    <div style="font-size:12px;"><a href="/{{ friend['username'] }}/blog">Xem Blog</a></div>
+                                    <div style="font-size:12px;"><a href="/{{ friend['username'] }}/blog">Xem Blog</a> · <a href="/tin-nhan?voi={{ friend['username'] }}">Nhắn tin</a></div>
                                 </div>
                             </div>
                             <div class="y360-friend-actions">

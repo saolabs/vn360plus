@@ -1577,6 +1577,10 @@ a:hover { text-decoration: underline; }
   .y360-navbtn[aria-expanded="true"] { background: rgba(255, 255, 255, .14); }
   .y360-shell .y360-topbar:not(.is-menu-open) :is(.y360-greeting, .y360-toplinks, .y360-menubar) { display: none; }
   .y360-shell .y360-greeting, .y360-shell .y360-toplinks { order: 3; flex: 1 1 100%; justify-content: flex-start; margin: 0; font-size: 13px; line-height: 2; }
+  /* vạch «|» rớt đầu dòng khi liên kết xuống hàng: trên điện thoại chỉ ngăn bằng khoảng cách */
+  .y360-shell .y360-toplinks { column-gap: 18px; }
+  .y360-shell .y360-toplinks > * + *::before { content: none; }
+  .y360-shell .y360-topbar.platform-protected-island.is-menu-open { z-index: 100 !important; } /* trên thanh nhạc (90) */
   .y360-shell .y360-menubar .y360-search { display: flex; gap: 8px; padding: 10px 14px; background: #f4f4f6; }
   .y360-shell .y360-search :is(select, input, button) { height: 40px; border-radius: 10px; font-size: 14px; }
   .y360-shell .y360-topbar .y360-search input { flex: 1; width: auto; min-width: 0; border: 1px solid #ccc; }
@@ -1699,15 +1703,67 @@ a:hover { text-decoration: underline; }
   .y360-shell .y360-topbar .y360-nav .y360-submenu a:hover, .y360-shell .y360-topbar .y360-nav .y360-submenu a:focus-visible { background: #e8e8f6; color: #1a1a9a; }
 }
 
-/* Đăng nhập, đăng ký: dùng kiểu biểu mẫu «Tạo blog của riêng bạn» (y360-classic-write), thêm chỗ cho ô nhớ, gợi ý và hàng nút */
-.y360-auth { max-width: 620px; margin: 16px auto; }
+/* Đăng nhập, đăng ký, quên mật khẩu: bố cục và khung của trang chủ (y360-welcome), biểu mẫu bên trong khung tím */
+.y360-shell .y360-auth .y360-box-body { padding: 14px 18px; }
 .y360-auth-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.y360-shell:not(:has(#blog-canvas)) .y360-auth form > .y360-field.y360-remember { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 0; }
-.y360-shell:not(:has(#blog-canvas)) .y360-auth form > .y360-field.y360-remember > * { margin: 0; padding: 0; background: none; text-align: left; }
-.y360-shell:not(:has(#blog-canvas)) .y360-auth form > .y360-field.y360-remember > a { margin-left: auto; }
+.y360-welcome .y360-auth a.y360-google { color: #3c4043; }
+.y360-auth .y360-remember { display: flex; align-items: center; gap: 8px; }
+.y360-auth .y360-remember > * { margin: 0; }
+.y360-auth .y360-remember > a { margin-left: auto; }
+.y360-welcome aside .y360-hero-join { gap: 10px; padding: 12px; text-align: center; line-height: 1.5; }
 @media (min-width: 721px) {
-  .y360-shell:not(:has(#blog-canvas)) .y360-auth form > .y360-field:has(> small) > label { grid-row: span 2; }
-  .y360-shell:not(:has(#blog-canvas)) .y360-auth form > .y360-field > small { grid-column: 2; margin-top: -4px; }
-  .y360-shell:not(:has(#blog-canvas)) .y360-auth form > .y360-field.y360-remember { padding-left: 152px; }
-  .y360-auth-actions { padding: 0 10px 0 152px; }
+  .y360-auth form > .y360-field:not(.y360-remember) { display: grid; grid-template-columns: 130px minmax(0, 1fr); column-gap: 12px; align-items: center; }
+  .y360-auth form > .y360-field:not(.y360-remember) > label { margin: 0; }
+  .y360-auth form > .y360-field > small { grid-column: 2; margin-top: 4px; }
+  .y360-auth form > .y360-remember, .y360-auth-actions { padding-left: 142px; }
+}
+
+/* Thanh nhạc nổi ở góc dưới: chừa chỗ trong chân trang để không che dòng cuối */
+body:has(> .y360-audio-dock:not([style*="display: none"])) .y360-footer .y360-footer-card { padding-bottom: 64px; }
+
+/* ===== Tin nhắn: danh sách bạn bên trái, hội thoại bên phải ===== */
+.y360-chat { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 10px; align-items: stretch; --chat-h: clamp(360px, calc(100vh - 300px), 640px); }
+.y360-chat > * { min-width: 0; }
+.y360-chat .y360-box { margin-bottom: 0; }
+.y360-shell .y360-chat .y360-box-body { display: flex; flex-direction: column; gap: 8px; height: var(--chat-h); padding: 8px; }
+.y360-chat-friends, .y360-chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.y360-chat-friend { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 6px; border: 0; border-bottom: 1px solid #eee; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.y360-chat-friend:hover { background: #f5eef7; }
+.y360-chat-friend.is-active { background: #ead9ef; }
+.y360-chat-face { position: relative; flex: none; }
+.y360-chat-face img { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
+.y360-chat-face.is-online::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #31a24c; }
+.y360-chat-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.y360-chat-who > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.y360-chat-who small { color: #777; }
+.y360-chat-friend.is-unread small { color: #222; font-weight: 700; }
+.y360-chat-unread { flex: none; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #d9352c; color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.y360-chat .y360-box-head { gap: 8px; }
+.y360-chat .y360-box-head [data-chat-title] { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.y360-chat-back { display: none; padding: 0 8px; border: 0; background: none; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+.y360-chat-log { display: flex; flex-direction: column; gap: 4px; padding: 4px; }
+.y360-chat-log > :first-child { margin-top: auto; }
+.y360-chat-msg { display: flex; flex-direction: column; align-self: flex-start; max-width: min(75%, 460px); padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: #efeff2; color: #222; }
+.y360-chat-msg span { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
+.y360-chat-msg time { align-self: flex-end; font-size: 10px; opacity: .65; }
+.y360-chat-msg.is-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #8e4a9b; color: #fff; }
+.y360-chat-msg.is-buzz span { font-weight: 700; color: #d9352c; }
+.y360-chat-msg.is-mine.is-buzz span { color: #ffe066; }
+.y360-chat-day, .y360-chat-seen { margin: 6px 0; color: #888; font-size: 11px; text-align: center; }
+.y360-chat-seen { margin: 0; text-align: right; }
+.y360-chat-older { align-self: center; border: 0; background: none; color: #1d7bd6; font: inherit; cursor: pointer; }
+.y360-chat-error { margin: 0; color: #b91c1c; }
+.y360-chat-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
+.y360-chat .y360-chat-form .y360-emo { display: none; order: -1; flex: 1 1 100%; margin: 0; }
+.y360-chat.show-faces .y360-chat-form .y360-emo { display: flex; }
+.y360-chat-form[hidden] { display: none; }
+.y360-chat-form textarea { flex: 1; min-width: 0; min-height: 36px; max-height: 110px; resize: vertical; }
+.y360-chat.is-buzzed > div { animation: y360-buzz .5s linear 2; }
+@keyframes y360-buzz { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+@media (prefers-reduced-motion: reduce) { .y360-chat.is-buzzed > div { animation: none; } }
+@media (max-width: 720px) {
+  .y360-chat { grid-template-columns: minmax(0, 1fr); --chat-h: calc(100dvh - 170px); }
+  .y360-chat > div, .y360-chat.is-open > aside { display: none; }
+  .y360-chat.is-open > div { display: block; }
+  .y360-chat-back { display: inline-block; }
 }

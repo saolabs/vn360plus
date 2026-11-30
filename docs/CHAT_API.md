@@ -68,3 +68,13 @@ Giao thức Pusher (Laravel Reverb). Dùng `pusher-js` hoặc WebSocket thuần.
 | 404 | Không phải bạn bè (hoặc không có người này) |
 | 422 | Dữ liệu không hợp lệ, hoặc đăng nhập sai |
 | 429 | Gửi quá nhanh |
+
+Giới hạn mỗi phút, tính riêng cho từng việc và dùng chung giữa ứng dụng với trang web `/tin-nhan`: danh sách bạn 120, đọc tin 240, gửi 60, đánh dấu đã đọc 120.
+
+## Trang web
+
+`/tin-nhan` dùng cùng dữ liệu qua `/tin-nhan/du-lieu/friends…` (phiên đăng nhập + CSRF, cùng định dạng). Quy ước chung để hai bên hiển thị giống nhau:
+
+- `type: "buzz"` hiện chữ `BUZZ!!!` và rung cửa sổ.
+- Mặt cười gửi dạng mã Yahoo! Messenger trong `body` (`:)`, `:))`…); mỗi bên tự đổi thành ảnh.
+- Chỉ gọi `read` khi cửa sổ đang được người dùng sử dụng.

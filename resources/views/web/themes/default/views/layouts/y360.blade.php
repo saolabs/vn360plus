@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261130zi')
+@addCssLink('/static/saola/y360.css?v=20261130zn')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')
@@ -45,15 +45,20 @@
 @endif
 @endMarker('reactive', 'sshell-1112r1')
                         @startMarker('reactive', 'sshell-1112r2', ['stateKey' => ['authUser'], 'type' => 'if'])
-                        @if(count($authUser) === 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r2k11']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a>
+                        @if(count($authUser) > 0)
+<a @class([$__VIEW_ID__ . '-sshell-1112r2k11']) @attr(['href' => '/tin-nhan'])>Tin nhắn</a>
 @endif
 @endMarker('reactive', 'sshell-1112r2')
                         @startMarker('reactive', 'sshell-1112r3', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) === 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r3k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
+<a @class([$__VIEW_ID__ . '-sshell-1112r3k11']) @attr(['href' => '/dang-nhap'])>{{ trans('y360.nav.login') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r3')
+                        @startMarker('reactive', 'sshell-1112r4', ['stateKey' => ['authUser'], 'type' => 'if'])
+                        @if(count($authUser) === 0)
+<a @class([$__VIEW_ID__ . '-sshell-1112r4k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
+@endif
+@endMarker('reactive', 'sshell-1112r4')
                         <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => $__site->general->privacy_policy_url !== '' ? $__site->general->privacy_policy_url : '/chinh-sach-bao-mat'])>Chính sách bảo mật</a>
                         <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => $__site->general->terms_url !== '' ? $__site->general->terms_url : '/dieu-khoan'])>Điều khoản dịch vụ</a>
                     </div>
@@ -123,34 +128,39 @@
                                     <div @class([$__VIEW_ID__ . '-sshell-11211152', 'y360-submenu'])>
                                         @startMarker('reactive', 'sshell-11211152r1', ['stateKey' => ['authUser'], 'type' => 'if'])
                                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-11211152r1k11']) @attr(['href' => '/ban-be'])>Ai kết mình</a>
+<a @class([$__VIEW_ID__ . '-sshell-11211152r1k11']) @attr(['href' => '/tin-nhan'])>Tin nhắn</a>
 @endif
 @endMarker('reactive', 'sshell-11211152r1')
                                         @startMarker('reactive', 'sshell-11211152r2', ['stateKey' => ['authUser'], 'type' => 'if'])
                                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-11211152r2k11']) @attr(['href' => '/'.($authUser['username']).'#mod-mod_favorite_blogs'])>Blog ưa thích</a>
+<a @class([$__VIEW_ID__ . '-sshell-11211152r2k11']) @attr(['href' => '/ban-be'])>Ai kết mình</a>
 @endif
 @endMarker('reactive', 'sshell-11211152r2')
                                         @startMarker('reactive', 'sshell-11211152r3', ['stateKey' => ['authUser'], 'type' => 'if'])
                                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-11211152r3k11']) @attr(['href' => '/'.($authUser['username']).'#mod-mod_visitors'])>Khách mới vào</a>
+<a @class([$__VIEW_ID__ . '-sshell-11211152r3k11']) @attr(['href' => '/'.($authUser['username']).'#mod-mod_favorite_blogs'])>Blog ưa thích</a>
 @endif
 @endMarker('reactive', 'sshell-11211152r3')
                                         @startMarker('reactive', 'sshell-11211152r4', ['stateKey' => ['authUser'], 'type' => 'if'])
                                         @if(count($authUser) > 0)
-<hr @class([$__VIEW_ID__ . '-sshell-11211152r4k11'])>
+<a @class([$__VIEW_ID__ . '-sshell-11211152r4k11']) @attr(['href' => '/'.($authUser['username']).'#mod-mod_visitors'])>Khách mới vào</a>
 @endif
 @endMarker('reactive', 'sshell-11211152r4')
                                         @startMarker('reactive', 'sshell-11211152r5', ['stateKey' => ['authUser'], 'type' => 'if'])
                                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-11211152r5k11']) @attr(['href' => '/ban-be'])>Sổ đen</a>
+<hr @class([$__VIEW_ID__ . '-sshell-11211152r5k11'])>
 @endif
 @endMarker('reactive', 'sshell-11211152r5')
                                         @startMarker('reactive', 'sshell-11211152r6', ['stateKey' => ['authUser'], 'type' => 'if'])
                                         @if(count($authUser) > 0)
-<hr @class([$__VIEW_ID__ . '-sshell-11211152r6k11'])>
+<a @class([$__VIEW_ID__ . '-sshell-11211152r6k11']) @attr(['href' => '/ban-be'])>Sổ đen</a>
 @endif
 @endMarker('reactive', 'sshell-11211152r6')
+                                        @startMarker('reactive', 'sshell-11211152r7', ['stateKey' => ['authUser'], 'type' => 'if'])
+                                        @if(count($authUser) > 0)
+<hr @class([$__VIEW_ID__ . '-sshell-11211152r7k11'])>
+@endif
+@endMarker('reactive', 'sshell-11211152r7')
                                         <a @class([$__VIEW_ID__ . '-sshell-112111521']) @attr(['href' => '/cong-dong'])>Mạng lưới blog</a>
                                         <a @class([$__VIEW_ID__ . '-sshell-112111522']) @attr(['href' => '/nhom'])>Nhóm sở thích</a>
                                         <a @class([$__VIEW_ID__ . '-sshell-112111523']) @attr(['href' => '/danh-gia'])>Đánh giá</a>

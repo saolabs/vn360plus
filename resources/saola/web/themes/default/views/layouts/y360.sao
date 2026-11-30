@@ -36,6 +36,7 @@
                     </div>
                     <div class="y360-toplinks">
                         <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}">Trang chủ Blog</a>
+                        <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn</a>
                         <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
                         <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
                         <a href="{{ __site.general.privacy_policy_url !== '' ? __site.general.privacy_policy_url : '/chinh-sach-bao-mat' }}">Chính sách bảo mật</a>
@@ -88,6 +89,7 @@
                                 <div class="y360-menu">
                                     <a href="/cong-dong">Kết nối <i aria-hidden="true">▾</i></a>
                                     <div class="y360-submenu">
+                                        <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn</a>
                                         <a #if="count(authUser) > 0" href="/ban-be">Ai kết mình</a>
                                         <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}#mod-mod_favorite_blogs">Blog ưa thích</a>
                                         <a #if="count(authUser) > 0" href="/{{ authUser['username'] }}#mod-mod_visitors">Khách mới vào</a>
@@ -168,4 +170,4 @@
     @endblock
 </template>
 
-<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zi">
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261130zn">

@@ -1,0 +1,45 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Tin nhắn — ' + __site['general']['website_name'])
+    @block('content')
+        <!-- Nội dung hai khung do services/ChatPage.ts dựng; view chỉ giữ các khung rỗng. -->
+        <div class="y360-welcome y360-chat" data-chat data-csrf="{{ csrfToken }}" data-me="{{ authUser['username'] }}">
+            <aside>
+                <section class="y360-box">
+                    <div class="y360-box-head"><span>Bạn bè</span></div>
+                    <div class="y360-box-body">
+                        <input class="y360-input" type="search" data-chat-search placeholder="Tìm bạn" aria-label="Tìm bạn">
+                        <div class="y360-chat-friends" data-chat-friends></div>
+                    </div>
+                </section>
+            </aside>
+            <div>
+                <section class="y360-box">
+                    <div class="y360-box-head">
+                        <button type="button" class="y360-chat-back" data-chat-back aria-label="Về danh sách bạn bè">‹</button>
+                        <span data-chat-title>Tin nhắn</span>
+                        <a data-chat-blog href="/ban-be">Sổ bạn bè</a>
+                    </div>
+                    <div class="y360-box-body">
+                        <div class="y360-chat-log" data-chat-log aria-live="polite"></div>
+                        <p class="y360-chat-error" data-chat-error role="alert" hidden></p>
+                        <form class="y360-chat-form" data-chat-form hidden>
+                            <button type="button" class="y360-btn y360-btn-secondary" data-chat-buzz title="Rung khung chat của bạn ấy">BUZZ!</button>
+                            <button type="button" class="y360-btn y360-btn-secondary" data-chat-faces title="Chèn mặt cười" aria-label="Chèn mặt cười">☺</button>
+                            <textarea class="y360-textarea" data-chat-input rows="1" maxlength="2000" placeholder="Nhập tin nhắn…" aria-label="Tin nhắn"></textarea>
+                            <button type="submit" class="y360-btn">Gửi</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </div>
+    @endblock
+</template>

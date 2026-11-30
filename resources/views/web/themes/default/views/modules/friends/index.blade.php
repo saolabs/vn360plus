@@ -109,7 +109,7 @@
 @endif
 @endMarker('reactive', "scontent-1212l21121r1-{$friend['id']}")
 </div>
-                                    <div @class([$__VIEW_ID__ . "-scontent-1212l21122-{$friend['id']}"]) @attr(['style' => 'font-size:12px;'])><a @class([$__VIEW_ID__ . "-scontent-1212l211221-{$friend['id']}"]) @attr(['href' => '/'.($friend['username']).'/blog'])>Xem Blog</a></div>
+                                    <div @class([$__VIEW_ID__ . "-scontent-1212l21122-{$friend['id']}"]) @attr(['style' => 'font-size:12px;'])><a @class([$__VIEW_ID__ . "-scontent-1212l211221-{$friend['id']}"]) @attr(['href' => '/'.($friend['username']).'/blog'])>Xem Blog</a> · <a @class([$__VIEW_ID__ . "-scontent-1212l211222-{$friend['id']}"]) @attr(['href' => '/tin-nhan?voi='.($friend['username'])])>Nhắn tin</a></div>
                                 </div>
                             </div>
                             <div @class([$__VIEW_ID__ . "-scontent-1212l212-{$friend['id']}", 'y360-friend-actions'])>

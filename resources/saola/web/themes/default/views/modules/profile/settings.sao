@@ -44,15 +44,17 @@
                                 <label for="settings-avatar">{{ trans('y360.profile.avatar_label') }}</label>
                                 <input id="settings-avatar" class="y360-input" type="file" name="avatar" accept="image/*">
                             </div>
-                            <fieldset class="y360-field y360-avatar-slots">
-                                <legend>Ảnh hiển thị khác (tối đa 3, mỗi ảnh 2 MB)</legend>
-                                <div #foreach="profile['extra_avatars'] ?? [] as slot" #key="slot['slot']" class="y360-avatar-slot">
-                                    <img #if="slot['url'] !== ''" src="{{ slot['url'] }}" alt="Ảnh hiển thị {{ slot['slot'] + 2 }}">
-                                    <input class="y360-input" type="file" name="extra_avatars[{{ slot['slot'] }}]" accept="image/*" aria-label="Ảnh hiển thị {{ slot['slot'] + 2 }}">
-                                    <label #if="slot['url'] !== ''"><input type="radio" name="main_avatar" value="{{ slot['slot'] }}"> Đặt làm ảnh chính</label>
-                                    <label #if="slot['url'] !== ''"><input type="checkbox" name="remove_avatars[{{ slot['slot'] }}]" value="1"> Gỡ ảnh</label>
+                            <div class="y360-field" role="group" aria-labelledby="settings-group-1">
+                                <label id="settings-group-1">Ảnh hiển thị khác (tối đa 3, mỗi ảnh 2 MB)</label>
+                                <div class="y360-set-body">
+                                    <div #foreach="profile['extra_avatars'] ?? [] as slot" #key="slot['slot']" class="y360-avatar-slot">
+                                        <img #if="slot['url'] !== ''" src="{{ slot['url'] }}" alt="Ảnh hiển thị {{ slot['slot'] + 2 }}">
+                                        <input class="y360-input" type="file" name="extra_avatars[{{ slot['slot'] }}]" accept="image/*" aria-label="Ảnh hiển thị {{ slot['slot'] + 2 }}">
+                                        <label #if="slot['url'] !== ''"><input type="radio" name="main_avatar" value="{{ slot['slot'] }}"> Đặt làm ảnh chính</label>
+                                        <label #if="slot['url'] !== ''"><input type="checkbox" name="remove_avatars[{{ slot['slot'] }}]" value="1"> Gỡ ảnh</label>
+                                    </div>
                                 </div>
-                            </fieldset>
+                            </div>
                             <div class="y360-field">
                                 <label for="settings-theme">{{ trans('y360.profile.theme_label') }}</label>
                                 <select id="settings-theme" class="y360-select" name="theme">
@@ -86,44 +88,37 @@
                                 <label for="settings-about">{{ trans('y360.profile.about_me') }}</label>
                                 <textarea id="settings-about" class="y360-textarea" name="about" rows="4" maxlength="3000">{{ profile['about'] }}</textarea>
                             </div>
-                            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;">
-                                <div class="y360-field">
-                                    <label for="settings-location">{{ trans('y360.profile.location') }}</label>
-                                    <input id="settings-location" class="y360-input" type="text" name="location" value="{{ profile['location'] }}" maxlength="100">
-                                </div>
-                                <div class="y360-field">
-                                    <label for="settings-birthday">{{ trans('y360.profile.birthday') }}</label>
-                                    <input id="settings-birthday" class="y360-input" type="date" name="birthday" value="{{ profile['birthday'] }}">
-                                </div>
-                                <div class="y360-field">
-                                    <label for="settings-gender">{{ trans('y360.profile.gender') }}</label>
-                                    <select id="settings-gender" class="y360-select" name="gender">
-                                        <option value="" @selected(profile['gender'] === '')>-- Chọn --</option>
-                                        <option value="nam" @selected(profile['gender'] === 'nam')>Nam</option>
-                                        <option value="nu" @selected(profile['gender'] === 'nu')>Nữ</option>
-                                        <option value="khac" @selected(profile['gender'] === 'khac')>Khác</option>
-                                    </select>
+                            <div class="y360-field">
+                                <label for="settings-location">{{ trans('y360.profile.location') }}</label>
+                                <input id="settings-location" class="y360-input" type="text" name="location" value="{{ profile['location'] }}" maxlength="100">
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-birthday">{{ trans('y360.profile.birthday') }}</label>
+                                <input id="settings-birthday" class="y360-input" type="date" name="birthday" value="{{ profile['birthday'] }}">
+                            </div>
+                            <div class="y360-field">
+                                <label for="settings-gender">{{ trans('y360.profile.gender') }}</label>
+                                <select id="settings-gender" class="y360-select" name="gender">
+                                    <option value="" @selected(profile['gender'] === '')>-- Chọn --</option>
+                                    <option value="nam" @selected(profile['gender'] === 'nam')>Nam</option>
+                                    <option value="nu" @selected(profile['gender'] === 'nu')>Nữ</option>
+                                    <option value="khac" @selected(profile['gender'] === 'khac')>Khác</option>
+                                </select>
+                            </div>
+
+                            <div class="y360-field" role="group" aria-labelledby="settings-group-2">
+                                <label id="settings-group-2">Sở thích (chọn tối đa 10)</label>
+                                <div class="y360-set-body y360-interest-picker">
+                                    <input type="hidden" name="has_interests" value="1">
+                                    <label #foreach="interests as interest" #key="interest['id']"><input type="checkbox" name="interests[]" value="{{ interest['name'] }}" @checked(interest['checked'])> {{ interest['name'] }}</label>
                                 </div>
                             </div>
 
-                            <fieldset class="y360-field y360-interest-picker">
-                                <legend>Sở thích (chọn tối đa 10)</legend>
-                                <input type="hidden" name="has_interests" value="1">
-                                <label #foreach="interests as interest" #key="interest['id']"><input type="checkbox" name="interests[]" value="{{ interest['name'] }}" @checked(interest['checked'])> {{ interest['name'] }}</label>
-                            </fieldset>
-
                             <h3 style="margin:14px 0 8px;">{{ trans('y360.profile.lists') }} (mỗi dòng 1 mục)</h3>
-                            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;">
-                                <div #foreach="lists as list" #key="list['type']" class="y360-box" style="margin-bottom:0;">
-                                    <div class="y360-box-body">
-                                        <div class="y360-field">
-                                            <label>Tiêu đề ({{ list['type'] }})</label>
-                                            <input class="y360-input" type="text" name="lists[{{ list['type'] }}][title]" aria-label="Tiêu đề danh sách {{ list['type'] }}" value="{{ list['title'] }}" maxlength="100">
-                                        </div>
-                                        <div class="y360-field" style="margin-bottom:0;">
-                                            <textarea class="y360-textarea" name="lists[{{ list['type'] }}][items_text]" aria-label="Các mục trong danh sách {{ list['type'] }}, mỗi dòng một mục" rows="3" maxlength="2000">{{ list['items_text'] }}</textarea>
-                                        </div>
-                                    </div>
+                            <div class="y360-list-editors">
+                                <div #foreach="lists as list" #key="list['type']">
+                                    <input class="y360-input" type="text" name="lists[{{ list['type'] }}][title]" aria-label="Tiêu đề danh sách {{ list['type'] }}" value="{{ list['title'] }}" maxlength="100">
+                                    <textarea class="y360-textarea" name="lists[{{ list['type'] }}][items_text]" aria-label="Các mục trong danh sách {{ list['type'] }}, mỗi dòng một mục" rows="3" maxlength="2000">{{ list['items_text'] }}</textarea>
                                 </div>
                             </div>
 
@@ -138,7 +133,7 @@
             </div>
         </section>
 
-        <section #if="googleLogin" class="y360-box" style="max-width:460px;">
+        <section #if="googleLogin" class="y360-box">
             <div class="y360-box-head"><span>Đăng nhập bằng Google</span></div>
             <div class="y360-box-body">
                 <p #if="googleLinked">Tài khoản đã liên kết với Google.</p>
@@ -148,7 +143,7 @@
             </div>
         </section>
 
-        <section class="y360-box" id="doi-mat-khau" style="max-width:460px;">
+        <section class="y360-box" id="doi-mat-khau">
             <div class="y360-box-head"><span>Đổi mật khẩu</span></div>
             <div class="y360-box-body">
                 <form method="post" action="/cai-dat/mat-khau">

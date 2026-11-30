@@ -42,6 +42,7 @@ return [
     ],
     'settings' => [
         'register_defaults' => true,
+        'mail_enabled' => true,
         'read_ability' => 'view-site-settings',
         'write_ability' => 'update-site-settings',
         'system_read_ability' => 'view-system-settings',

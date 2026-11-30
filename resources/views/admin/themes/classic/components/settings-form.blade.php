@@ -9,6 +9,7 @@
 @useState($errors, [])
 @useState($mediaOpen, false)
 @useState($fieldEpoch, 0)
+@useState($mailTestBusy, false)
 @wrapper
 <div @class([$__VIEW_ID__ . '-e1', 'sa-admin-settings-layout'])>
     @startMarker('reactive', 'e1r1', ['stateKey' => ['editor'], 'type' => 'if'])
@@ -65,15 +66,21 @@
                         @startMarker('reactive', "e111l312l11r1-{$epoch}-{$field['key']}", ['stateKey' => ['editor'], 'type' => 'if'])
                         @if($field['media'] && $editor['mediaEditor'])
                             <div @class([$__VIEW_ID__ . "-e111l312l11r1k11-{$epoch}-{$field['key']}", 'sa-admin-media-field'])>
-                                @startMarker('reactive', "e111l312l11r1k11r1-{$epoch}-{$field['key']}", ['stateKey' => [], 'type' => 'if'])
-                                @if($field['value'] !== '')
-                                    <img @class([$__VIEW_ID__ . "-e111l312l11r1k11r1k11-{$epoch}-{$field['key']}", 'sa-admin-media-field-preview']) @attr(['src' => $field['value'], 'alt' => text($field['labelKey'])])>
-                                @endif
-                                @endMarker('reactive', "e111l312l11r1k11r1-{$epoch}-{$field['key']}")
-                                <input @class([$__VIEW_ID__ . "-e111l312l11r1k111-{$epoch}-{$field['key']}"]) @attr(['id' => 'setting-'.($field['key']), 'type' => 'text', 'readonly' => true, 'value' => $field['value'], 'aria-label' => text($field['labelKey'])])>
-                                <div @class([$__VIEW_ID__ . "-e111l312l11r1k112-{$epoch}-{$field['key']}", 'sa-admin-media-field-actions'])>
-                                    <button @class([$__VIEW_ID__ . "-e111l312l11r1k1121-{$epoch}-{$field['key']}"]) @attr(['type' => 'button'])>@startMarker('output', "e111l312l11r1k1121o1-{$epoch}-{$field['key']}"){{ text('admin.media.choose') }}@endMarker('output', "e111l312l11r1k1121o1-{$epoch}-{$field['key']}")</button>
-                                    <button @class([$__VIEW_ID__ . "-e111l312l11r1k1122-{$epoch}-{$field['key']}"]) @attr(['type' => 'button']) @disabled($field['value'] === '')>@startMarker('output', "e111l312l11r1k1122o1-{$epoch}-{$field['key']}"){{ text('admin.media.remove') }}@endMarker('output', "e111l312l11r1k1122o1-{$epoch}-{$field['key']}")</button>
+                                <button @class([$__VIEW_ID__ . "-e111l312l11r1k111-{$epoch}-{$field['key']}", 'sa-admin-media-thumb']) @attr(['type' => 'button', 'aria-label' => text($field['labelKey'])])>
+                                    @startMarker('reactive', "e111l312l11r1k111r1-{$epoch}-{$field['key']}", ['stateKey' => [], 'type' => 'if'])
+                                    @if($field['value'] !== '')
+                                        <img @class([$__VIEW_ID__ . "-e111l312l11r1k111r1k11-{$epoch}-{$field['key']}"]) @attr(['src' => $field['value'], 'alt' => ''])>
+                                    @else
+                                        <i @class([$__VIEW_ID__ . "-e111l312l11r1k111r1k21-{$epoch}-{$field['key']}", 'ri-image-add-line']) @attr(['aria-hidden' => 'true'])></i>
+                                    @endif
+                                    @endMarker('reactive', "e111l312l11r1k111r1-{$epoch}-{$field['key']}")
+                                </button>
+                                <div @class([$__VIEW_ID__ . "-e111l312l11r1k112-{$epoch}-{$field['key']}", 'sa-admin-media-field-body'])>
+                                    <input @class([$__VIEW_ID__ . "-e111l312l11r1k1121-{$epoch}-{$field['key']}"]) @attr(['id' => 'setting-'.($field['key']), 'type' => 'text', 'readonly' => true, 'value' => $field['value'], 'placeholder' => $field['placeholderKey'] ? text($field['placeholderKey']) : ''])>
+                                    <div @class([$__VIEW_ID__ . "-e111l312l11r1k1122-{$epoch}-{$field['key']}", 'sa-admin-media-field-actions'])>
+                                        <button @class([$__VIEW_ID__ . "-e111l312l11r1k11221-{$epoch}-{$field['key']}"]) @attr(['type' => 'button'])>@startMarker('output', "e111l312l11r1k11221o1-{$epoch}-{$field['key']}"){{ text('admin.media.choose') }}@endMarker('output', "e111l312l11r1k11221o1-{$epoch}-{$field['key']}")</button>
+                                        <button @class([$__VIEW_ID__ . "-e111l312l11r1k11222-{$epoch}-{$field['key']}"]) @attr(['type' => 'button']) @disabled($field['value'] === '')>@startMarker('output', "e111l312l11r1k11222o1-{$epoch}-{$field['key']}"){{ text('admin.media.remove') }}@endMarker('output', "e111l312l11r1k11222o1-{$epoch}-{$field['key']}")</button>
+                                    </div>
                                 </div>
                             </div>
                         @elseif($field['type'] === 'boolean')
@@ -117,6 +124,21 @@
                 <button @class([$__VIEW_ID__ . '-e11133']) @attr(['id' => 'settings-reload', 'type' => 'button']) @disabled($busy || $dirty)>{{ text('admin.settings.reload') }}</button>
             </div>
         </form>
+        @startMarker('reactive', 'e11r1', ['stateKey' => ['canUpdate', 'editor'], 'type' => 'if'])
+        @if($editor['mailTestEndpoint'] && $canUpdate)
+            <form @class([$__VIEW_ID__ . '-e11r1k11', 'sa-admin-mail-test']) @attr(['action' => $editor['mailTestEndpoint'], 'method' => 'post'])>
+                <input @class([$__VIEW_ID__ . '-e11r1k111']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $editor['csrfToken']])>
+                <label @class([$__VIEW_ID__ . '-e11r1k112']) @attr(['for' => 'mail-test-recipient'])>{{ text('admin.mail.recipient') }}</label>
+                <input @class([$__VIEW_ID__ . '-e11r1k113']) @attr(['id' => 'mail-test-recipient', 'name' => 'recipient', 'type' => 'email', 'autocomplete' => 'email', 'maxlength' => '254', 'required' => true])>
+                <button @class([$__VIEW_ID__ . '-e11r1k114']) @attr(['type' => 'submit']) @disabled($dirty || $busy || $mailTestBusy)>@startMarker('output', 'e11r1k114o1'){{ $mailTestBusy ? text('admin.mail.test_sending') : text('admin.mail.test_send') }}@endMarker('output', 'e11r1k114o1')</button>
+                @startMarker('reactive', 'e11r1k11r1', ['stateKey' => ['dirty'], 'type' => 'if'])
+                @if($dirty)
+                    <small @class([$__VIEW_ID__ . '-e11r1k11r1k11'])>{{ text('admin.mail.test_save_first') }}</small>
+                @endif
+                @endMarker('reactive', 'e11r1k11r1')
+            </form>
+        @endif
+        @endMarker('reactive', 'e11r1')
     </section>
     </div>
     @startMarker('reactive', 'r1', ['stateKey' => ['mediaOpen'], 'type' => 'if'])

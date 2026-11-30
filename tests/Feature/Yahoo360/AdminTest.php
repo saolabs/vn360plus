@@ -91,17 +91,24 @@ it('lets editors handle reports and the community page', function () {
 });
 
 it('offers the package settings screens to administrators only', function () {
-    $groups = ['general', 'company', 'contact', 'branding', 'seo', 'pwa', 'system', 'admin-appearance', 'system-display', 'embed-code'];
+    $groups = ['general', 'company', 'contact', 'branding', 'seo', 'pwa', 'system', 'admin-appearance', 'system-display', 'embed-code', 'mail'];
     $this->actingAs($this->boss);
     foreach ($groups as $group) {
         $this->getJson("/admin/settings/{$group}")->assertOk()->assertJsonPath('canUpdate', true);
     }
     $this->get('/admin/languages')->assertOk();
     $this->get('/admin/media')->assertOk();
+    $this->get('/admin/settings?group=mail')->assertOk()->assertSee('id="mail-test-recipient"', false);
+    $this->getJson('/admin/settings?group=admin-appearance')->assertOk()
+        ->assertJsonPath('data.editor.fields.0.media', true)
+        ->assertJsonPath('data.editor.fields.1.media', true)
+        ->assertJsonPath('data.editor.fields.2.media', true);
 
     $this->actingAs($this->editor);
     $this->getJson('/admin/settings/seo')->assertForbidden();
     $this->getJson('/admin/settings/embed-code')->assertForbidden();
+    $this->getJson('/admin/settings/mail')->assertForbidden();
+    $this->postJson('/admin/settings/mail/test', ['recipient' => 'receiver@example.org'])->assertForbidden();
 });
 
 it('applies saved settings to the website', function () {

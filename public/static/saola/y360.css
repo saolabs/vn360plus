@@ -1196,7 +1196,9 @@ a:hover { text-decoration: underline; }
 .y360-shell textarea:is(textarea) { padding-top: 6px; padding-bottom: 6px; line-height: 1.5; }
 .y360-shell :is(.y360-btn, .y360-gbtn, .y360-tab-link, .y360-search button, .y360-editor-toolbar button) { padding-left: 12px; padding-right: 12px; font-weight: 700; }
 .y360-shell :is(a.y360-btn, a.y360-gbtn, a.y360-tab-link, summary.y360-btn) { line-height: calc(var(--y360-ctl) - 2px); }
-.y360-shell input:is([type="file"]) { padding: 2px 4px; line-height: normal; }
+.y360-shell input:is([type="file"]):is([type="file"]) { height: auto; padding: 0; border: 0; background: none; box-shadow: none; width: auto; line-height: var(--y360-ctl); max-width: 100%; font-size: 13px; }
+.y360-shell input[type="file"]::file-selector-button { height: var(--y360-ctl); margin-right: 10px; padding: 0 12px; border: 1px solid #aaa; border-radius: 3px; background: linear-gradient(#fff, #e6e6e6); color: #222; font: inherit; font-weight: 700; cursor: pointer; }
+.y360-shell input[type="file"]::file-selector-button:hover { background: #ffe9a8; border-color: #c97f00; }
 .y360-shell input:is([type="color"]) { padding: 2px; }
 .y360-shell .y360-mini-btn:is(.y360-mini-btn) { height: var(--y360-ctl-mini); min-height: var(--y360-ctl-mini); padding: 0 8px; line-height: normal; font-weight: 400; vertical-align: middle; white-space: nowrap; }
 .y360-shell :is(a, label).y360-mini-btn:is(.y360-mini-btn) { display: inline-block; line-height: calc(var(--y360-ctl-mini) - 2px); }
@@ -1448,9 +1450,9 @@ a:hover { text-decoration: underline; }
 .y360-avatar-thumbs { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin: 4px 0; }
 .y360-avatar-thumbs button { padding: 1px; border: 1px solid #d8bfe0; background: #fff; cursor: pointer; }
 .y360-avatar-thumbs img { display: block; width: 26px; height: 26px; object-fit: cover; }
-.y360-avatar-slots, .y360-interest-picker { border: 1px solid #d8bfe0; padding: 8px; }
 .y360-avatar-slot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
 .y360-avatar-slot img { width: 40px; height: 40px; object-fit: cover; }
+.y360-shell .y360-avatar-slot input:is([type="file"]):is([type="file"]) { width: 290px; }
 .y360-interest-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 10px; }
 .y360-interest-picker label { display: flex; align-items: center; gap: 5px; margin: 0; font-weight: 400; }
 .y360-interests { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
@@ -1655,10 +1657,13 @@ a:hover { text-decoration: underline; }
 .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field:not([style]) { border-width: 0 0 1px; }
 .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-form-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; position: relative; padding: 14px 0 4px; }
 .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-form-actions a { margin-left: auto; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-list-editors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-list-editors > div { display: grid; gap: 6px; }
 @media (max-width: 720px) {
   .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) { grid-template-columns: minmax(0, 1fr); }
   .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > label:first-child { text-align: left; }
   .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > :not(label:first-child) { grid-column: 1; }
+  .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green .y360-list-editors { grid-template-columns: minmax(0, 1fr); }
 }
 /* Hộp thoại đổi theme trên blog */
 #blog-canvas .y360-theme-choices button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 10px; background: #fff; border: 1px solid #c5d8e6; border-radius: 4px; color: #333; font: inherit; text-align: center; cursor: pointer; }
@@ -1674,12 +1679,6 @@ a:hover { text-decoration: underline; }
 .y360-color-table label { display: flex; justify-content: space-between; align-items: center; margin: 0; padding: 4px 0; border-bottom: 1px dashed #ccc; font-weight: 400; }
 .y360-css-box { font-weight: 700; }
 #blog-canvas .y360-dlg textarea { width: 100%; font-family: monospace; font-size: 12px; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field > legend { float: left; width: 100%; padding: 0 0 6px; text-align: left; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-avatar-slots { display: block; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-avatar-slots .y360-avatar-slot { clear: both; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-interest-picker { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-interest-picker > * { grid-column: auto; }
-.y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form fieldset.y360-field.y360-interest-picker > legend { grid-column: 1 / -1; }
 .y360-shell:not(:has(#blog-canvas)) .y360-main .y360-classic-green form .y360-field:not([style]) > p:first-child { grid-column: 1 / -1; margin: 0; }
 .y360-shell .y360-topbar .y360-search input { background: #fff; color: #111; }
 

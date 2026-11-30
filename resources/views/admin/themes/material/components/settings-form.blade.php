@@ -9,6 +9,7 @@
 @useState($errors, [])
 @useState($mediaOpen, false)
 @useState($fieldEpoch, 0)
+@useState($mailTestBusy, false)
 @wrapper
 <div @class([$__VIEW_ID__ . '-e1', 'sa-admin-settings-layout'=> true, 'has-nav'=> count($editor['tabs']) > 1])>
     @startMarker('reactive', 'e1r1', ['stateKey' => ['editor'], 'type' => 'if'])
@@ -143,6 +144,21 @@
                 <button @class([$__VIEW_ID__ . '-e11133', 'btn', 'btn-light']) @attr(['id' => 'settings-reload', 'type' => 'button']) @disabled($busy || $dirty)><i @class([$__VIEW_ID__ . '-e111331', 'ri-refresh-line', 'align-bottom', 'me-1']) @attr(['aria-hidden' => 'true'])></i>{{ text('admin.settings.reload') }}</button>
             </div>
         </form>
+        @startMarker('reactive', 'e11r1', ['stateKey' => ['canUpdate', 'editor'], 'type' => 'if'])
+        @if($editor['mailTestEndpoint'] && $canUpdate)
+            <form @class([$__VIEW_ID__ . '-e11r1k11', 'sa-admin-mail-test']) @attr(['action' => $editor['mailTestEndpoint'], 'method' => 'post'])>
+                <input @class([$__VIEW_ID__ . '-e11r1k111']) @attr(['type' => 'hidden', 'name' => '_token', 'value' => $editor['csrfToken']])>
+                <label @class([$__VIEW_ID__ . '-e11r1k112']) @attr(['for' => 'mail-test-recipient'])>{{ text('admin.mail.recipient') }}</label>
+                <input @class([$__VIEW_ID__ . '-e11r1k113', 'form-control']) @attr(['id' => 'mail-test-recipient', 'name' => 'recipient', 'type' => 'email', 'autocomplete' => 'email', 'maxlength' => '254', 'required' => true])>
+                <button @class([$__VIEW_ID__ . '-e11r1k114', 'btn', 'btn-light']) @attr(['type' => 'submit']) @disabled($dirty || $busy || $mailTestBusy)>@startMarker('output', 'e11r1k114o1'){{ $mailTestBusy ? text('admin.mail.test_sending') : text('admin.mail.test_send') }}@endMarker('output', 'e11r1k114o1')</button>
+                @startMarker('reactive', 'e11r1k11r1', ['stateKey' => ['dirty'], 'type' => 'if'])
+                @if($dirty)
+                    <small @class([$__VIEW_ID__ . '-e11r1k11r1k11'])>{{ text('admin.mail.test_save_first') }}</small>
+                @endif
+                @endMarker('reactive', 'e11r1k11r1')
+            </form>
+        @endif
+        @endMarker('reactive', 'e11r1')
     </section>
     </div>
     @startMarker('reactive', 'r1', ['stateKey' => ['mediaOpen'], 'type' => 'if'])

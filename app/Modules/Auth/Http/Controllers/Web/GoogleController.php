@@ -2,10 +2,8 @@
 
 namespace App\Modules\Auth\Http\Controllers\Web;
 
-use App\Modules\Auth\Services\AuthServiceInterface;
 use App\Modules\Auth\Services\GoogleAuth;
 use App\Modules\User\Models\User;
-use App\Support\SiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -24,7 +22,7 @@ class GoogleController
         return redirect()->away($this->google->authorizeUrl($state));
     }
 
-    public function callback(Request $request, AuthServiceInterface $auth)
+    public function callback(Request $request)
     {
         abort_unless(GoogleAuth::enabled(), 404);
         $viewer = $request->user();
@@ -53,7 +51,6 @@ class GoogleController
 
         $email = strtolower($me['email']);
         $user = $linked;
-        $created = false;
         if (! $user && ($user = User::query()->where('email', $email)->first())) {
             // Đăng ký thường không xác minh email: tự nối vào tài khoản chưa xác minh là để người
             // đăng ký trước bằng email của người khác chiếm được tài khoản.
@@ -63,16 +60,16 @@ class GoogleController
             $user->forceFill(['google_id' => $me['sub']])->save();
         }
         if (! $user) {
-            $user = $auth->registerFromGoogle($me);
-            $created = true;
+            // Chưa có tài khoản: giữ hồ sơ đã xác minh trong phiên, để người dùng tự đặt tên, username, mật khẩu.
+            $request->session()->put('google_signup', ['sub' => (string) $me['sub'], 'email' => $email, 'name' => (string) ($me['name'] ?? '')]);
+
+            return redirect('/dang-ky-google');
         }
 
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 
-        return $created
-            ? redirect('/'.$user->username)->with('status', 'Chào mừng bạn đến với '.SiteSettings::name().'!')
-            : redirect()->intended('/');
+        return redirect()->intended('/');
     }
 }

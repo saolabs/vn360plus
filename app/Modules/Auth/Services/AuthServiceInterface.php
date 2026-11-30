@@ -8,7 +8,9 @@ interface AuthServiceInterface
 {
     public function register(array $data): User;
 
-    public function registerFromGoogle(array $profile): User;
+    public function registerFromGoogle(array $profile, array $data): User;
+
+    public function suggestUsername(string $email): string;
 
     public function attemptLogin(string $login, string $password, bool $remember, string $throttleKey): bool;
 

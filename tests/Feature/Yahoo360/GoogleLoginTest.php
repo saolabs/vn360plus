@@ -1,8 +1,11 @@
 <?php
 
+use App\Modules\Auth\Notifications\Welcome;
 use App\Modules\User\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
 
@@ -27,18 +30,41 @@ it('hides google login until it is configured', function () {
     $this->get('/dang-nhap')->assertOk()->assertDontSee('/auth/google', false);
 });
 
-it('creates an account on first login and reuses it afterwards', function () {
+it('asks a new google user for name, username and password before creating the account', function () {
+    Notification::fake();
     User::factory()->create(['username' => 'lan.anh', 'email' => 'khac@example.com']);
     $this->get('/dang-nhap')->assertOk()->assertSee('href="/auth/google"', false);
+    $this->get('/dang-ky-google')->assertRedirect('/dang-ky');
 
-    googleCallback($this, [])->assertRedirect('/lan.anh2');
+    googleCallback($this, [])->assertRedirect('/dang-ky-google');
+    $this->assertGuest();
+    expect(User::count())->toBe(1);
+    $this->get('/dang-ky-google')->assertOk()->assertSee('lan.anh@gmail.com')->assertSee('value="lan.anh2"', false);
+
+    $this->post('/dang-ky-google', [])->assertSessionHasErrors(['name', 'username', 'password']);
+    // Email lấy từ phiên: gửi kèm email khác trong biểu mẫu không có tác dụng.
+    $this->post('/dang-ky-google', ['name' => 'Lan', 'username' => 'lanviet', 'email' => 'gia@example.com', 'password' => 'mat-khau-thu', 'password_confirmation' => 'mat-khau-thu'])
+        ->assertRedirect('/lanviet');
     $this->assertAuthenticatedAs($user = User::where('google_id', 'g-1')->sole());
-    expect($user->email)->toBe('lan.anh@gmail.com')->and($user->email_verified_at)->not->toBeNull();
+    expect($user->email)->toBe('lan.anh@gmail.com')->and($user->email_verified_at)->not->toBeNull()
+        ->and(Hash::check('mat-khau-thu', $user->password))->toBeTrue();
+    Notification::assertSentToTimes($user, Welcome::class, 1);
 
     auth()->logout();
     googleCallback($this, [])->assertRedirect('/');
     $this->assertAuthenticatedAs($user);
     expect(User::count())->toBe(2);
+});
+
+it('welcomes a normal signup by mail, with the logo and a link to the new blog', function () {
+    Notification::fake();
+    $this->post('/dang-ky', ['name' => 'Minh', 'username' => 'minhmoi', 'email' => 'minh@example.com', 'password' => 'mat-khau-thu', 'password_confirmation' => 'mat-khau-thu'])
+        ->assertRedirect('/minhmoi');
+    $user = User::where('username', 'minhmoi')->sole();
+    Notification::assertSentTo($user, Welcome::class);
+
+    $html = (string) (new Welcome)->toMail($user)->render();
+    expect($html)->toContain('/static/saola/brand/icon-192.png')->toContain('/minhmoi')->toContain('Nếu không bấm được nút');
 });
 
 it('never takes over an unverified password account, but its owner can link it', function () {

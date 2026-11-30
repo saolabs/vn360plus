@@ -4,6 +4,7 @@ namespace App\Modules\Auth\Http\Controllers\Web;
 
 use App\Support\SiteSettings;
 use App\Http\Controllers\WebController;
+use App\Modules\Auth\Http\Requests\GoogleSignupRequest;
 use App\Modules\Auth\Http\Requests\LoginRequest;
 use App\Modules\Auth\Http\Requests\RegisterRequest;
 use App\Modules\Auth\Services\AuthServiceInterface;
@@ -83,6 +84,34 @@ class AuthController extends WebController
     public function register(RegisterRequest $request)
     {
         $user = $this->authService->register($request->validated());
+        $request->session()->regenerate();
+        $request->session()->regenerateToken();
+
+        return redirect('/'.$user->username)->with('status', 'Chào mừng bạn đến với '.SiteSettings::name().'!');
+    }
+
+    public function showGoogleSignup(Request $request)
+    {
+        $google = $request->session()->get('google_signup');
+        if ($request->user() || ! $google) {
+            return redirect($request->user() ? '/' : '/dang-ky');
+        }
+
+        return $this->responseModule($this->guestPage($request) + [
+            'googleEmail' => $google['email'],
+            'oldName' => (string) old('name', $google['name']),
+            'oldUsername' => (string) old('username', $this->authService->suggestUsername($google['email'])),
+        ], 'google');
+    }
+
+    public function googleSignup(GoogleSignupRequest $request)
+    {
+        $google = $request->session()->get('google_signup');
+        if ($request->user() || ! $google) {
+            return redirect($request->user() ? '/' : '/dang-ky');
+        }
+        $user = $this->authService->registerFromGoogle($google, $request->validated());
+        $request->session()->forget('google_signup');
         $request->session()->regenerate();
         $request->session()->regenerateToken();
 

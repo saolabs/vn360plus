@@ -22,7 +22,10 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
             ->as('auth')
             ->group(function ($module) {
                 $module->get('/dang-ky', 'showRegister')->name('register')->viewModule('register');
-                $module->post('/dang-ky', 'register')->name('register.store');
+                // Mỗi tài khoản mới gửi một thư chào mừng: giới hạn để không bị dùng làm máy rải thư.
+                $module->post('/dang-ky', 'register')->middleware('throttle:20,1,register')->name('register.store');
+                $module->get('/dang-ky-google', 'showGoogleSignup')->name('google')->viewModule('google');
+                $module->post('/dang-ky-google', 'googleSignup')->middleware('throttle:10,1,register-google')->name('google.store');
                 $module->get('/dang-nhap', 'showLogin')->name('login')->viewModule('login');
                 $module->post('/dang-nhap', 'login')->middleware('throttle:20,1')->name('login.store');
                 $module->get('/quen-mat-khau', 'showForgot')->name('forgot')->viewModule('forgot');

@@ -1,0 +1,61 @@
+@vars(
+    pageTheme: string = 'classic',
+    authUser: Record<string, any> = {},
+    csrfToken: string = '',
+    flashNotice: string = '',
+    formErrors: string[] = [],
+    oldName: string = '',
+    oldUsername: string = '',
+    googleEmail: string = ''
+)
+@await
+<template>
+    @extends(__layout__ + "y360", { pageTheme: pageTheme, authUser: authUser, csrfToken: csrfToken, flashNotice: flashNotice })
+    @section('html:lang', 'vi')
+    @section('meta:title', 'Hoàn tất đăng ký — ' + __site['general']['website_name'])
+    @block('content')
+        <div class="y360-community y360-welcome">
+            <div>
+                <section class="y360-box y360-auth">
+                    <div class="y360-box-head">
+                        <span>Hoàn tất đăng ký</span>
+                    </div>
+                    <div class="y360-box-body">
+                        <div #if="count(formErrors) > 0" class="y360-alert y360-alert-error" role="alert">
+                            <div #foreach="formErrors as err">{{ err }}</div>
+                        </div>
+                        <p>Google đã xác minh <strong>{{ googleEmail }}</strong>. Đặt tên, tên đăng nhập và mật khẩu để tạo blog.</p>
+                        <form method="post" action="/dang-ky-google">
+                            <input type="hidden" name="_token" value="{{ csrfToken }}">
+                            <div class="y360-field">
+                                <label for="reg-name">{{ trans('y360.auth.name') }}</label>
+                                <input id="reg-name" class="y360-input" name="name" type="text" value="{{ oldName }}" required maxlength="255" autocomplete="name">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-username">{{ trans('y360.auth.username') }}</label>
+                                <input id="reg-username" class="y360-input" name="username" type="text" value="{{ oldUsername }}" required minlength="3" maxlength="30" autocomplete="username">
+                                <small style="color:var(--y360-muted);">{{ trans('y360.auth.username_hint') }}</small>
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-password">{{ trans('y360.auth.password') }}</label>
+                                <input id="reg-password" class="y360-input" name="password" type="password" required minlength="8" maxlength="255" autocomplete="new-password">
+                            </div>
+                            <div class="y360-field">
+                                <label for="reg-password-confirm">{{ trans('y360.auth.password_confirmation') }}</label>
+                                <input id="reg-password-confirm" class="y360-input" name="password_confirmation" type="password" required minlength="8" maxlength="255" autocomplete="new-password">
+                            </div>
+                            <div class="y360-auth-actions">
+                                <button type="submit" class="y360-btn">{{ trans('y360.auth.submit_register') }}</button>
+                                <span>{{ trans('y360.auth.has_account') }} <a href="/dang-nhap">{{ trans('y360.nav.login') }}</a></span>
+                            </div>
+                        </form>
+                        <p class="y360-agree">Khi tạo tài khoản, bạn đồng ý với <a href="/dieu-khoan">Điều khoản dịch vụ</a> và <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>.</p>
+                    </div>
+                </section>
+            </div>
+            <aside>
+                @include(__base__ + 'components.auth-aside', {showLogin: true})
+            </aside>
+        </div>
+    @endblock
+</template>

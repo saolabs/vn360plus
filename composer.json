@@ -20,7 +20,7 @@
         "laravel/sanctum": "^4.1",
         "laravel/tinker": "^3.0",
         "mews/purifier": "^3.4",
-        "saola/admin": "0.1.0-alpha.17",
+        "saola/admin": "0.1.0-alpha.18",
         "saola/compiler": "^3.10.0",
         "saola/core": "^2.13.2",
         "saola/permission": "^0.2"

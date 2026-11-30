@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4b206c393d412bf93506c6d1d5f13609",
+    "content-hash": "5afaede2e5cf13a8fb4e3e08cb64a64b",
     "packages": [
         {
             "name": "bacon/bacon-qr-code",
@@ -4671,16 +4671,16 @@
         },
         {
             "name": "saola/admin",
-            "version": "v0.1.0-alpha.17",
+            "version": "v0.1.0-alpha.18",
             "source": {
                 "type": "git",
                 "url": "https://github.com/saolabs/admin.git",
-                "reference": "72a3e97e802c723ab288c29ee74128dd206081e7"
+                "reference": "87826802b327ebe7a5ad597a44d6c4999d516029"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/saolabs/admin/zipball/72a3e97e802c723ab288c29ee74128dd206081e7",
-                "reference": "72a3e97e802c723ab288c29ee74128dd206081e7",
+                "url": "https://api.github.com/repos/saolabs/admin/zipball/87826802b327ebe7a5ad597a44d6c4999d516029",
+                "reference": "87826802b327ebe7a5ad597a44d6c4999d516029",
                 "shasum": ""
             },
             "require": {
@@ -4729,7 +4729,7 @@
                 "issues": "https://github.com/saolabs/admin/issues",
                 "source": "https://github.com/saolabs/admin"
             },
-            "time": "2026-11-30T15:17:29+00:00"
+            "time": "2026-11-30T16:25:39+00:00"
         },
         {
             "name": "saola/compiler",
@@ -11419,5 +11419,5 @@
         "php": "^8.3"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.6.0"
 }

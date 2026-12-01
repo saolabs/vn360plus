@@ -25,6 +25,8 @@ use Saola\Permission\Contracts\PermissionSubject;
 #[UseFactory(UserFactory::class)]
 class User extends Authenticatable implements PermissionSubject
 {
+    public const DEFAULT_AVATAR = '/static/saola/brand/default-avatar.png';
+
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, HasRoles, Notifiable;
 
@@ -249,19 +251,14 @@ class User extends Authenticatable implements PermissionSubject
         ];
     }
 
+    /** Chưa đặt ảnh thì dùng mặt cười mặc định của Buzz! Messenger, để web và ứng dụng giống nhau. */
     public function avatarUrl(): string
     {
         if ($this->avatar_path) {
             return Storage::disk('public')->url($this->avatar_path);
         }
 
-        return '/static/saola/brand/default-avatar.svg';
-    }
-
-    /** Cạnh bình luận, sổ lưu bút và danh sách bài (≤48px): 360° Plus dùng ảnh mặc định cỡ nhỏ riêng. */
-    public function smallAvatarUrl(): string
-    {
-        return $this->avatar_path ? $this->avatarUrl() : '/static/saola/brand/default-avatar-small.svg';
+        return self::DEFAULT_AVATAR;
     }
 
     /** Ảnh hiển thị phụ: 3 ô cố định, ô trống là chuỗi rỗng. @return list<string> địa chỉ ảnh */

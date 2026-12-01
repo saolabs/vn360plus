@@ -60,7 +60,7 @@ class GroupController extends WebController
                 'title' => (string) $t->title,
                 'url' => '/nhom/'.$group->slug.'/chu-de/'.$t->getKey(),
                 'author' => $t->user->effectiveDisplayName(),
-                'avatar' => $t->user->smallAvatarUrl(),
+                'avatar' => $t->user->avatarUrl(),
                 'replies' => (int) $t->replies_count,
                 'time_label' => $t->last_activity_at->diffForHumans(),
             ])->values()->all(),
@@ -78,7 +78,7 @@ class GroupController extends WebController
         $topic = $group->topics()->with('user')->whereNotIn('user_id', $hidden)->findOrFail($id);
         $me = (int) $viewer?->getKey();
         $moderates = $viewer !== null && $this->moderates($group, $viewer);
-        $person = fn (User $u) => ['author' => $u->effectiveDisplayName(), 'author_url' => '/'.$u->username, 'avatar' => $u->smallAvatarUrl()];
+        $person = fn (User $u) => ['author' => $u->effectiveDisplayName(), 'author_url' => '/'.$u->username, 'avatar' => $u->avatarUrl()];
 
         return $this->responseModule($this->base($request) + [
             'group' => ['name' => (string) $group->name, 'slug' => (string) $group->slug, 'url' => '/nhom/'.$group->slug],

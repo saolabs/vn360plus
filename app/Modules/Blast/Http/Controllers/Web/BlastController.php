@@ -57,7 +57,7 @@ class BlastController extends WebController
                     'content_html' => \App\Support\Emoticons::text($r->content),
                     'name' => (string) $r->user?->effectiveDisplayName(),
                     'url' => '/'.$r->user?->username,
-                    'avatar' => (string) $r->user?->smallAvatarUrl(),
+                    'avatar' => (string) $r->user?->avatarUrl(),
                     'time_label' => $r->created_at?->diffForHumans() ?? '',
                     'can_delete' => $me !== 0 && ($me === (int) $r->user_id || $me === (int) $blast->user_id),
                 ])->values()->all(),

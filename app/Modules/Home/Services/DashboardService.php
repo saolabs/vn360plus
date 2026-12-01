@@ -39,7 +39,7 @@ class DashboardService
                 ])->all(),
             'activity' => $this->notifications->recent($me, 6, true),
             'myFriends' => User::query()->whereKey($friendIds)->orderBy('username')->limit(12)->get()
-                ->map(fn (User $u) => ['username' => (string) $u->username, 'name' => $u->effectiveDisplayName(), 'avatar' => $u->smallAvatarUrl(), 'online' => $u->isOnline()])->all(),
+                ->map(fn (User $u) => ['username' => (string) $u->username, 'name' => $u->effectiveDisplayName(), 'avatar' => $u->avatarUrl(), 'online' => $u->isOnline()])->all(),
             'latestPosts' => array_slice($page['latestPosts'], 0, 5),
             'dailyBlogs' => $page['dailyBlogs'],
             'featuredBloggers' => array_slice($page['featuredBloggers'], 0, 4),

@@ -115,14 +115,10 @@ it('passes layout data with explicit keys in every view', function () {
     }
 });
 
-it('uses the two original-style default avatars where Yahoo used them', function () {
+it('uses the messenger smiley for users without an avatar', function () {
     $user = User::factory()->create(['avatar_path' => null]);
-    expect($user->avatarUrl())->toEndWith('/default-avatar.svg')->and($user->smallAvatarUrl())->toEndWith('/default-avatar-small.svg');
-    $user->avatar_path = 'y360/a.png';
-    expect($user->smallAvatarUrl())->toBe($user->avatarUrl());
-    foreach (['default-avatar.svg', 'default-avatar-small.svg'] as $file) {
-        expect(simplexml_load_file(public_path("static/saola/brand/{$file}")))->not->toBeFalse();
-    }
+    expect($user->avatarUrl())->toBe(User::DEFAULT_AVATAR)
+        ->and(getimagesize(public_path(User::DEFAULT_AVATAR))[0])->toBe(128);
 });
 
 it('shows members their own numbers, news on their blog and people to meet', function () {

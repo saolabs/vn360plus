@@ -154,7 +154,7 @@ class BlogController extends WebController
                     'created_label' => SiteSettings::date($comment->created_at, true),
                     'author_name' => $comment->user?->effectiveDisplayName() ?? '',
                     'author_username' => (string) ($comment->user?->username ?? ''),
-                    'author_avatar' => $comment->user?->smallAvatarUrl() ?? '/static/saola/brand/default-avatar-small.svg',
+                    'author_avatar' => $comment->user?->avatarUrl() ?? User::DEFAULT_AVATAR,
                     'author_url' => $comment->user ? '/'.$comment->user->username : '/',
                     'can_delete' => $viewer !== null && (
                         (int) $viewer->getKey() === (int) $comment->user_id

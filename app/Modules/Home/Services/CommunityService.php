@@ -208,7 +208,7 @@ class CommunityService
             'url' => $post->url(),
             'author_name' => (string) ($post->user?->effectiveDisplayName() ?? ''),
             'author_url' => $post->user ? '/'.$post->user->username : '/',
-            'avatar' => (string) ($post->user?->smallAvatarUrl() ?? ''),
+            'avatar' => (string) ($post->user?->avatarUrl() ?? ''),
             'time_label' => SiteSettings::date($post->published_at ?? $post->created_at),
         ];
     }

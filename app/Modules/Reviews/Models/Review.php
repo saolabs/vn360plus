@@ -32,7 +32,7 @@ class Review extends Model
             'content_html' => \App\Support\Emoticons::text($this->content),
             'author' => (string) $this->user?->effectiveDisplayName(),
             'author_url' => '/'.$this->user?->username,
-            'avatar' => (string) $this->user?->smallAvatarUrl(),
+            'avatar' => (string) $this->user?->avatarUrl(),
             'time_label' => $this->created_at?->diffForHumans() ?? '',
             'can_delete' => $viewer !== null && ((int) $viewer->getKey() === (int) $this->user_id
                 || \Illuminate\Support\Facades\Gate::forUser($viewer)->allows('admin.comments.delete')),

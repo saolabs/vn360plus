@@ -43,7 +43,7 @@ class NotificationService
                     'time_label' => $at?->diffForHumans() ?? '',
                     'new' => $at && (! $seen || $at->gt($seen)),
                     'who' => (string) ($who?->effectiveDisplayName() ?? ''),
-                    'avatar' => (string) ($who?->smallAvatarUrl() ?? ''),
+                    'avatar' => (string) ($who?->avatarUrl() ?? ''),
                     'action' => $action,
                     // Mọi nguồn là chữ thường: không strip_tags (sẽ ăn mất mã như ">:D<"); text() tự thoát HTML.
                     'text' => $short = Str::limit(trim((string) $text), 90),

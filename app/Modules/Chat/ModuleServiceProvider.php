@@ -19,6 +19,8 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
             ->as('chat')
             ->group(function ($module): void {
                 $module->get('/tin-nhan', 'index')->name('index')->viewModule('index');
+                // Hội thoại đang mở (id của người bạn): tải lại trang vẫn đúng chỗ, trình duyệt tự mở.
+                $module->get('/tin-nhan/{id}', 'index')->where(['id' => '[0-9]+'])->name('conversation')->viewModule('index');
             });
 
         // Trang web đọc và gửi tin bằng phiên đăng nhập, cùng bộ xử lý với API.
@@ -27,6 +29,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
             ->middleware('session.auth')
             ->as('chat-data')
             ->group(function ($module): void {
+                $module->get('/unread', 'unread')->middleware('throttle:120,1,chat-unread')->name('unread');
                 $module->get('/friends', 'friends')->middleware('throttle:120,1,chat-friends')->name('friends');
                 $module->get('/friends/{username}/messages', 'messages')->middleware('throttle:240,1,chat-messages')->name('messages');
                 $module->post('/friends/{username}/messages', 'send')->middleware('throttle:60,1,chat-send')->name('send');

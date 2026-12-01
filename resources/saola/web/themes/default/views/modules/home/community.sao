@@ -138,7 +138,7 @@
                             </div>
                             <div #if="item['type'] === 'post'">
                                 <h3><a href="{{ item['url'] }}">{{ item['title'] }}</a></h3>
-                                <p>{{ item['excerpt'] }}</p>
+                                <p>{!! item['excerpt_html'] !!}</p>
                             </div>
                         </article>
 
@@ -160,7 +160,7 @@
                                 <a href="{{ d['url'] }}"><img src="{{ d['image'] }}" alt="{{ d['title'] }}"></a>
                                 <div>
                                     <h2><a href="{{ d['url'] }}">{{ d['title'] }}</a></h2>
-                                    <p>{{ d['excerpt'] }}</p>
+                                    <p>{!! d['excerpt_html'] !!}</p>
                                     <a #if="showWelcome" class="y360-more" href="{{ d['url'] }}">Xem thêm »</a>
                                     <small><a href="{{ d['author_url'] }}">{{ d['author_name'] }}</a> · {{ d['time_label'] }}</small>
                                 </div>
@@ -181,7 +181,7 @@
                             <div>
                                 <small><a href="{{ p['author_url'] }}">{{ p['author_name'] }}</a> · {{ p['time_label'] }}</small>
                                 <h3><a href="{{ p['url'] }}">{{ p['title'] }}</a></h3>
-                                <p>{{ p['excerpt'] }}</p>
+                                <p>{!! p['excerpt_html'] !!}</p>
                             </div>
                         </article>
                         <p><a href="/cong-dong">Xem thêm ở Cộng đồng ›</a></p>
@@ -196,7 +196,7 @@
                         <p #if="count(activity) === 0">Chưa có bình luận, trả lời hay lưu bút nào.</p>
                         <a #foreach="activity as a" #key="a['key']" class="y360-activity" href="{{ a['url'] }}">
                             <img src="{{ a['avatar'] }}" alt="" loading="lazy">
-                            <span><strong>{{ a['who'] }}</strong> {{ a['action'] }}<small>{{ a['text'] }}</small><small>{{ a['time_label'] }}</small></span>
+                            <span><strong>{{ a['who'] }}</strong> {{ a['action'] }}<small>{!! a['text_html'] !!}</small><small>{{ a['time_label'] }}</small></span>
                         </a>
                         <p><a href="/thong-bao">Xem tất cả thông báo ›</a></p>
                     </div>
@@ -293,7 +293,7 @@
                                     <a href="{{ d['url'] }}"><img src="{{ d['image'] }}" alt="{{ d['title'] }}"></a>
                                     <div>
                                         <h2><a href="{{ d['url'] }}">{{ d['title'] }}</a></h2>
-                                        <p>{{ d['excerpt'] }}</p>
+                                        <p>{!! d['excerpt_html'] !!}</p>
                                         <a #if="showWelcome" class="y360-more" href="{{ d['url'] }}">Xem thêm »</a>
                                         <small><a href="{{ d['author_url'] }}">{{ d['author_name'] }}</a> · {{ d['time_label'] }}</small>
                                     </div>
@@ -327,7 +327,7 @@
                                 <div>
                                     <small><a href="{{ p['author_url'] }}">{{ p['author_name'] }}</a> · {{ p['time_label'] }}</small>
                                     <h3><a href="{{ p['url'] }}">{{ p['title'] }}</a></h3>
-                                    <p>{{ p['excerpt'] }}</p>
+                                    <p>{!! p['excerpt_html'] !!}</p>
                                 </div>
                             </article>
                             <p #if="showWelcome && count(latestPosts) > 0" style="text-align:right;margin:8px 0 0;"><a href="/cong-dong">Xem thêm »</a></p>

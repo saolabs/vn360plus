@@ -35,10 +35,10 @@
                         <span>]</span>
                     </div>
                     <div class="y360-toplinks">
-                        <a href="/gioi-thieu">Giới thiệu</a>
-                        <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn</a>
+                        <a #if="count(authUser) > 0" href="/tin-nhan">Tin nhắn<b class="y360-msgcount" data-unread-messages="{{ authUser['unread_messages'] }}" title="Tin nhắn chưa đọc"></b></a>
                         <a #if="count(authUser) === 0" href="/dang-nhap">{{ trans('y360.nav.login') }}</a>
                         <a #if="count(authUser) === 0" href="/dang-ky">{{ trans('y360.nav.register') }}</a>
+                        <a href="/gioi-thieu">Giới thiệu</a>
                         <a href="/huong-dan-css">Hướng dẫn</a>
                     </div>
                 </div>
@@ -168,4 +168,4 @@
     @endblock
 </template>
 
-<link rel="stylesheet" href="/static/saola/y360.css?v=20261201i">
+<link rel="stylesheet" href="/static/saola/y360.css?v=20261201h">

@@ -204,7 +204,7 @@ class CommunityService
         return [
             'id' => (int) $post->getKey(),
             'title' => (string) $post->title,
-            'excerpt' => (string) $post->excerpt,
+            'excerpt_html' => \App\Support\Emoticons::text($post->excerpt),
             'url' => $post->url(),
             'author_name' => (string) ($post->user?->effectiveDisplayName() ?? ''),
             'author_url' => $post->user ? '/'.$post->user->username : '/',

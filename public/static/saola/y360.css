@@ -150,6 +150,8 @@ a:hover { text-decoration: underline; }
 .y360-greeting button { background: none; border: 0; padding: 0; color: #8fd0ef; font: inherit; cursor: pointer; }
 .y360-toplinks { display: flex; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
 .y360-toplinks > * + *::before { content: "|"; display: inline-block; margin: 0 8px; color: #8a8a90; }
+.y360-msgcount::after { content: attr(data-unread-messages); display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 4px; border-radius: 8px; background: #e0242f; color: #fff; font: 700 11px/16px Arial, sans-serif; text-align: center; }
+.y360-msgcount[data-unread-messages="0"] { display: none; }
 .y360-menubar { background: linear-gradient(#5d5d61 0, #38383b 48%, #1f1f21 52%, #2c2c2f 100%); border-block: 1px solid #000; }
 .y360-menubar .y360-container { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .y360-nav { display: flex; flex-wrap: wrap; }
@@ -1218,6 +1220,7 @@ a:hover { text-decoration: underline; }
 .y360-theme-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 8px; margin-top: auto; }
 .y360-shell .y360-theme-actions > .y360-btn { text-align: center; }
 .y360-shell .y360-theme-actions > .y360-btn:first-child { grid-column: 1 / -1; }
+.y360-guide-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #thu-css p { margin: 0 0 8px; }
 #thu-css textarea + p { margin: 10px 0 0; }
 .y360-theme-card h2 { margin: 0 0 4px; font-size: 14px; font-weight: 700; }
@@ -1614,6 +1617,8 @@ a:hover { text-decoration: underline; }
 
 /* ===== Điện thoại: bố cục hiện đại, thanh ứng dụng + menu mở ra, thẻ phẳng, ẩn phần phụ ===== */
 .y360-navbtn { display: none; }
+.y360-topbar:has(.y360-msgcount:not([data-unread-messages="0"])) .y360-navbtn { position: relative; }
+.y360-topbar:has(.y360-msgcount:not([data-unread-messages="0"])) .y360-navbtn::after { content: ""; position: absolute; top: 8px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: #e0242f; }
 @media (max-width: 720px) {
   .y360-shell .y360-topbar { position: sticky !important; top: env(safe-area-inset-top, 0px); display: flex; flex-direction: column; margin: 0; padding: 0; background: #2f2f33; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); max-height: 100dvh; overflow-y: auto; }
   .y360-shell .y360-topbar-inner { order: 1; position: sticky; top: 0; z-index: 80; justify-content: space-between; gap: 10px; padding: 8px 14px; margin: 0; background: #2f2f33; }
@@ -1894,3 +1899,7 @@ body:has(> .y360-audio-dock:not([style*="display: none"])) .y360-footer .y360-fo
   .ym .ym-friend { min-height: 44px; }
   .ym-input textarea { font-size: 16px !important; } /* nhỏ hơn 16px thì iOS tự phóng to trang */
 }
+
+/* Tin nhắn khi chưa chọn ai: chỉ còn khung trống với lời nhắc, không bày công cụ chưa dùng được. */
+.y360-chat:not(.has-active) :is(.ym-bar, .ym-panel, .ym-window .ym-title .ym-status) { display: none; }
+.y360-chat:not(.has-active) .ym-history { display: flex; flex-direction: column; justify-content: center; }

@@ -9,6 +9,7 @@ import { bindImageShrink } from './services/ImageShrink';
 import { bindWidgets } from './services/Widgets';
 import { loginRedirect } from './services/LoginRedirect';
 import { mountChatPage } from './services/ChatPage';
+import { watchUnread } from './services/UnreadBadge';
 
 type Language = { prefix: string; label: string; og: string };
 const DEFAULT_LOCALES: Record<string, Language> = {
@@ -70,6 +71,7 @@ export default defineBundle({
         bindEmoticons();
         bindImageShrink();
         bindWidgets();
+        watchUnread();
         app.Http.addInterceptor(loginRedirect(() => app.Router.getFullUrl()));
 
         app.Router.beforeEach((_to, _from, path) => {

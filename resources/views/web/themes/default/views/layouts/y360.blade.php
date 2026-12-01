@@ -1,4 +1,4 @@
-@addCssLink('/static/saola/y360.css?v=20261201i')
+@addCssLink('/static/saola/y360.css?v=20261201h')
 @exec($__ONE_COMPONENT_REGISTRY__ = []) {{-- Khai báo để sử dụng các component đã đăng ký trong $__ONE_COMPONENT_REGISTRY__ --}}
 
 @vars($pageTheme =  'classic', $authUser =  [], $csrfToken =  '', $flashNotice =  '', $blogCssUrl =  '', $searchQuery =  '', $searchType =  'post')
@@ -39,10 +39,9 @@
 @endif
 @endMarker('reactive', 'sshell-111r2')
                     <div @class([$__VIEW_ID__ . '-sshell-1112', 'y360-toplinks'])>
-                        <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => '/gioi-thieu'])>Giới thiệu</a>
                         @startMarker('reactive', 'sshell-1112r1', ['stateKey' => ['authUser'], 'type' => 'if'])
                         @if(count($authUser) > 0)
-<a @class([$__VIEW_ID__ . '-sshell-1112r1k11']) @attr(['href' => '/tin-nhan'])>Tin nhắn</a>
+<a @class([$__VIEW_ID__ . '-sshell-1112r1k11']) @attr(['href' => '/tin-nhan'])>Tin nhắn<b @class([$__VIEW_ID__ . '-sshell-1112r1k111', 'y360-msgcount']) @attr(['data-unread-messages' => $authUser['unread_messages'], 'title' => 'Tin nhắn chưa đọc'])></b></a>
 @endif
 @endMarker('reactive', 'sshell-1112r1')
                         @startMarker('reactive', 'sshell-1112r2', ['stateKey' => ['authUser'], 'type' => 'if'])
@@ -55,6 +54,7 @@
 <a @class([$__VIEW_ID__ . '-sshell-1112r3k11']) @attr(['href' => '/dang-ky'])>{{ trans('y360.nav.register') }}</a>
 @endif
 @endMarker('reactive', 'sshell-1112r3')
+                        <a @class([$__VIEW_ID__ . '-sshell-11121']) @attr(['href' => '/gioi-thieu'])>Giới thiệu</a>
                         <a @class([$__VIEW_ID__ . '-sshell-11122']) @attr(['href' => '/huong-dan-css'])>Hướng dẫn</a>
                     </div>
                 </div>

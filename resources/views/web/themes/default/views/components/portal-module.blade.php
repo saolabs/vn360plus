@@ -471,7 +471,7 @@
 @endif
 @endMarker('reactive', "r1k112r14_k11l212r1-{$post['id']}")
                     </div>
-                    <p @class([$__VIEW_ID__ . "-r1k112r14_k11l213-{$post['id']}"])>@startMarker('output', "r1k112r14_k11l213o1-{$post['id']}"){{ $post['excerpt'] }}@endMarker('output', "r1k112r14_k11l213o1-{$post['id']}")</p>
+                    <p @class([$__VIEW_ID__ . "-r1k112r14_k11l213-{$post['id']}"])>@startMarker('output', "r1k112r14_k11l213o1-{$post['id']}"){!! $post['excerpt_html'] !!}@endMarker('output', "r1k112r14_k11l213o1-{$post['id']}")</p>
                     <div @class([$__VIEW_ID__ . "-r1k112r14_k11l214-{$post['id']}", 'y360-entry-foot'])>
                         <span @class([$__VIEW_ID__ . "-r1k112r14_k11l2141-{$post['id']}"])>@startMarker('output', "r1k112r14_k11l2141o1-{$post['id']}"){{ $post['visibility_label'] }}@endMarker('output', "r1k112r14_k11l2141o1-{$post['id']}")</span> |
                         <span @class([$__VIEW_ID__ . "-r1k112r14_k11l2142-{$post['id']}"])>@startMarker('output', "r1k112r14_k11l2142o1-{$post['id']}"){{ $post['view_count'] }}@endMarker('output', "r1k112r14_k11l2142o1-{$post['id']}") @startMarker('output', "r1k112r14_k11l2142o2-{$post['id']}"){{ trans('y360.blog.views') }}@endMarker('output', "r1k112r14_k11l2142o2-{$post['id']}")</span> |
@@ -563,7 +563,7 @@
                     @startMarker('reactive', 'r1k112r17_k11r2k11l1', ['stateKey' => ['recentComments'], 'type' => 'foreach'])
                     @foreach($recentComments as $cm)
 <li @class([$__VIEW_ID__ . "-r1k112r17_k11r2k11l11-{$cm['id']}"])>
-                        <a @class([$__VIEW_ID__ . "-r1k112r17_k11r2k11l111-{$cm['id']}"]) @attr(['href' => $cm['post_url']])><strong @class([$__VIEW_ID__ . "-r1k112r17_k11r2k11l1111-{$cm['id']}"])>@startMarker('output', "r1k112r17_k11r2k11l1111o1-{$cm['id']}"){{ $cm['author_name'] }}@endMarker('output', "r1k112r17_k11r2k11l1111o1-{$cm['id']}")</strong>: @startMarker('output', "r1k112r17_k11r2k11l111o1-{$cm['id']}"){{ $cm['excerpt'] }}@endMarker('output', "r1k112r17_k11r2k11l111o1-{$cm['id']}")</a>
+                        <a @class([$__VIEW_ID__ . "-r1k112r17_k11r2k11l111-{$cm['id']}"]) @attr(['href' => $cm['post_url']])><strong @class([$__VIEW_ID__ . "-r1k112r17_k11r2k11l1111-{$cm['id']}"])>@startMarker('output', "r1k112r17_k11r2k11l1111o1-{$cm['id']}"){{ $cm['author_name'] }}@endMarker('output', "r1k112r17_k11r2k11l1111o1-{$cm['id']}")</strong>: <span @class([$__VIEW_ID__ . "-r1k112r17_k11r2k11l1112-{$cm['id']}"])>@startMarker('output', "r1k112r17_k11r2k11l1112o1-{$cm['id']}"){!! $cm['excerpt_html'] !!}@endMarker('output', "r1k112r17_k11r2k11l1112o1-{$cm['id']}")</span></a>
                     </li>
 @endforeach
 @endMarker('reactive', 'r1k112r17_k11r2k11l1')

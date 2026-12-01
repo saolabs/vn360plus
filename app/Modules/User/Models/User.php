@@ -309,7 +309,7 @@ class User extends Authenticatable implements PermissionSubject
             'is_plus' => (bool) $this->is_plus,
             'profile_url' => '/'.$this->username,
             // Số thông báo mới chỉ tính cho chính người đang đăng nhập (hiện ở đầu trang).
-            ...((int) auth()->id() === (int) $this->getKey() ? ['unread' => $this->unreadNotices()] : []),
+            ...((int) auth()->id() === (int) $this->getKey() ? ['unread' => $this->unreadNotices(), 'unread_messages' => app(\App\Modules\Chat\Services\ChatService::class)->unreadCount($this)] : []),
         ];
     }
 

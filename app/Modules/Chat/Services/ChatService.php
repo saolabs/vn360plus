@@ -31,12 +31,20 @@ class ChatService
             $last = $this->between($me, $friend)->with(['sender', 'recipient'])->orderByDesc('id')->first();
 
             return [
+                'id' => (int) $friend->getKey(),
                 ...$this->person($friend),
                 'online' => $friend->isOnline(),
                 'unread' => (int) ($unread[$friend->getKey()] ?? 0),
                 'last_message' => $last?->toChatArray(),
             ];
         })->sortByDesc(fn (array $row) => $row['last_message']['id'] ?? 0)->values()->all();
+    }
+
+    /** Số tin chưa đọc từ những người còn là bạn (hủy kết bạn thì lịch sử đóng, không đếm nữa). */
+    public function unreadCount(User $me): int
+    {
+        return ChatMessage::query()->where('recipient_id', $me->getKey())->whereNull('read_at')
+            ->whereIn('sender_id', $this->friends->friendIds($me))->count();
     }
 
     public function person(User $user): array

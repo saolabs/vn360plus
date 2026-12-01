@@ -26,7 +26,7 @@ Trả `201`: `data.token`, `data.expires_at` (90 ngày), `data.me`. Gửi mã �
 | Method | Đường dẫn | Việc |
 |---|---|---|
 | GET | `/api/chat/me` | Thông tin của mình, tên kênh và cấu hình socket |
-| GET | `/api/chat/friends` | Bạn bè, `online` (hoạt động trong 5 phút), `unread`, `last_message`; người vừa nhắn đứng trước |
+| GET | `/api/chat/friends` | Bạn bè, kèm `id`, `online` (hoạt động trong 5 phút), `unread`, `last_message`; người vừa nhắn đứng trước |
 | GET | `/api/chat/friends/{username}/messages` | 50 tin mới nhất. `?before=<id>` lấy cũ hơn, `?after=<id>` lấy mới hơn |
 | POST | `/api/chat/friends/{username}/messages` | Gửi tin |
 | POST | `/api/chat/friends/{username}/read` | `{ "up_to": 123 }` đánh dấu đã đọc |

@@ -6,9 +6,10 @@
 import faces from './emoticons.json';
 import audibles from './audibles.json';
 import { fitSide } from './ImageShrink';
+import { showUnread } from './UnreadBadge';
 
 export type ChatMessage = { id: number; from: string; to: string; type: string; body: string; sound?: { id: string; name: string; url: string }; image?: { width: number; height: number }; sent_at: string; read_at: string | null };
-type Friend = { username: string; name: string; avatar_url: string; status: string; online: boolean; unread: number; last_message: ChatMessage | null };
+type Friend = { id: number; username: string; name: string; avatar_url: string; status: string; online: boolean; unread: number; last_message: ChatMessage | null };
 
 const BASE = '/tin-nhan/du-lieu/friends';
 const FACES = new Map<string, number>();
@@ -260,7 +261,15 @@ export function mountChatPage(): void {
             img.src = f.avatar_url;
             img.alt = '';
             const text = el('span');
-            text.append(el('strong', '', f.name), el('small', '', f.last_message ? preview(f.last_message, me) : f.status || 'Chưa có tin nhắn'));
+            const line = el('small');
+            line.append(...splitFaces(f.last_message ? preview(f.last_message, me) : f.status || 'Chưa có tin nhắn').map((part) => {
+                if (part.face === undefined) return document.createTextNode(part.text);
+                const face = el('img', 'y360-smiley');
+                face.src = `/static/saola/emoticons/${part.face}.gif`;
+                face.alt = part.text;
+                return face;
+            }));
+            text.append(el('strong', '', f.name), line);
             row.append(status, text, img);
             if (f.unread) row.append(el('b', 'ym-unread', String(f.unread)));
             row.addEventListener('click', () => void open(f.username));
@@ -354,6 +363,7 @@ export function mountChatPage(): void {
         const friend = friends.find((f) => f.username === username);
         if (friend) friend.unread = 0;
         renderFriends();
+        showUnread(friends.reduce((sum, f) => sum + f.unread, 0));
     }
 
     async function loadFriends(): Promise<void> {
@@ -365,11 +375,14 @@ export function mountChatPage(): void {
         if (unreadElsewhere !== null && unread > unreadElsewhere) ring('message');
         unreadElsewhere = unread;
         renderFriends();
+        showUnread(friends.reduce((sum, f) => sum + f.unread, 0));
     }
 
     async function open(username: string): Promise<void> {
         const friend = friends.find((f) => f.username === username);
         if (!friend) return;
+        setAddress(`/tin-nhan/${friend.id}`);
+        root!.classList.add('has-active');
         active = username;
         messages = new Map();
         hasOlder = false;
@@ -395,6 +408,29 @@ export function mountChatPage(): void {
         } catch (reason) {
             fail(reason);
         }
+    }
+
+    /** Đổi địa chỉ mà không để router dựng lại trang (giữ nguyên `history.state` của router). */
+    function setAddress(path: string): void {
+        if (location.pathname !== path) history.replaceState(history.state, '', path);
+    }
+
+    /** Về trạng thái chưa chọn ai. */
+    function close(): void {
+        setAddress('/tin-nhan');
+        active = '';
+        messages = new Map();
+        hasOlder = false;
+        error.hidden = true;
+        form.inert = true;
+        input.value = '';
+        dequeue();
+        togglePanel('');
+        part('friendbar').hidden = part('display').hidden = true;
+        title.textContent = 'Tin nhắn';
+        root!.classList.remove('is-open', 'has-active');
+        renderFriends();
+        renderLog(false);
     }
 
     async function loadOlder(): Promise<void> {
@@ -478,7 +514,7 @@ export function mountChatPage(): void {
     }
 
     search.addEventListener('input', renderFriends);
-    part('back').addEventListener('click', () => root.classList.remove('is-open'));
+    part('back').addEventListener('click', close);
     for (const button of panels) {
         button.addEventListener('click', () => {
             togglePanel(button.dataset.chatPanel || '');
@@ -551,8 +587,10 @@ export function mountChatPage(): void {
     renderLog(false);
     loadFriends()
         .then(() => {
-            const wanted = new URLSearchParams(location.search).get('voi');
+            const id = Number(location.pathname.match(/^\/tin-nhan\/(\d+)$/)?.[1] ?? 0);
+            const wanted = id ? friends.find((f) => f.id === id)?.username : new URLSearchParams(location.search).get('voi');
             if (wanted) void open(wanted);
+            else if (id) setAddress('/tin-nhan'); // không còn là bạn bè, hoặc địa chỉ sai
         })
         .catch(fail);
 }

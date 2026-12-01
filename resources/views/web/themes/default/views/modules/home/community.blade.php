@@ -158,7 +158,7 @@
                             @if($item['type'] === 'post')
 <div @class([$__VIEW_ID__ . "-scontent-r1k11222l21r2k11-{$item['key']}"])>
                                 <h3 @class([$__VIEW_ID__ . "-scontent-r1k11222l21r2k111-{$item['key']}"])><a @class([$__VIEW_ID__ . "-scontent-r1k11222l21r2k1111-{$item['key']}"]) @attr(['href' => $item['url']])>@startMarker('output', "scontent-r1k11222l21r2k1111o1-{$item['key']}"){{ $item['title'] }}@endMarker('output', "scontent-r1k11222l21r2k1111o1-{$item['key']}")</a></h3>
-                                <p @class([$__VIEW_ID__ . "-scontent-r1k11222l21r2k112-{$item['key']}"])>@startMarker('output', "scontent-r1k11222l21r2k112o1-{$item['key']}"){{ $item['excerpt'] }}@endMarker('output', "scontent-r1k11222l21r2k112o1-{$item['key']}")</p>
+                                <p @class([$__VIEW_ID__ . "-scontent-r1k11222l21r2k112-{$item['key']}"])>@startMarker('output', "scontent-r1k11222l21r2k112o1-{$item['key']}"){!! $item['excerpt_html'] !!}@endMarker('output', "scontent-r1k11222l21r2k112o1-{$item['key']}")</p>
                             </div>
 @endif
 @endMarker('reactive', "scontent-r1k11222l21r2-{$item['key']}")
@@ -210,7 +210,7 @@
                                 <a @class([$__VIEW_ID__ . "-scontent-r1k112321l211-{$d['id']}"]) @attr(['href' => $d['url']])><img @class([$__VIEW_ID__ . "-scontent-r1k112321l2111-{$d['id']}"]) @attr(['src' => $d['image'], 'alt' => $d['title']])></a>
                                 <div @class([$__VIEW_ID__ . "-scontent-r1k112321l212-{$d['id']}"])>
                                     <h2 @class([$__VIEW_ID__ . "-scontent-r1k112321l2121-{$d['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r1k112321l21211-{$d['id']}"]) @attr(['href' => $d['url']])>@startMarker('output', "scontent-r1k112321l21211o1-{$d['id']}"){{ $d['title'] }}@endMarker('output', "scontent-r1k112321l21211o1-{$d['id']}")</a></h2>
-                                    <p @class([$__VIEW_ID__ . "-scontent-r1k112321l2122-{$d['id']}"])>@startMarker('output', "scontent-r1k112321l2122o1-{$d['id']}"){{ $d['excerpt'] }}@endMarker('output', "scontent-r1k112321l2122o1-{$d['id']}")</p>
+                                    <p @class([$__VIEW_ID__ . "-scontent-r1k112321l2122-{$d['id']}"])>@startMarker('output', "scontent-r1k112321l2122o1-{$d['id']}"){!! $d['excerpt_html'] !!}@endMarker('output', "scontent-r1k112321l2122o1-{$d['id']}")</p>
                                     @startMarker('reactive', "scontent-r1k112321l212r1-{$d['id']}", ['stateKey' => ['showWelcome'], 'type' => 'if'])
                                     @if($showWelcome)
 <a @class([$__VIEW_ID__ . "-scontent-r1k112321l212r1k11-{$d['id']}", 'y360-more']) @attr(['href' => $d['url']])>Xem thêm »</a>
@@ -247,7 +247,7 @@
                             <div @class([$__VIEW_ID__ . "-scontent-r1k11242l212-{$p['id']}"])>
                                 <small @class([$__VIEW_ID__ . "-scontent-r1k11242l2121-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r1k11242l21211-{$p['id']}"]) @attr(['href' => $p['author_url']])>@startMarker('output', "scontent-r1k11242l21211o1-{$p['id']}"){{ $p['author_name'] }}@endMarker('output', "scontent-r1k11242l21211o1-{$p['id']}")</a> · @startMarker('output', "scontent-r1k11242l2121o1-{$p['id']}"){{ $p['time_label'] }}@endMarker('output', "scontent-r1k11242l2121o1-{$p['id']}")</small>
                                 <h3 @class([$__VIEW_ID__ . "-scontent-r1k11242l2122-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r1k11242l21221-{$p['id']}"]) @attr(['href' => $p['url']])>@startMarker('output', "scontent-r1k11242l21221o1-{$p['id']}"){{ $p['title'] }}@endMarker('output', "scontent-r1k11242l21221o1-{$p['id']}")</a></h3>
-                                <p @class([$__VIEW_ID__ . "-scontent-r1k11242l2123-{$p['id']}"])>@startMarker('output', "scontent-r1k11242l2123o1-{$p['id']}"){{ $p['excerpt'] }}@endMarker('output', "scontent-r1k11242l2123o1-{$p['id']}")</p>
+                                <p @class([$__VIEW_ID__ . "-scontent-r1k11242l2123-{$p['id']}"])>@startMarker('output', "scontent-r1k11242l2123o1-{$p['id']}"){!! $p['excerpt_html'] !!}@endMarker('output', "scontent-r1k11242l2123o1-{$p['id']}")</p>
                             </div>
                         </article>
 @endforeach
@@ -270,7 +270,7 @@
                         @foreach($activity as $a)
 <a @class([$__VIEW_ID__ . "-scontent-r1k11312l21-{$a['key']}", 'y360-activity']) @attr(['href' => $a['url']])>
                             <img @class([$__VIEW_ID__ . "-scontent-r1k11312l211-{$a['key']}"]) @attr(['src' => $a['avatar'], 'alt' => '', 'loading' => 'lazy'])>
-                            <span @class([$__VIEW_ID__ . "-scontent-r1k11312l212-{$a['key']}"])><strong @class([$__VIEW_ID__ . "-scontent-r1k11312l2121-{$a['key']}"])>@startMarker('output', "scontent-r1k11312l2121o1-{$a['key']}"){{ $a['who'] }}@endMarker('output', "scontent-r1k11312l2121o1-{$a['key']}")</strong> @startMarker('output', "scontent-r1k11312l212o1-{$a['key']}"){{ $a['action'] }}@endMarker('output', "scontent-r1k11312l212o1-{$a['key']}")<small @class([$__VIEW_ID__ . "-scontent-r1k11312l2122-{$a['key']}"])>@startMarker('output', "scontent-r1k11312l2122o1-{$a['key']}"){{ $a['text'] }}@endMarker('output', "scontent-r1k11312l2122o1-{$a['key']}")</small><small @class([$__VIEW_ID__ . "-scontent-r1k11312l2123-{$a['key']}"])>@startMarker('output', "scontent-r1k11312l2123o1-{$a['key']}"){{ $a['time_label'] }}@endMarker('output', "scontent-r1k11312l2123o1-{$a['key']}")</small></span>
+                            <span @class([$__VIEW_ID__ . "-scontent-r1k11312l212-{$a['key']}"])><strong @class([$__VIEW_ID__ . "-scontent-r1k11312l2121-{$a['key']}"])>@startMarker('output', "scontent-r1k11312l2121o1-{$a['key']}"){{ $a['who'] }}@endMarker('output', "scontent-r1k11312l2121o1-{$a['key']}")</strong> @startMarker('output', "scontent-r1k11312l212o1-{$a['key']}"){{ $a['action'] }}@endMarker('output', "scontent-r1k11312l212o1-{$a['key']}")<small @class([$__VIEW_ID__ . "-scontent-r1k11312l2122-{$a['key']}"])>@startMarker('output', "scontent-r1k11312l2122o1-{$a['key']}"){!! $a['text_html'] !!}@endMarker('output', "scontent-r1k11312l2122o1-{$a['key']}")</small><small @class([$__VIEW_ID__ . "-scontent-r1k11312l2123-{$a['key']}"])>@startMarker('output', "scontent-r1k11312l2123o1-{$a['key']}"){{ $a['time_label'] }}@endMarker('output', "scontent-r1k11312l2123o1-{$a['key']}")</small></span>
                         </a>
 @endforeach
 @endMarker('reactive', 'scontent-r1k11312l2')
@@ -449,7 +449,7 @@
                                     <a @class([$__VIEW_ID__ . "-scontent-r2k1111121l211-{$d['id']}"]) @attr(['href' => $d['url']])><img @class([$__VIEW_ID__ . "-scontent-r2k1111121l2111-{$d['id']}"]) @attr(['src' => $d['image'], 'alt' => $d['title']])></a>
                                     <div @class([$__VIEW_ID__ . "-scontent-r2k1111121l212-{$d['id']}"])>
                                         <h2 @class([$__VIEW_ID__ . "-scontent-r2k1111121l2121-{$d['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k1111121l21211-{$d['id']}"]) @attr(['href' => $d['url']])>@startMarker('output', "scontent-r2k1111121l21211o1-{$d['id']}"){{ $d['title'] }}@endMarker('output', "scontent-r2k1111121l21211o1-{$d['id']}")</a></h2>
-                                        <p @class([$__VIEW_ID__ . "-scontent-r2k1111121l2122-{$d['id']}"])>@startMarker('output', "scontent-r2k1111121l2122o1-{$d['id']}"){{ $d['excerpt'] }}@endMarker('output', "scontent-r2k1111121l2122o1-{$d['id']}")</p>
+                                        <p @class([$__VIEW_ID__ . "-scontent-r2k1111121l2122-{$d['id']}"])>@startMarker('output', "scontent-r2k1111121l2122o1-{$d['id']}"){!! $d['excerpt_html'] !!}@endMarker('output', "scontent-r2k1111121l2122o1-{$d['id']}")</p>
                                         @startMarker('reactive', "scontent-r2k1111121l212r1-{$d['id']}", ['stateKey' => ['showWelcome'], 'type' => 'if'])
                                         @if($showWelcome)
 <a @class([$__VIEW_ID__ . "-scontent-r2k1111121l212r1k11-{$d['id']}", 'y360-more']) @attr(['href' => $d['url']])>Xem thêm »</a>
@@ -507,7 +507,7 @@
                                 <div @class([$__VIEW_ID__ . "-scontent-r2k111122l212-{$p['id']}"])>
                                     <small @class([$__VIEW_ID__ . "-scontent-r2k111122l2121-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k111122l21211-{$p['id']}"]) @attr(['href' => $p['author_url']])>@startMarker('output', "scontent-r2k111122l21211o1-{$p['id']}"){{ $p['author_name'] }}@endMarker('output', "scontent-r2k111122l21211o1-{$p['id']}")</a> · @startMarker('output', "scontent-r2k111122l2121o1-{$p['id']}"){{ $p['time_label'] }}@endMarker('output', "scontent-r2k111122l2121o1-{$p['id']}")</small>
                                     <h3 @class([$__VIEW_ID__ . "-scontent-r2k111122l2122-{$p['id']}"])><a @class([$__VIEW_ID__ . "-scontent-r2k111122l21221-{$p['id']}"]) @attr(['href' => $p['url']])>@startMarker('output', "scontent-r2k111122l21221o1-{$p['id']}"){{ $p['title'] }}@endMarker('output', "scontent-r2k111122l21221o1-{$p['id']}")</a></h3>
-                                    <p @class([$__VIEW_ID__ . "-scontent-r2k111122l2123-{$p['id']}"])>@startMarker('output', "scontent-r2k111122l2123o1-{$p['id']}"){{ $p['excerpt'] }}@endMarker('output', "scontent-r2k111122l2123o1-{$p['id']}")</p>
+                                    <p @class([$__VIEW_ID__ . "-scontent-r2k111122l2123-{$p['id']}"])>@startMarker('output', "scontent-r2k111122l2123o1-{$p['id']}"){!! $p['excerpt_html'] !!}@endMarker('output', "scontent-r2k111122l2123o1-{$p['id']}")</p>
                                 </div>
                             </article>
 @endforeach

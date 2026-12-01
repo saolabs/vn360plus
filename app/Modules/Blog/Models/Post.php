@@ -181,6 +181,7 @@ class Post extends Model
             'title' => (string) $this->title,
             'slug' => (string) $this->slug,
             'excerpt' => (string) $this->excerpt,
+            'excerpt_html' => \App\Support\Emoticons::text($this->excerpt),
             'visibility' => (string) $this->visibility,
             'visibility_label' => $this->visibilityLabel(),
             'mood' => $this->moodLabel(),

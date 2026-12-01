@@ -180,7 +180,7 @@
 @endMarker('reactive', "scontent-12212l312r2-{$post['id']}")
                                     <span @class([$__VIEW_ID__ . "-scontent-12212l3123-{$post['id']}"])>@startMarker('output', "scontent-12212l3123o1-{$post['id']}"){{ $post['view_count'] }}@endMarker('output', "scontent-12212l3123o1-{$post['id']}") @startMarker('output', "scontent-12212l3123o2-{$post['id']}"){{ trans('y360.blog.views') }}@endMarker('output', "scontent-12212l3123o2-{$post['id']}")</span>
                                 </div>
-                                <p @class([$__VIEW_ID__ . "-scontent-12212l313-{$post['id']}"]) @attr(['style' => 'margin:0 0 8px;'])>@startMarker('output', "scontent-12212l313o1-{$post['id']}"){{ $post['excerpt'] }}@endMarker('output', "scontent-12212l313o1-{$post['id']}")</p>
+                                <p @class([$__VIEW_ID__ . "-scontent-12212l313-{$post['id']}"]) @attr(['style' => 'margin:0 0 8px;'])>@startMarker('output', "scontent-12212l313o1-{$post['id']}"){!! $post['excerpt_html'] !!}@endMarker('output', "scontent-12212l313o1-{$post['id']}")</p>
                                 @startMarker('reactive', "scontent-12212l31r1-{$post['id']}", ['stateKey' => [], 'type' => 'if'])
                                 @if(count($post['tags']) > 0)
 <div @class([$__VIEW_ID__ . "-scontent-12212l31r1k11-{$post['id']}"]) @attr(['style' => 'display:flex;gap:6px;flex-wrap:wrap;'])>

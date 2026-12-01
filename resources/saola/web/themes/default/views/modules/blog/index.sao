@@ -138,7 +138,7 @@
                                     <span #if="post['mood'] !== ''" class="y360-badge">{{ post['mood'] }}</span>
                                     <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span>
                                 </div>
-                                <p style="margin:0 0 8px;">{{ post['excerpt'] }}</p>
+                                <p style="margin:0 0 8px;">{!! post['excerpt_html'] !!}</p>
                                 <div #if="count(post['tags']) > 0" style="display:flex;gap:6px;flex-wrap:wrap;">
                                     <a #foreach="post['tags'] as tag" #key="tag['slug']" class="y360-badge" href="{{ blog['entries_url'] }}?tag={{ tag['slug'] }}">#{{ tag['name'] }}</a>
                                 </div>

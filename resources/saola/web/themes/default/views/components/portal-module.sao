@@ -242,7 +242,7 @@
                         <span>Đăng ngày: {{ post['published_label'] }}</span>
                         <span #if="post['folder_name'] !== ''">Thư mục: <a href="{{ blog['entries_url'] }}?folder={{ post['folder_slug'] }}">{{ post['folder_name'] }}</a></span>
                     </div>
-                    <p>{{ post['excerpt'] }}</p>
+                    <p>{!! post['excerpt_html'] !!}</p>
                     <div class="y360-entry-foot">
                         <span>{{ post['visibility_label'] }}</span> |
                         <span>{{ post['view_count'] }} {{ trans('y360.blog.views') }}</span> |
@@ -293,7 +293,7 @@
                 <p #if="count(recentComments) === 0" style="margin:0;color:var(--y360-muted);">Chưa có bình luận mới.</p>
                 <ul #if="count(recentComments) > 0" class="list y360-module-list">
                     <li #foreach="recentComments as cm" #key="cm['id']">
-                        <a href="{{ cm['post_url'] }}"><strong>{{ cm['author_name'] }}</strong>: {{ cm['excerpt'] }}</a>
+                        <a href="{{ cm['post_url'] }}"><strong>{{ cm['author_name'] }}</strong>: <span>{!! cm['excerpt_html'] !!}</span></a>
                     </li>
                 </ul>
             </div>

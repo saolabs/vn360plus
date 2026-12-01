@@ -1502,7 +1502,7 @@ class BlogPortalService
                 'id' => (int) $c->getKey(),
                 'author_name' => $c->user?->effectiveDisplayName() ?? '',
                 'author_url' => $c->user ? '/'.$c->user->username : '/',
-                'excerpt' => Str::limit((string) $c->content, 70),
+                'excerpt_html' => \App\Support\Emoticons::text(Str::limit((string) $c->content, 70)),
                 'post_title' => (string) ($c->post?->title ?? ''),
                 'post_url' => $c->post ? $c->post->url() : '/'.$owner->username.'/blog',
                 'created_label' => $c->created_at?->diffForHumans() ?? '',

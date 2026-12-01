@@ -86,6 +86,11 @@ class ChatController extends ApiController
         return response()->json(['data' => $this->chat->friendList($this->actor($request))]);
     }
 
+    public function unread(Request $request): JsonResponse
+    {
+        return response()->json(['data' => ['unread' => $this->chat->unreadCount($this->actor($request))]]);
+    }
+
     public function messages(Request $request, string $username): JsonResponse
     {
         $data = $request->validate(['before' => ['sometimes', 'integer', 'min:1'], 'after' => ['sometimes', 'integer', 'min:0']]);

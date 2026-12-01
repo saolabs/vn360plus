@@ -10,7 +10,7 @@
         <section @class([$__VIEW_ID__ . '-scontent-1', 'y360-box'])>
             <div @class([$__VIEW_ID__ . '-scontent-11', 'y360-box-head'])><span @class([$__VIEW_ID__ . '-scontent-111'])>Hướng dẫn thiết kế blog</span></div>
             <div @class([$__VIEW_ID__ . '-scontent-12', 'y360-box-body'])>
-                <p @class([$__VIEW_ID__ . '-scontent-121', 'y360-theme-actions'])>
+                <p @class([$__VIEW_ID__ . '-scontent-121', 'y360-guide-actions'])>
                     <a @class([$__VIEW_ID__ . '-scontent-1211', 'y360-btn']) @attr(['href' => '/huong-dan-css/tai-ve', 'download' => 'huong-dan-css-blog.md'])>Tải tệp .md</a>
                     <button @class([$__VIEW_ID__ . '-scontent-1212', 'y360-btn', 'y360-btn-secondary']) @attr(['type' => 'button', 'data-copy' => '#y360-guide'])>Sao chép toàn bộ</button>
                     <a @class([$__VIEW_ID__ . '-scontent-1213', 'y360-btn', 'y360-btn-secondary']) @attr(['href' => '/kho-giao-dien'])>Kho giao diện</a>

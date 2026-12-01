@@ -24,7 +24,7 @@
 <span @class([$__VIEW_ID__ . "-scontent-12l212r1k11-{$n['key']}", 'y360-badge'])>Mới</span>
 @endif
 @endMarker('reactive', "scontent-12l212r1-{$n['key']}")
-<small @class([$__VIEW_ID__ . "-scontent-12l2122-{$n['key']}"])>@startMarker('output', "scontent-12l2122o1-{$n['key']}"){{ $n['text'] }}@endMarker('output', "scontent-12l2122o1-{$n['key']}")</small><small @class([$__VIEW_ID__ . "-scontent-12l2123-{$n['key']}"])>@startMarker('output', "scontent-12l2123o1-{$n['key']}"){{ $n['time_label'] }}@endMarker('output', "scontent-12l2123o1-{$n['key']}")</small></span>
+<small @class([$__VIEW_ID__ . "-scontent-12l2122-{$n['key']}"])>@startMarker('output', "scontent-12l2122o1-{$n['key']}"){!! $n['text_html'] !!}@endMarker('output', "scontent-12l2122o1-{$n['key']}")</small><small @class([$__VIEW_ID__ . "-scontent-12l2123-{$n['key']}"])>@startMarker('output', "scontent-12l2123o1-{$n['key']}"){{ $n['time_label'] }}@endMarker('output', "scontent-12l2123o1-{$n['key']}")</small></span>
                 </a>
 @endforeach
 @endMarker('reactive', 'scontent-12l2')

@@ -13,6 +13,7 @@ use App\Modules\Comments\Models\Comment;
 use App\Modules\Friends\Models\Friendship;
 use App\Modules\Friends\Services\BlockService;
 use App\Modules\User\Models\User;
+use App\Support\Emoticons;
 use Illuminate\Support\Str;
 
 /**
@@ -44,7 +45,9 @@ class NotificationService
                     'who' => (string) ($who?->effectiveDisplayName() ?? ''),
                     'avatar' => (string) ($who?->smallAvatarUrl() ?? ''),
                     'action' => $action,
-                    'text' => Str::limit(trim(strip_tags($text)), 90),
+                    // Mọi nguồn là chữ thường: không strip_tags (sẽ ăn mất mã như ">:D<"); text() tự thoát HTML.
+                    'text' => $short = Str::limit(trim((string) $text), 90),
+                    'text_html' => Emoticons::text($short),
                     'url' => $url,
                 ]);
             }

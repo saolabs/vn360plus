@@ -103,6 +103,9 @@ export class BlockEditorManager {
                     });
                     this.sync(blocksInput);
                     this.renderBlocks(listEl, blocksInput);
+                } else {
+                    const reason = (await res.json().catch(() => null)) as { errors?: Record<string, string[]> } | null;
+                    window.alert(Object.values(reason?.errors ?? {})[0]?.[0] ?? 'Không tải được ảnh, thử lại nhé.');
                 }
             } finally {
                 imgUploadInput.value = '';

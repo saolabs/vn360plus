@@ -45,10 +45,10 @@
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-11121312', 'y360-field'])>
                                 <label @class([$__VIEW_ID__ . '-scontent-111213121']) @attr(['for' => 'settings-avatar'])>@startMarker('output', 'scontent-111213121o1'){{ trans('y360.profile.avatar_label') }}@endMarker('output', 'scontent-111213121o1')</label>
-                                <input @class([$__VIEW_ID__ . '-scontent-111213122', 'y360-input']) @attr(['id' => 'settings-avatar', 'type' => 'file', 'name' => 'avatar', 'accept' => 'image/*'])>
+                                <input @class([$__VIEW_ID__ . '-scontent-111213122', 'y360-input']) @attr(['id' => 'settings-avatar', 'type' => 'file', 'name' => 'avatar', 'accept' => 'image/png,image/jpeg,image/gif,image/webp'])>
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-11121313', 'y360-field']) @attr(['role' => 'group', 'aria-labelledby' => 'settings-group-1'])>
-                                <label @class([$__VIEW_ID__ . '-scontent-111213131']) @attr(['id' => 'settings-group-1'])>Ảnh hiển thị khác (tối đa 3, mỗi ảnh 2 MB)</label>
+                                <label @class([$__VIEW_ID__ . '-scontent-111213131']) @attr(['id' => 'settings-group-1'])>Ảnh hiển thị khác (tối đa 3, mỗi ảnh 5 MB, GIF 2 MB)</label>
                                 <div @class([$__VIEW_ID__ . '-scontent-111213132', 'y360-set-body'])>
                                     @startMarker('reactive', 'scontent-111213132l1', ['stateKey' => ['profile'], 'type' => 'foreach'])
                                     @foreach($profile['extra_avatars'] ?? [] as $slot)
@@ -58,7 +58,7 @@
 <img @class([$__VIEW_ID__ . "-scontent-111213132l11r1k11-{$slot['slot']}"]) @attr(['src' => $slot['url'], 'alt' => 'Ảnh hiển thị '.($slot['slot'] + 2)])>
 @endif
 @endMarker('reactive', "scontent-111213132l11r1-{$slot['slot']}")
-                                        <input @class([$__VIEW_ID__ . "-scontent-111213132l111-{$slot['slot']}", 'y360-input']) @attr(['type' => 'file', 'name' => 'extra_avatars['.($slot['slot']).']', 'accept' => 'image/*', 'aria-label' => 'Ảnh hiển thị '.($slot['slot'] + 2)])>
+                                        <input @class([$__VIEW_ID__ . "-scontent-111213132l111-{$slot['slot']}", 'y360-input']) @attr(['type' => 'file', 'name' => 'extra_avatars['.($slot['slot']).']', 'accept' => 'image/png,image/jpeg,image/gif,image/webp', 'aria-label' => 'Ảnh hiển thị '.($slot['slot'] + 2)])>
                                         @startMarker('reactive', "scontent-111213132l11r2-{$slot['slot']}", ['stateKey' => [], 'type' => 'if'])
                                         @if($slot['url'] !== '')
 <label @class([$__VIEW_ID__ . "-scontent-111213132l11r2k11-{$slot['slot']}"])><input @class([$__VIEW_ID__ . "-scontent-111213132l11r2k111-{$slot['slot']}"]) @attr(['type' => 'radio', 'name' => 'main_avatar', 'value' => $slot['slot']])> Đặt làm ảnh chính</label>
@@ -86,7 +86,7 @@
                             </div>
                             <div @class([$__VIEW_ID__ . '-scontent-11121315', 'y360-field'])>
                                 <label @class([$__VIEW_ID__ . '-scontent-111213151']) @attr(['for' => 'settings-header'])>@startMarker('output', 'scontent-111213151o1'){{ trans('y360.profile.header_image_label') }}@endMarker('output', 'scontent-111213151o1')</label>
-                                <input @class([$__VIEW_ID__ . '-scontent-111213152', 'y360-input']) @attr(['id' => 'settings-header', 'type' => 'file', 'name' => 'header_image', 'accept' => 'image/*'])>
+                                <input @class([$__VIEW_ID__ . '-scontent-111213152', 'y360-input']) @attr(['id' => 'settings-header', 'type' => 'file', 'name' => 'header_image', 'accept' => 'image/png,image/jpeg,image/gif,image/webp'])>
                             </div>
                         </div>
 

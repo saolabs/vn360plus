@@ -3,6 +3,7 @@
 namespace App\Modules\Profile\Http\Requests;
 
 use App\Modules\Blog\Services\VideoEmbed;
+use App\Support\Images;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -37,10 +38,10 @@ class UpdateSettingsRequest extends FormRequest
             'birthday' => ['nullable', 'date', 'before:today'],
             'gender' => ['nullable', Rule::in(['nam', 'nu', 'khac'])],
             'theme' => ['required', 'string', Rule::in($allowedThemes)],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-            'header_image' => ['nullable', 'image', 'max:4096'],
+            'avatar' => ['nullable', ...Images::rules()],
+            'header_image' => ['nullable', ...Images::rules()],
             'extra_avatars' => ['nullable', 'array:0,1,2'],
-            'extra_avatars.*' => ['image', 'max:2048'],
+            'extra_avatars.*' => Images::rules(),
             'remove_avatars' => ['nullable', 'array:0,1,2'],
             'main_avatar' => ['nullable', 'integer', 'between:0,2'],
             // Không ô nào được chọn thì trình duyệt không gửi gì: has_interests báo là biểu mẫu có phần này.

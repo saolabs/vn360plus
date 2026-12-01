@@ -5,6 +5,7 @@ import { blockEditor } from './services/BlockEditor';
 import { initThemeStudio, syncBlogThemeStylesheet } from './services/ThemeStudioPreview';
 import { bindCopyButtons } from './services/CopyButtons';
 import { bindEmoticons } from './services/Emoticons';
+import { bindImageShrink } from './services/ImageShrink';
 import { bindWidgets } from './services/Widgets';
 import { loginRedirect } from './services/LoginRedirect';
 import { mountChatPage } from './services/ChatPage';
@@ -67,6 +68,7 @@ export default defineBundle({
     boot(app) {
         bindCopyButtons();
         bindEmoticons();
+        bindImageShrink();
         bindWidgets();
         app.Http.addInterceptor(loginRedirect(() => app.Router.getFullUrl()));
 

@@ -1764,49 +1764,133 @@ a:hover { text-decoration: underline; }
 /* Thanh nhạc nổi ở góc dưới: chừa chỗ trong chân trang để không che dòng cuối */
 body:has(> .y360-audio-dock:not([style*="display: none"])) .y360-footer .y360-footer-card { padding-bottom: 64px; }
 
-/* ===== Tin nhắn: danh sách bạn bên trái, hội thoại bên phải ===== */
-.y360-chat { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 10px; align-items: stretch; --chat-h: clamp(360px, calc(100vh - 300px), 640px); }
-.y360-chat > * { min-width: 0; }
-.y360-chat .y360-box { margin-bottom: 0; }
-.y360-shell .y360-chat .y360-box-body { display: flex; flex-direction: column; gap: 8px; height: var(--chat-h); padding: 8px; }
-.y360-chat-friends, .y360-chat-log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.y360-chat-friend { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 6px; border: 0; border-bottom: 1px solid #eee; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.y360-chat-friend:hover { background: #f5eef7; }
-.y360-chat-friend.is-active { background: #ead9ef; }
-.y360-chat-face { position: relative; flex: none; }
-.y360-chat-face img { display: block; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
-.y360-chat-face.is-online::after { content: ""; position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #31a24c; }
-.y360-chat-who { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.y360-chat-who > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.y360-chat-who small { color: #777; }
-.y360-chat-friend.is-unread small { color: #222; font-weight: 700; }
-.y360-chat-unread { flex: none; min-width: 20px; padding: 0 5px; border-radius: 10px; background: #d9352c; color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
-.y360-chat .y360-box-head { gap: 8px; }
-.y360-chat .y360-box-head [data-chat-title] { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.y360-chat-back { display: none; padding: 0 8px; border: 0; background: none; color: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
-.y360-chat-log { display: flex; flex-direction: column; gap: 4px; padding: 4px; }
-.y360-chat-log > :first-child { margin-top: auto; }
-.y360-chat-msg { display: flex; flex-direction: column; align-self: flex-start; max-width: min(75%, 460px); padding: 7px 11px; border-radius: 14px 14px 14px 4px; background: #efeff2; color: #222; }
-.y360-chat-msg span { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.4; }
-.y360-chat-msg time { align-self: flex-end; font-size: 10px; opacity: .65; }
-.y360-chat-msg.is-mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: #8e4a9b; color: #fff; }
-.y360-chat-msg.is-buzz span { font-weight: 700; color: #d9352c; }
-.y360-chat-msg.is-mine.is-buzz span { color: #ffe066; }
-.y360-chat-day, .y360-chat-seen { margin: 6px 0; color: #888; font-size: 11px; text-align: center; }
-.y360-chat-seen { margin: 0; text-align: right; }
-.y360-chat-older { align-self: center; border: 0; background: none; color: #1d7bd6; font: inherit; cursor: pointer; }
-.y360-chat-error { margin: 0; color: #b91c1c; }
-.y360-chat-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px; }
-.y360-chat .y360-chat-form .y360-emo { display: none; order: -1; flex: 1 1 100%; margin: 0; }
-.y360-chat.show-faces .y360-chat-form .y360-emo { display: flex; }
-.y360-chat-form[hidden] { display: none; }
-.y360-chat-form textarea { flex: 1; min-width: 0; min-height: 36px; max-height: 110px; resize: vertical; }
-.y360-chat.is-buzzed > div { animation: y360-buzz .5s linear 2; }
-@keyframes y360-buzz { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-@media (prefers-reduced-motion: reduce) { .y360-chat.is-buzzed > div { animation: none; } }
+/* ===== Tin nhắn: cửa sổ theo Buzz! Messenger (skin Purple), ảnh ở messenger/ ===== */
+.y360-chat { display: grid; grid-template-columns: 270px minmax(0, 1fr); grid-template-rows: var(--chat-h); gap: 10px; --chat-h: clamp(460px, calc(100vh - 240px), 680px); }
+.ym { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 6px 6px 0 0; color: #333; font: 13px/1.4 Tahoma, Verdana, "DejaVu Sans", "Segoe UI", sans-serif; --line: #a2a2a2; --menu: #fcfcf6; --pick: #8362d3; }
+.y360-shell .ym button, .y360-shell .ym a { font: inherit; color: inherit; text-decoration: none; }
+.ym button { padding: 0; border: 0; background: none; cursor: pointer; }
+.ym [hidden] { display: none !important; }
+.ym [aria-disabled="true"] { opacity: .5; cursor: default; }
+.ym :is(button, a):focus-visible { outline: 1px dotted currentColor; outline-offset: -2px; }
+.ym i { display: inline-block; flex: none; }
+.ym-title { flex: none; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0 solid; border-image: url(messenger/frame-top.png) 0 60 0 120 fill / 0 60px 0 120px; color: #fff; font-weight: 700; }
+.ym-title span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ym-back { display: none; }
+.ym-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 3px 6px 5px; border: 0 solid; border-image: url(messenger/frame-body.png) 0 4 4 4 fill / 0 4px 4px 4px; }
+.ym-status { width: 10px; height: 10px; background: url(messenger/offline.png) center / contain no-repeat; }
+.ym-status.is-online { background-image: url(messenger/online.png); }
+/* Danh sách bạn */
+.y360-shell .ym-search { flex: none; width: 100%; margin: 3px 0 5px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 0; background: #fff; font: inherit; }
+.ym-friends { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); background: #fff; }
+.ym-friends > p { margin: 10px; }
+.ym .ym-friend { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; text-align: left; }
+.ym-friend:hover { background: #e4defe; }
+.ym-friend.is-active { background: #cbb9ef; }
+.ym-friend span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ym-friend span > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 400; }
+.ym-friend small { color: #777; font-size: 11px; }
+.ym-friend.is-unread strong { font-weight: 700; }
+.ym-friend img { width: 32px; height: 32px; border: 1px solid #ccc; object-fit: cover; }
+.ym-unread { color: #d2691e; }
+/* Thanh nút lớn */
+.ym-bar { flex: none; display: flex; height: 62px; margin: 2px 0 3px; }
+.ym-grow { flex: 1; }
+.y360-shell .ym-bar > :is(button, a) { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 56px; margin-right: 2px; padding: 6px 8px 4px; font-size: 11px; border: 0 solid; }
+.ym-bar > :not([aria-disabled]):hover { border-image: url(messenger/bar-hover.png) 2 11 2 9 fill / 2px 11px 2px 9px; }
+.ym-bar > :not([aria-disabled]):active { border-image-source: url(messenger/bar-down.png); }
+.ym-i-video { width: 24px; height: 31px; --h: 31px; background: url(messenger/video.png) 0 0 no-repeat; }
+.ym-i-voice { width: 21px; height: 32px; --h: 32px; background: url(messenger/voice.png) 0 0 no-repeat; }
+.ym-i-imvironment { width: 43px; height: 30px; --h: 30px; background: url(messenger/imvironment.png) 0 0 no-repeat; }
+.ym-i-activities { width: 33px; height: 31px; --h: 31px; background: url(messenger/activities.png) 0 0 no-repeat; }
+.ym-i-photos { width: 32px; height: 28px; --h: 28px; background: url(messenger/photos.png) 0 0 no-repeat; }
+.ym-i-emoticon { width: 25px; height: 18px; --h: 18px; background: url(messenger/emoticon.png) 0 0 no-repeat; }
+.ym-i-audibles { width: 20px; height: 18px; --h: 18px; background: url(messenger/audibles.png) 0 0 no-repeat; }
+.ym-i-format { width: 13px; height: 18px; --h: 18px; background: url(messenger/format.png) 0 0 no-repeat; }
+.ym-i-buzz { width: 18px; height: 18px; --h: 18px; background: url(messenger/buzz.png) 0 0 no-repeat; }
+.ym-i-sendfile { width: 17px; height: 18px; --h: 18px; background: url(messenger/sendfile.png) 0 0 no-repeat; }
+.ym-i-display { width: 29px; height: 22px; --h: 22px; background: url(messenger/display.png) 0 0 no-repeat; }
+.ym :is(button, a):not([aria-disabled]):hover > [class^="ym-i-"] { background-position-y: calc(var(--h) * -2); }
+.ym :is(button, a):not([aria-disabled]):active > [class^="ym-i-"] { background-position-y: calc(var(--h) * -1); }
+.ym button[aria-pressed="true"] > [class^="ym-i-"] { background-position-y: calc(var(--h) * -4); }
+.ym-friendbar { flex: none; display: flex; align-items: center; gap: 5px; min-height: 22px; padding: 0 4px; white-space: nowrap; }
+.ym-friendbar span { flex: 1; overflow: hidden; text-overflow: ellipsis; opacity: .75; }
+/* Hội thoại */
+.ym-main { flex: 1; min-height: 0; display: flex; }
+.ym-left { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ym-history { flex: 1; min-height: 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; padding: 5px 8px; border: 1px solid var(--line); background: #fff; color: #000; font-size: 14px; line-height: 1.55; }
+.ym-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ym-line b { color: #c0392b; }
+.ym-line b.is-me { color: #3d3d9e; }
+.ym-buzz { color: #e00; font-size: 15px; font-weight: 700; }
+.y360-shell .ym .ym-sound { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 4px; border: 1px solid #b9b3c9; border-radius: 10px; background: #f4f2fa; color: #333; vertical-align: middle; }
+.ym-sound:hover { background: #eee8ff; }
+.y360-shell .ym .ym-image { display: block; max-width: calc(100% - 12px); margin: 3px 0 3px 12px; cursor: zoom-in; }
+.y360-shell .ym .ym-image img { display: block; height: auto; max-width: 100%; border: 1px solid #ddd; background: #eee; }
+.ym-queue { display: flex; gap: 5px; max-width: 100%; padding: 4px 2px; overflow-x: auto; }
+.ym-queue span { position: relative; flex: none; }
+.ym-queue img { display: block; width: 52px; height: 52px; border: 1px solid #919191; background: #fff; object-fit: cover; }
+.y360-shell .ym .ym-queue button { position: absolute; top: 0; right: 0; width: 20px; height: 20px; background: #fffd; line-height: 1; }
+.is-sending .ym-queue { opacity: .5; }
+.ym-viewer { width: 100%; height: 100%; max-width: none; max-height: none; padding: 16px; border: 0; background: none; cursor: zoom-out; box-sizing: border-box; } /* dùng %: trang có zoom nên vw/vh bị lệch */
+.ym-viewer[open] { display: flex; align-items: center; justify-content: center; }
+.ym-viewer::backdrop { background: #000d; }
+.y360-shell .ym-viewer img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.ym-stamp { margin: 6px 0; color: #999; font-size: 11px; text-align: center; }
+.y360-shell .ym .ym-older { display: block; margin: 0 auto; color: #39c; }
+.ym-error { margin: 0; padding: 3px; color: #b00020; }
+.ym-panel { position: relative; flex: none; margin-top: 2px; }
+.ym-panel[inert] { opacity: .45; }
+.ym-tools { display: flex; height: 26px; align-items: center; gap: 2px; border-bottom: 1px solid #ddd; }
+.ym .ym-tools button { display: flex; align-items: center; justify-content: center; min-width: 30px; height: 24px; padding: 0 5px; border: 0 solid; }
+.ym-tools button:not([aria-disabled]):hover { border-image: url(messenger/tool-hover.png) 4 6 4 13 fill / 4px 6px 4px 13px; }
+.ym-tools button:not([aria-disabled]):active { border-image: url(messenger/tool-down.png) 4 6 4 13 fill / 4px 6px 4px 13px; }
+.ym-tools button[aria-pressed="true"] { border-image: url(messenger/tool-on.png) 4 6 4 13 fill / 4px 6px 4px 13px; }
+.ym-input { display: flex; align-items: center; gap: 6px; height: 72px; margin-top: 2px; padding: 3px 6px; border: 1px solid var(--line); background: #fff; }
+.y360-shell .ym .ym-input textarea { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; resize: none; background: none; }
+.ym-input:focus-within { border-color: #887ea4; }
+.y360-shell .ym .ym-push { flex: none; width: 62px; height: 36px; border: 0 solid; border-image: url(messenger/push-normal.png) 4 4 4 11 fill / 4px 4px 4px 11px; }
+.ym-push:hover { border-image-source: url(messenger/push-hover.png) !important; }
+.ym-push:active { border-image-source: url(messenger/push-down.png) !important; }
+.ym-pop, .ym .y360-emo { position: absolute; left: 0; bottom: calc(100% + 2px); z-index: 40; max-width: 100%; padding: 8px; border: 1px solid #887ea4; background: var(--menu); box-shadow: 2px 2px 4px #0005; }
+.ym .y360-emo { display: none; width: 350px; max-height: min(260px, 45vh); margin: 0; padding: 4px; }
+.y360-chat[data-panel="emoji"] .y360-emo { display: flex; }
+.y360-shell .ym .y360-emo button:hover { border-color: var(--pick); background: #fff; }
+.ym-pop { width: 280px; }
+.ym-pop > div { display: flex; align-items: center; gap: 5px; margin-top: 5px; }
+.ym-pop > div > span { flex: 1; }
+.y360-shell .ym .ym-pop button { padding: 3px 8px; border: 1px solid #919191; background: #fff; }
+.y360-shell .ym .ym-pop button:hover { background: #eee8ff; }
+.y360-shell .ym .ym-pop button[aria-pressed="true"] { background: #cbb9ef; }
+.ym-font { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; width: 400px; }
+.ym-font label { display: flex; align-items: center; gap: 4px; }
+.ym-font input[type="color"] { width: 28px; height: 24px; padding: 0; }
+.ym-font p { width: 100%; margin: 0; color: #666; font-size: 11px; }
+.ym .ym-bold { font-weight: 700 !important; }
+.ym .ym-italic { font-style: italic !important; }
+.ym .ym-underline { text-decoration: underline; }
+/* Ảnh đại diện hai người */
+.ym-display { flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 132px; margin-left: 4px; padding: 6px; border: 0 solid; border-image: url(messenger/display-bg.png) 4 fill / 4px; }
+.ym-display img { display: block; border: 1px solid #ccc; background: #fff; object-fit: cover; }
+.ym-display .ym-them { width: 112px; height: 112px; }
+.ym-display .ym-me { width: 60px; height: 60px; }
+.ym-display > div { display: flex; align-items: flex-end; gap: 6px; }
+.ym-i-display { background-position-y: calc(var(--h) * -4); }
+.no-images .ym-display { width: 43px; justify-content: flex-end; }
+.no-images .ym-display img { display: none; }
+.no-images .ym-i-display { background-position-y: 0; }
+.ym-foot { flex: none; display: flex; justify-content: space-between; gap: 8px; min-height: 20px; padding: 2px 4px 0; font-size: 11px; opacity: .8; white-space: nowrap; }
+.ym-window.is-buzzed { animation: y360-buzz .12s linear 4; }
+@keyframes y360-buzz { 20% { transform: translate(-6px, 2px); } 40% { transform: translate(6px, -2px); } 60% { transform: translate(-4px, 1px); } 80% { transform: translate(4px, -1px); } }
+@media (prefers-reduced-motion: reduce) { .ym-window.is-buzzed { animation: none; } }
 @media (max-width: 720px) {
-  .y360-chat { grid-template-columns: minmax(0, 1fr); --chat-h: calc(100dvh - 170px); }
-  .y360-chat > div, .y360-chat.is-open > aside { display: none; }
-  .y360-chat.is-open > div { display: block; }
-  .y360-chat-back { display: inline-block; }
+  .y360-chat { grid-template-columns: minmax(0, 1fr); --chat-h: calc(100dvh - 130px); }
+  .y360-chat > .ym-window, .y360-chat.is-open > aside { display: none; }
+  .y360-chat.is-open > .ym-window { display: flex; }
+  .y360-shell .ym .ym-back { display: inline-block; padding: 0 12px 4px 2px; font-size: 28px; line-height: 1; }
+  .ym-bar, .ym-display { display: none; }
+  .ym-title { height: 34px; }
+  .ym .ym-tools { height: 34px; }
+  .ym .ym-tools button { min-width: 44px; height: 32px; }
+  .ym .ym-friend { min-height: 44px; }
+  .ym-input textarea { font-size: 16px !important; } /* nhỏ hơn 16px thì iOS tự phóng to trang */
 }

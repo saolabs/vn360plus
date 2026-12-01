@@ -42,14 +42,14 @@
                             </div>
                             <div class="y360-field">
                                 <label for="settings-avatar">{{ trans('y360.profile.avatar_label') }}</label>
-                                <input id="settings-avatar" class="y360-input" type="file" name="avatar" accept="image/*">
+                                <input id="settings-avatar" class="y360-input" type="file" name="avatar" accept="image/png,image/jpeg,image/gif,image/webp">
                             </div>
                             <div class="y360-field" role="group" aria-labelledby="settings-group-1">
-                                <label id="settings-group-1">Ảnh hiển thị khác (tối đa 3, mỗi ảnh 2 MB)</label>
+                                <label id="settings-group-1">Ảnh hiển thị khác (tối đa 3, mỗi ảnh 5 MB, GIF 2 MB)</label>
                                 <div class="y360-set-body">
                                     <div #foreach="profile['extra_avatars'] ?? [] as slot" #key="slot['slot']" class="y360-avatar-slot">
                                         <img #if="slot['url'] !== ''" src="{{ slot['url'] }}" alt="Ảnh hiển thị {{ slot['slot'] + 2 }}">
-                                        <input class="y360-input" type="file" name="extra_avatars[{{ slot['slot'] }}]" accept="image/*" aria-label="Ảnh hiển thị {{ slot['slot'] + 2 }}">
+                                        <input class="y360-input" type="file" name="extra_avatars[{{ slot['slot'] }}]" accept="image/png,image/jpeg,image/gif,image/webp" aria-label="Ảnh hiển thị {{ slot['slot'] + 2 }}">
                                         <label #if="slot['url'] !== ''"><input type="radio" name="main_avatar" value="{{ slot['slot'] }}"> Đặt làm ảnh chính</label>
                                         <label #if="slot['url'] !== ''"><input type="checkbox" name="remove_avatars[{{ slot['slot'] }}]" value="1"> Gỡ ảnh</label>
                                     </div>
@@ -63,7 +63,7 @@
                             </div>
                             <div class="y360-field">
                                 <label for="settings-header">{{ trans('y360.profile.header_image_label') }}</label>
-                                <input id="settings-header" class="y360-input" type="file" name="header_image" accept="image/*">
+                                <input id="settings-header" class="y360-input" type="file" name="header_image" accept="image/png,image/jpeg,image/gif,image/webp">
                             </div>
                         </div>
 

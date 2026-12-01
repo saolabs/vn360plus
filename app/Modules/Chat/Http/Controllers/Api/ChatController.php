@@ -6,12 +6,16 @@ use App\Http\Controllers\ApiController;
 use App\Modules\Chat\Models\ChatMessage;
 use App\Modules\Chat\Services\ChatService;
 use App\Modules\User\Models\User;
+use App\Support\Audibles;
+use App\Support\Images;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
 
 /** API cho ứng dụng chat (Buzz! Messenger). Hợp đồng: docs/CHAT_API.md. */
 class ChatController extends ApiController
@@ -95,15 +99,31 @@ class ChatController extends ApiController
     public function send(Request $request, string $username): JsonResponse
     {
         $data = $request->validate([
-            'type' => ['sometimes', Rule::in([ChatMessage::TEXT, ChatMessage::BUZZ])],
-            'body' => ['required_unless:type,buzz', 'nullable', 'string', 'max:2000'],
+            'type' => ['sometimes', Rule::in([ChatMessage::TEXT, ChatMessage::BUZZ, ChatMessage::AUDIBLE, ChatMessage::IMAGE])],
+            'body' => ['required_unless:type,buzz,image', 'nullable', 'string', 'max:2000',
+                Rule::when($request->input('type') === ChatMessage::AUDIBLE, [Rule::in(array_keys(Audibles::all()))])],
+            'image' => ['required_if:type,image', ...Images::rules()],
             'client_id' => ['sometimes', 'string', 'max:64'],
         ]);
         $me = $this->actor($request);
-        $message = $this->chat->send($me, $this->chat->friend($me, $username),
-            $data['type'] ?? ChatMessage::TEXT, (string) ($data['body'] ?? ''), $data['client_id'] ?? null);
+        $friend = $this->chat->friend($me, $username);
+        $type = $data['type'] ?? ChatMessage::TEXT;
+        $message = $type === ChatMessage::IMAGE
+            ? $this->chat->sendImage($me, $friend, $request->file('image'), $data['client_id'] ?? null)
+            : $this->chat->send($me, $friend, $type, (string) ($data['body'] ?? ''), $data['client_id'] ?? null);
 
         return response()->json(['data' => $message->toChatArray()], 201);
+    }
+
+    /** Ảnh trong hội thoại; trình duyệt và ứng dụng được giữ bản sao riêng vì ảnh không bao giờ đổi. */
+    public function image(Request $request, int $id): Response
+    {
+        $path = $this->chat->imagePath($this->actor($request), $id);
+
+        return Storage::disk(ChatMessage::IMAGE_DISK)->response($path, headers: [
+            'Cache-Control' => 'private, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function read(Request $request, string $username): JsonResponse

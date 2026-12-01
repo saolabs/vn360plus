@@ -5,6 +5,7 @@ namespace App\Modules\BlogPortal\Services;
 use App\Modules\BlogPortal\Models\Blog;
 use App\Modules\BlogPortal\Models\MediaAsset;
 use App\Modules\User\Models\User;
+use App\Support\Images;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -88,21 +89,32 @@ class MediaAssetService
         }
 
         $subDir = 'y360/media/'.$user->getKey();
+        // Con trỏ chuột giữ nguyên tệp: trình duyệt không nhận mọi định dạng cho con trỏ.
+        if ($kind !== 'audio' && $kind !== 'cursor') {
+            $image = Images::store($file, $subDir);
+
+            return $this->record($user, $blog, $file, $kind, $image['path'], $image['mime'], $image['size'], $image['width'], $image['height'], $image['sha256']);
+        }
         $filename = Str::random(24).'.'.$ext;
         $storedPath = $file->storeAs($subDir, $filename, 'public');
         $bytes = @file_get_contents($realPath);
         $sha256 = is_string($bytes) ? hash('sha256', $bytes) : null;
 
+        return $this->record($user, $blog, $file, $kind, $storedPath, $detectedMime, (int) ($file->getSize() ?? 0), $width, $height, $sha256);
+    }
+
+    private function record(User $user, ?Blog $blog, UploadedFile $file, string $kind, string $path, string $mime, int $size, ?int $width, ?int $height, ?string $sha256): MediaAsset
+    {
         /** @var MediaAsset */
         return MediaAsset::query()->create([
             'user_id' => $user->getKey(),
             'blog_id' => $blog?->getKey(),
             'kind' => $kind,
             'disk' => 'public',
-            'path' => $storedPath,
+            'path' => $path,
             'original_name' => substr((string) $file->getClientOriginalName(), 0, 250),
-            'mime_type' => $detectedMime,
-            'size_bytes' => (int) ($file->getSize() ?? 0),
+            'mime_type' => $mime,
+            'size_bytes' => $size,
             'width' => $width,
             'height' => $height,
             'sha256' => $sha256,

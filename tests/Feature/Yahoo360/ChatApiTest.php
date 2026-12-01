@@ -4,8 +4,11 @@ use App\Modules\Chat\Events\ChatMessageSent;
 use App\Modules\Chat\Models\ChatMessage;
 use App\Modules\Friends\Models\Friendship;
 use App\Modules\User\Models\User;
+use App\Support\Audibles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
@@ -39,6 +42,57 @@ it('issues a chat token only for the right password and revokes it', function ()
     $this->withToken($other)->getJson('/api/chat/friends')->assertForbidden();
     $an()->deleteJson('/api/chat/token')->assertOk();
     $an()->getJson('/api/chat/me')->assertUnauthorized();
+});
+
+it('sends an audible by id without storing a file', function () {
+    $an = ($this->login)('an', 'mat-khau-an');
+    $sent = $an()->postJson('/api/chat/friends/binh/messages', ['type' => 'audible', 'body' => 'yodel'])->assertCreated()
+        ->assertJsonPath('data.type', 'audible')->assertJsonPath('data.body', '♪ Yahoo!')->assertJsonPath('data.sound.id', 'yodel')->json('data');
+    expect(ChatMessage::query()->find($sent['id'])->body)->toBe('yodel');
+    foreach (['khong-co', '../x', ''] as $bad) {
+        $an()->postJson('/api/chat/friends/binh/messages', ['type' => 'audible', 'body' => $bad])->assertStatus(422);
+    }
+    foreach (array_keys(Audibles::all()) as $id) {
+        expect(public_path("static/saola/sounds/{$id}.mp3"))->toBeFile();
+    }
+});
+
+it('keeps chat images private to the two friends', function () {
+    Storage::fake(ChatMessage::IMAGE_DISK);
+    Storage::fake('public');
+    $an = ($this->login)('an', 'mat-khau-an');
+    $post = fn ($file, $id) => $an()->post('/api/chat/friends/binh/messages', ['type' => 'image', 'image' => $file, 'client_id' => $id], ['Accept' => 'application/json']);
+    $sent = $post(UploadedFile::fake()->image('a.jpg', 2400, 1200), 'anh-1')->assertCreated()
+        ->assertJsonPath('data.body', '[Hình ảnh]')->assertJsonPath('data.image.width', 1920)->assertJsonPath('data.image.height', 960)->json('data');
+    $post(UploadedFile::fake()->image('a.jpg'), 'anh-1')->assertCreated()->assertJsonPath('data.id', $sent['id']);
+    expect(Storage::disk(ChatMessage::IMAGE_DISK)->allFiles())->toHaveCount(1)->and(Storage::disk('public')->allFiles())->toBe([])
+        ->and(json_encode($sent))->not->toContain('.webp');
+    $post(UploadedFile::fake()->createWithContent('b.png', '<?php echo 1;'), 'anh-2')->assertStatus(422);
+    $an()->postJson('/api/chat/friends/binh/messages', ['type' => 'image', 'body' => '{"path":"../.env","width":1,"height":1}'])->assertStatus(422);
+    $an()->post('/api/chat/friends/nguoi_la/messages', ['type' => 'image', 'image' => UploadedFile::fake()->image('c.jpg')], ['Accept' => 'application/json'])->assertNotFound();
+
+    $url = '/api/chat/images/'.$sent['id'];
+    $an()->get($url)->assertOk()->assertHeader('Content-Type', 'image/webp');
+    $binh = ($this->login)('binh', 'mat-khau-binh');
+    $binh()->get($url)->assertOk();
+    ($this->login)('nguoi_la', 'mat-khau-la')()->getJson($url)->assertNotFound();
+    app('auth')->forgetGuards();
+    $this->withoutToken()->getJson($url)->assertUnauthorized();
+    auth()->shouldUse('web');
+    $this->actingAs($this->binh, 'web')->get('/tin-nhan/du-lieu/images/'.$sent['id'])->assertOk();
+    Friendship::query()->delete();
+    $binh()->getJson($url)->assertNotFound();
+});
+
+it('limits how many chat images one member sends', function () {
+    Storage::fake(ChatMessage::IMAGE_DISK);
+    $an = ($this->login)('an', 'mat-khau-an');
+    $post = fn () => $an()->post('/api/chat/friends/binh/messages', ['type' => 'image', 'image' => UploadedFile::fake()->image('a.gif', 5, 5)], ['Accept' => 'application/json']);
+    for ($i = 0; $i < 10; $i++) {
+        $post()->assertCreated();
+    }
+    $post()->assertStatus(429);
+    $an()->postJson('/api/chat/friends/binh/messages', ['body' => 'chữ vẫn gửi được'])->assertCreated();
 });
 
 it('lets friends exchange messages and buzz, once per client id', function () {

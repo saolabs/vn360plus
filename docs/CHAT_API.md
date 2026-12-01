@@ -37,13 +37,19 @@ Gửi tin:
 { "type": "text", "body": "Chào bạn :D", "client_id": "uuid-do-app-sinh" }
 ```
 
-`type` là `text` (mặc định, `body` tối đa 2000 ký tự) hoặc `buzz` (không cần `body`). Gửi lại cùng `client_id` trả đúng tin cũ, không tạo tin trùng.
+`type` là `text` (mặc định, `body` tối đa 2000 ký tự), `buzz` (không cần `body`) hoặc `audible` (âm thanh vui, `body` là mã: `yodel`, `hello`, `buzz`; mã lạ bị từ chối 422). Gửi lại cùng `client_id` trả đúng tin cũ, không tạo tin trùng.
+
+Gửi ảnh: cùng đường dẫn, dạng `multipart/form-data` với `type=image`, tệp `image` và `client_id`. Nhận PNG/JPEG/GIF/WebP, tối đa 5 MB và 24 triệu điểm ảnh (ảnh động 2 MB); ứng dụng phải kiểm tra và thu nhỏ (cạnh 1920, WebP) trước khi gửi, máy chủ kiểm tra lại. Mỗi người tối đa 10 ảnh mỗi phút, 100 ảnh mỗi ngày (429).
+
+Tin `image` có thêm `image: { "url", "width", "height" }`, còn `body` là `[Hình ảnh]` cho ứng dụng cũ. `GET /api/chat/images/<id tin>` trả ảnh, kèm mã đăng nhập; chỉ hai người trong cuộc khi còn là bạn mới xem được (404). Trang web dùng `/tin-nhan/du-lieu/images/<id>`.
 
 Một tin:
 
 ```json
 { "id": 12, "from": "demo", "to": "hoa", "type": "text", "body": "…", "client_id": "…", "sent_at": "2026-11-28T10:00:00+07:00", "read_at": null }
 ```
+
+Tin `audible` nhận về có thêm `sound: { "id": "yodel", "name": "Yahoo!", "url": "…/static/saola/sounds/yodel.mp3" }`, còn `body` là `♪ Yahoo!` để ứng dụng cũ vẫn hiện được. Tệp chỉ có một bản trên máy chủ, không ai phải tải lên; ứng dụng có sẵn âm thanh cùng `id` thì phát bản của mình, không thì dùng `url`.
 
 `body` là chữ thuần: ứng dụng tự thoát khi hiển thị.
 
@@ -76,5 +82,6 @@ Giới hạn mỗi phút, tính riêng cho từng việc và dùng chung giữa 
 `/tin-nhan` dùng cùng dữ liệu qua `/tin-nhan/du-lieu/friends…` (phiên đăng nhập + CSRF, cùng định dạng). Quy ước chung để hai bên hiển thị giống nhau:
 
 - `type: "buzz"` hiện chữ `BUZZ!!!` và rung cửa sổ.
+- `type: "audible"` phát âm thanh một lần khi tin đến, bấm vào tin để nghe lại. Danh sách ở `resources/saola/web/app/services/audibles.json`.
 - Mặt cười gửi dạng mã Yahoo! Messenger trong `body` (`:)`, `:))`…); mỗi bên tự đổi thành ảnh.
 - Chỉ gọi `read` khi cửa sổ đang được người dùng sử dụng.

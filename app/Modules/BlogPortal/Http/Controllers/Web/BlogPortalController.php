@@ -2,6 +2,7 @@
 
 namespace App\Modules\BlogPortal\Http\Controllers\Web;
 
+use App\Support\Images;
 use App\Http\Controllers\WebController;
 use App\Modules\BlogPortal\Models\BlogReport;
 use App\Modules\BlogPortal\Models\FavoriteBlog;
@@ -289,7 +290,7 @@ class BlogPortalController extends WebController
     {
         $data = $request->validate([
             'photos' => ['required', 'array', 'max:10'],
-            'photos.*' => ['file', 'image', 'max:5120'],
+            'photos.*' => Images::rules(),
             'album' => ['nullable', 'string', 'max:80'],
             'caption' => ['nullable', 'string', 'max:200'],
         ]);
@@ -517,7 +518,7 @@ class BlogPortalController extends WebController
             'blog_cursor' => ['nullable', 'string', 'max:32'],
             'remove_bg_image' => ['nullable', 'boolean'],
             'raw_custom_css' => ['nullable', 'string', 'max:40000'],
-            'bg_image' => ['nullable', 'file', 'max:5120'],
+            'bg_image' => ['nullable', ...Images::rules()],
             'cursor_image' => ['nullable', 'file', 'max:512'],
         ]);
 
@@ -584,7 +585,7 @@ class BlogPortalController extends WebController
             'content_text' => ['nullable', 'string', 'max:10000'],
             'content_blocks' => ['nullable'],
             'link_url' => ['nullable', 'url:http,https', 'max:500'],
-            'banner_image' => ['nullable', 'file', 'max:5120'],
+            'banner_image' => ['nullable', ...Images::rules()],
         ]);
 
         $updated = $this->portal->updateModule($blog, $module, $data, $request->file('banner_image'));

@@ -2,12 +2,14 @@
 
 namespace App\Modules\Profile\Services;
 
+use App\Modules\Auth\Services\GoogleAuth;
 use App\Modules\Blast\Services\BlastServiceInterface;
 use App\Modules\Blog\Services\PostServiceInterface;
 use App\Modules\Friends\Services\FriendServiceInterface;
 use App\Modules\Lists\Services\UserListServiceInterface;
 use App\Modules\User\Models\User;
 use App\Modules\Visitors\Services\VisitorServiceInterface;
+use App\Support\Images;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Saola\Core\Services\ModuleService;
@@ -98,7 +100,7 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
                 'name' => $name,
                 'checked' => in_array($name, (array) old('interests', (array) $user->interests), true),
             ])->all(),
-            'googleLogin' => \App\Modules\Auth\Services\GoogleAuth::enabled(),
+            'googleLogin' => GoogleAuth::enabled(),
             'googleLinked' => $user->google_id !== null,
             'lists' => $this->listService->editableListsForUser($user),
         ];
@@ -114,10 +116,10 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
             if ($file === null && empty($data['remove_avatars'][$i])) {
                 continue;
             }
+            $slots[$i] = $file ? Images::store($file, 'avatars', Images::AVATAR_SIDE, "extra_avatars.{$i}")['path'] : '';
             if ($path) {
                 Storage::disk('public')->delete($path);
             }
-            $slots[$i] = $file ? $file->store('avatars', 'public') : '';
         }
 
         $changes = [];
@@ -152,17 +154,17 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
         ];
 
         if ($avatar !== null) {
+            $payload['avatar_path'] = Images::store($avatar, 'avatars', Images::AVATAR_SIDE, 'avatar')['path'];
             if ($user->avatar_path) {
                 Storage::disk('public')->delete($user->avatar_path);
             }
-            $payload['avatar_path'] = $avatar->store('avatars', 'public');
         }
 
         if ($headerImage !== null) {
+            $payload['header_image_path'] = Images::store($headerImage, 'headers', field: 'header_image')['path'];
             if ($user->header_image_path) {
                 Storage::disk('public')->delete($user->header_image_path);
             }
-            $payload['header_image_path'] = $headerImage->store('headers', 'public');
         }
 
         if (! empty($data['has_interests'])) {
@@ -296,10 +298,10 @@ class ProfileService extends ModuleService implements ProfileServiceInterface
         }
 
         if ($headerImage !== null) {
+            $payload['header_image_path'] = Images::store($headerImage, 'headers', field: 'header_image')['path'];
             if ($user->header_image_path) {
                 Storage::disk('public')->delete($user->header_image_path);
             }
-            $payload['header_image_path'] = $headerImage->store('headers', 'public');
         }
 
         $user->forceFill(['is_plus' => $isPlus]);

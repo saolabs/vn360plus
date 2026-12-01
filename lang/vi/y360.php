@@ -86,8 +86,8 @@ return [
         'save_settings' => 'Lưu cài đặt',
         'settings_saved' => 'Đã lưu cài đặt trang 360!',
         'theme_label' => 'Giao diện (Theme)',
-        'avatar_label' => 'Ảnh đại diện (tối đa 2 MB)',
-        'header_image_label' => 'Ảnh bìa đầu trang Blog (tối đa 4 MB)',
+        'avatar_label' => 'Ảnh đại diện (tối đa 5 MB, GIF 2 MB)',
+        'header_image_label' => 'Ảnh bìa đầu trang Blog (tối đa 5 MB, GIF 2 MB)',
     ],
     'blog_settings' => [
         'title' => 'Cài đặt trang Blog cá nhân',

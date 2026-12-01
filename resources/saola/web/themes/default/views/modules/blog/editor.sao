@@ -136,7 +136,7 @@ function resumed() { initEditor(); }
                                 <button type="button" data-add-block="image">+ URL Ảnh</button>
                                 <label style="display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;" class="y360-mini-btn">
                                     📷 Tải ảnh lên
-                                    <input id="y360-block-image-upload" type="file" accept="image/*" style="display:none;">
+                                    <input id="y360-block-image-upload" type="file" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;">
                                 </label>
                                 <button type="button" data-add-block="divider">— Ngăn cách</button>
                             </div>

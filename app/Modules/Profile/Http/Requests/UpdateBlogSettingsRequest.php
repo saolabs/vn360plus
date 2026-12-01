@@ -2,6 +2,8 @@
 
 namespace App\Modules\Profile\Http\Requests;
 
+use App\Modules\Blog\Models\Post;
+use App\Support\Images;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -41,10 +43,10 @@ class UpdateBlogSettingsRequest extends FormRequest
             'blog_font' => ['required', 'string', Rule::in($fonts)],
             'blog_bg_pattern' => ['required', 'string', Rule::in($patterns)],
             'posts_per_page' => ['required', 'integer', Rule::in($perPageOptions)],
-            'default_visibility' => ['required', Rule::in(\App\Modules\Blog\Models\Post::VISIBILITIES)],
+            'default_visibility' => ['required', Rule::in(Post::VISIBILITIES)],
             'default_allow_comments' => ['nullable', 'boolean'],
             'is_plus' => ['nullable', 'boolean'],
-            'header_image' => ['nullable', 'image', 'max:4096'],
+            'header_image' => ['nullable', ...Images::rules()],
             'remove_header_image' => ['nullable', 'boolean'],
             'show_blast' => ['nullable', 'boolean'],
             'show_about' => ['nullable', 'boolean'],

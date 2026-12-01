@@ -6,9 +6,13 @@ use App\Modules\Chat\Events\ChatMessageSent;
 use App\Modules\Chat\Models\ChatMessage;
 use App\Modules\Friends\Services\FriendServiceInterface;
 use App\Modules\User\Models\User;
+use App\Support\Images;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 
 /** Chat chỉ diễn ra giữa hai người đang là bạn bè; hủy kết bạn là đóng cả lịch sử. */
 class ChatService
@@ -66,12 +70,58 @@ class ChatService
         return $query->when($before, fn (Builder $q) => $q->where('id', '<', $before))->orderByDesc('id')->limit($limit)->get()->reverse()->values();
     }
 
+    /** Gửi ảnh: kiểm tra, nén và cất vào kho riêng tư. */
+    public function sendImage(User $me, User $friend, UploadedFile $file, ?string $clientId): ChatMessage
+    {
+        if ($message = $this->sent($me, $clientId)) {
+            return $message; // gửi lại sau khi rớt mạng: không lưu ảnh lần nữa
+        }
+        $key = 'chat-image:'.$me->getKey();
+        foreach ([$key => [10, 60], $key.':day' => [100, 86400]] as $name => [$max, $seconds]) {
+            abort_if(RateLimiter::tooManyAttempts($name, $max), 429, 'Bạn gửi quá nhiều ảnh, thử lại sau nhé.');
+        }
+        $image = Images::store($file, 'chat/'.$me->getKey(), field: 'image', disk: ChatMessage::IMAGE_DISK);
+        RateLimiter::hit($key, 60);
+        RateLimiter::hit($key.':day', 86400);
+        try {
+            $message = $this->send($me, $friend, ChatMessage::IMAGE, json_encode(['path' => $image['path'], 'width' => $image['width'], 'height' => $image['height']]), $clientId);
+        } catch (\Throwable $e) {
+            Storage::disk(ChatMessage::IMAGE_DISK)->delete($image['path']);
+            throw $e;
+        }
+        if (! $message->wasRecentlyCreated) {
+            Storage::disk(ChatMessage::IMAGE_DISK)->delete($image['path']); // hai lần gửi trùng chạy song song
+        }
+
+        return $message;
+    }
+
+    /** Đường dẫn ảnh, chỉ cho hai người trong cuộc khi vẫn còn là bạn (cùng luật với lịch sử). */
+    public function imagePath(User $me, int $id): string
+    {
+        $message = ChatMessage::query()->with(['sender', 'recipient'])->find($id);
+        $other = match ((int) $me->getKey()) {
+            (int) $message?->sender_id => $message?->recipient,
+            (int) $message?->recipient_id => $message?->sender,
+            default => null,
+        };
+        $image = $message?->image();
+        abort_unless($image && $other && $this->friends->areFriends($me, $other)
+            && Storage::disk(ChatMessage::IMAGE_DISK)->exists($image['path']), 404);
+
+        return $image['path'];
+    }
+
+    private function sent(User $me, ?string $clientId): ?ChatMessage
+    {
+        return $clientId === null ? null
+            : ChatMessage::query()->with(['sender', 'recipient'])->where('sender_id', $me->getKey())->where('client_id', $clientId)->first();
+    }
+
     public function send(User $me, User $friend, string $type, string $body, ?string $clientId): ChatMessage
     {
-        $existing = fn () => $clientId === null ? null
-            : ChatMessage::query()->where('sender_id', $me->getKey())->where('client_id', $clientId)->first();
-        if ($message = $existing()) {
-            return $message->load(['sender', 'recipient']);
+        if ($message = $this->sent($me, $clientId)) {
+            return $message;
         }
         try {
             $message = ChatMessage::query()->create([
@@ -79,7 +129,7 @@ class ChatService
                 'body' => $type === ChatMessage::BUZZ ? '' : $body, 'client_id' => $clientId,
             ]);
         } catch (UniqueConstraintViolationException $e) {
-            return $existing()?->load(['sender', 'recipient']) ?? throw $e;
+            return $this->sent($me, $clientId) ?? throw $e;
         }
         $message->load(['sender', 'recipient']);
         // Socket hỏng không được làm hỏng việc gửi: ứng dụng vẫn lấy được tin qua API.

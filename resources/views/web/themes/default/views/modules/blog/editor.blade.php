@@ -82,7 +82,7 @@
                                 <button @class([$__VIEW_ID__ . '-scontent-12182215']) @attr(['type' => 'button', 'data-add-block' => 'image'])>+ URL Ảnh</button>
                                 <label @class([$__VIEW_ID__ . '-scontent-12182216', 'y360-mini-btn']) @attr(['style' => 'display:inline-flex;align-items:center;gap:4px;margin:0;cursor:pointer;'])>
                                     📷 Tải ảnh lên
-                                    <input @class([$__VIEW_ID__ . '-scontent-121822161']) @attr(['id' => 'y360-block-image-upload', 'type' => 'file', 'accept' => 'image/*', 'style' => 'display:none;'])>
+                                    <input @class([$__VIEW_ID__ . '-scontent-121822161']) @attr(['id' => 'y360-block-image-upload', 'type' => 'file', 'accept' => 'image/png,image/jpeg,image/gif,image/webp', 'style' => 'display:none;'])>
                                 </label>
                                 <button @class([$__VIEW_ID__ . '-scontent-12182217']) @attr(['type' => 'button', 'data-add-block' => 'divider'])>— Ngăn cách</button>
                             </div>

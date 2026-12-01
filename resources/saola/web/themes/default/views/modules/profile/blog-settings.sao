@@ -90,7 +90,7 @@
                                         <span>{{ trans('y360.blog_settings.remove_header') }}</span>
                                     </label>
                                 </div>
-                                <input id="bs-header" class="y360-input" type="file" name="header_image" accept="image/*">
+                                <input id="bs-header" class="y360-input" type="file" name="header_image" accept="image/png,image/jpeg,image/gif,image/webp">
                             </div>
                         </div>
 
@@ -311,8 +311,8 @@
 
                             <div class="y360-form-grid-2">
                                 <div class="y360-field">
-                                    <label>Tải ảnh nền trang Blog (tối đa 5MB)</label>
-                                    <input class="y360-input" type="file" name="bg_image" accept="image/*">
+                                    <label>Tải ảnh nền trang Blog (tối đa 5 MB, GIF 2 MB)</label>
+                                    <input class="y360-input" type="file" name="bg_image" accept="image/png,image/jpeg,image/gif,image/webp">
                                     <label style="display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:400;">
                                         <input type="checkbox" name="remove_bg_image" value="1">
                                         <span>Xóa ảnh nền hiện tại</span>

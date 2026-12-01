@@ -31,6 +31,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
                 $module->get('/friends/{username}/messages', 'messages')->middleware('throttle:240,1,chat-messages')->name('messages');
                 $module->post('/friends/{username}/messages', 'send')->middleware('throttle:60,1,chat-send')->name('send');
                 $module->post('/friends/{username}/read', 'read')->middleware('throttle:120,1,chat-read')->name('read');
+                $module->get('/images/{id}', 'image')->middleware('throttle:240,1,chat-images')->where(['id' => '[0-9]+'])->name('image');
             });
 
         System::context('api')->module(['slug' => 'chat', 'prefix' => 'chat', 'priority' => 2])
@@ -44,6 +45,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
                 $module->get('/friends/{username}/messages', 'messages')->middleware(['auth:sanctum', 'throttle:240,1,chat-messages'])->name('messages');
                 $module->post('/friends/{username}/messages', 'send')->middleware(['auth:sanctum', 'throttle:60,1,chat-send'])->name('send');
                 $module->post('/friends/{username}/read', 'read')->middleware(['auth:sanctum', 'throttle:120,1,chat-read'])->name('read');
+                $module->get('/images/{id}', 'image')->middleware(['auth:sanctum', 'throttle:240,1,chat-images'])->where(['id' => '[0-9]+'])->name('image');
             });
     }
 }

@@ -93,7 +93,7 @@
                                 </div>
 @endif
 @endMarker('reactive', 'scontent-11122135r1')
-                                <input @class([$__VIEW_ID__ . '-scontent-111221352', 'y360-input']) @attr(['id' => 'bs-header', 'type' => 'file', 'name' => 'header_image', 'accept' => 'image/*'])>
+                                <input @class([$__VIEW_ID__ . '-scontent-111221352', 'y360-input']) @attr(['id' => 'bs-header', 'type' => 'file', 'name' => 'header_image', 'accept' => 'image/png,image/jpeg,image/gif,image/webp'])>
                             </div>
                         </div>
 
@@ -354,8 +354,8 @@
 
                             <div @class([$__VIEW_ID__ . '-scontent-11124134', 'y360-form-grid-2'])>
                                 <div @class([$__VIEW_ID__ . '-scontent-111241341', 'y360-field'])>
-                                    <label @class([$__VIEW_ID__ . '-scontent-1112413411'])>Tải ảnh nền trang Blog (tối đa 5MB)</label>
-                                    <input @class([$__VIEW_ID__ . '-scontent-1112413412', 'y360-input']) @attr(['type' => 'file', 'name' => 'bg_image', 'accept' => 'image/*'])>
+                                    <label @class([$__VIEW_ID__ . '-scontent-1112413411'])>Tải ảnh nền trang Blog (tối đa 5 MB, GIF 2 MB)</label>
+                                    <input @class([$__VIEW_ID__ . '-scontent-1112413412', 'y360-input']) @attr(['type' => 'file', 'name' => 'bg_image', 'accept' => 'image/png,image/jpeg,image/gif,image/webp'])>
                                     <label @class([$__VIEW_ID__ . '-scontent-1112413413']) @attr(['style' => 'display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-weight:400;'])>
                                         <input @class([$__VIEW_ID__ . '-scontent-11124134131']) @attr(['type' => 'checkbox', 'name' => 'remove_bg_image', 'value' => '1'])>
                                         <span @class([$__VIEW_ID__ . '-scontent-11124134132'])>Xóa ảnh nền hiện tại</span>
